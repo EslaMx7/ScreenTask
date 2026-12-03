@@ -1,0 +1,232 @@
+{
+  "appSlug": "screentask",
+  "version": 1,
+  "verifyCommand": "./scripts/verify.sh",
+  "features": [
+    {
+      "id": "F-001",
+      "title": "Complete adopt-product document, ruleOverrides, and green verify.sh",
+      "priority": 1,
+      "status": "todo",
+      "dependsOn": [],
+      "acceptanceCriteria": [
+        "Product spec.md, context.md, and design.md reflect the existing codebase",
+        "Intentional rule gaps recorded in registry/products.yml ruleOverrides",
+        "./scripts/verify.sh exits 0"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F-002",
+      "title": "Write docs/ARCH.md with WebSocket packet header spec",
+      "priority": 4,
+      "status": "todo",
+      "dependsOn": [
+        "F-001"
+      ],
+      "acceptanceCriteria": [
+        "docs/ARCH.md lists packet types 0x01 to 0x04 with byte layout",
+        "It documents /stream/ws, /stream/audio, PIN query, and close code 1008",
+        "The AGENTS.md TODO line for ARCH.md is removed",
+        "./scripts/verify.sh exits 0"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F-003",
+      "title": "Write docs/CONTRIBUTING.md",
+      "priority": 5,
+      "status": "todo",
+      "dependsOn": [
+        "F-001"
+      ],
+      "acceptanceCriteria": [
+        "docs/CONTRIBUTING.md covers build, test, format, and Conventional Commits",
+        "It states the GPLv3 rule and the 2 to 5 character tag rule",
+        "The AGENTS.md TODO line for CONTRIBUTING.md is removed",
+        "./scripts/verify.sh exits 0"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F-004",
+      "title": "Sync V2_REVAMP.md with the code and keep it in sync",
+      "priority": 3,
+      "status": "todo",
+      "dependsOn": [
+        "F-001"
+      ],
+      "acceptanceCriteria": [
+        "V2_REVAMP.md describes the real 3-tab layout and both GitHub workflows",
+        "Sidebar, QrCodeForm, and AudioDiagnosticsForm move to a Roadmap section",
+        "Repo AGENTS.md tells agents to update V2_REVAMP.md in the same commit as UI changes",
+        "./scripts/verify.sh exits 0"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F-005",
+      "title": "Keep DarkMode for a later desktop dark theme",
+      "priority": 5,
+      "status": "todo",
+      "dependsOn": [
+        "F-001"
+      ],
+      "acceptanceCriteria": [
+        "AppSettings.DarkMode stays and has a comment that names the planned dark theme",
+        "AllowPublicAccess handling moves to F-008",
+        "./scripts/verify.sh exits 0"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F-006",
+      "title": "Move desktop UI strings to resource files",
+      "priority": 4,
+      "status": "todo",
+      "dependsOn": [
+        "F-001"
+      ],
+      "acceptanceCriteria": [
+        "All user-visible text in frmMain, SourceSelectionForm, and FeedbackForm comes from .resx",
+        "English output is unchanged",
+        "MainFormUiTests pass on windows-latest CI",
+        "./scripts/verify.sh exits 0"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F-007",
+      "title": "Add a Windows test runner script for local use",
+      "priority": 3,
+      "status": "todo",
+      "dependsOn": [
+        "F-001"
+      ],
+      "acceptanceCriteria": [
+        "scripts/test-windows.ps1 restores, builds, and runs dotnet test in Release",
+        "README or CONTRIBUTING.md documents the script",
+        "CI still passes on windows-latest",
+        "./scripts/verify.sh exits 0"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F-008",
+      "title": "Bind to the chosen adapter with an All adapters option",
+      "priority": 1,
+      "status": "todo",
+      "dependsOn": [
+        "F-001"
+      ],
+      "acceptanceCriteria": [
+        "EmbeddedWebServer listens on the chosen adapter IP and 127.0.0.1, not IPAddress.Any",
+        "The adapter list has an \"All adapters\" option that binds to 0.0.0.0",
+        "\"All adapters\" replaces AllowPublicAccess. Old settings with AllowPublicAccess=true migrate to it",
+        "A device on a second adapter cannot reach the port unless \"All adapters\" is on",
+        "An integration test asserts the bound endpoints for both modes",
+        "Repo AGENTS.md network text matches the code",
+        "./scripts/verify.sh exits 0"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F-009",
+      "title": "Replace the 64 empty catch blocks",
+      "priority": 2,
+      "status": "todo",
+      "dependsOn": [
+        "F-001"
+      ],
+      "acceptanceCriteria": [
+        "No `catch { }` or empty catch body remains in ScreenTask/ (rule code.no-silent-catches-or-debug-logs)",
+        "Each catch logs to the Activity Log or has a one-line reason comment for an expected exception",
+        "A grep guard in verify.sh fails on a new empty catch",
+        "CI tests pass on windows-latest",
+        "./scripts/verify.sh exits 0"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F-010",
+      "title": "Make the settings file durable",
+      "priority": 2,
+      "status": "todo",
+      "dependsOn": [
+        "F-001"
+      ],
+      "acceptanceCriteria": [
+        "AppSettings carries schemaVersion (rule arch.durable-settings-file)",
+        "A corrupt settings.xml is renamed to settings.corrupt-<timestamp>.xml and defaults load",
+        "Save keeps temp-file then File.Move and drops the non-atomic fallback write",
+        "Unit tests cover corrupt-file quarantine and round-trip",
+        "./scripts/verify.sh exits 0"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F-011",
+      "title": "Remove en and em dashes from UI copy",
+      "priority": 3,
+      "status": "todo",
+      "dependsOn": [
+        "F-001"
+      ],
+      "acceptanceCriteria": [
+        "No U+2013 or U+2014 in ScreenTask/ .cs, .html, .js, or .css (rule ux.no-em-dashes)",
+        "Window titles use the middle dot or a period as separator",
+        "A grep guard in verify.sh fails on a new dash",
+        "./scripts/verify.sh exits 0"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F-012",
+      "title": "Run ./scripts/verify.sh in CI",
+      "priority": 2,
+      "status": "todo",
+      "dependsOn": [
+        "F-001"
+      ],
+      "acceptanceCriteria": [
+        "ci.yml calls `bash ./scripts/verify.sh` on windows-latest (rule ci.single-verify-entrypoint)",
+        "release.yml runs the same script before packaging",
+        "dotnet format and -warnaserror pass on the Windows runner",
+        "./scripts/verify.sh exits 0"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F-013",
+      "title": "Finish the Activity Log contract",
+      "priority": 3,
+      "status": "todo",
+      "dependsOn": [
+        "F-001"
+      ],
+      "acceptanceCriteria": [
+        "Copy Log and Clear Log are disabled while the log is empty (rule ux.log-views-select-copy-clear)",
+        "The empty log shows a placeholder that never counts as a log line",
+        "A UI test covers the enabled and disabled states",
+        "./scripts/verify.sh exits 0"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F-014",
+      "title": "Split frmMain.cs below 350 lines per file",
+      "priority": 4,
+      "status": "todo",
+      "dependsOn": [
+        "F-001"
+      ],
+      "acceptanceCriteria": [
+        "frmMain.cs logic moves into focused partial classes or presenters per tab (rule code.file-simplicity-budget)",
+        "No behaviour change. All UI tests pass on windows-latest",
+        "Each new file stays at or below 350 lines",
+        "./scripts/verify.sh exits 0"
+      ],
+      "passes": false
+    }
+  ]
+}
