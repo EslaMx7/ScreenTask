@@ -37,9 +37,9 @@ jobs:
       - name: Package Standalone & Framework-Dependent Binaries
         shell: pwsh
         run: |
-          # Note: Keep major release tags 2-5 chars (e.g., "v2.0") so legacy v1.2 clients
+          # Note: Keep major release tags 2-5 chars (e.g., "v2.1") so legacy v1.2 clients
           # matching \"tag_name\":\"(.{2,5})\", detect the update on startup.
-          $tag = if ($env:GITHUB_REF_NAME -like "v*") { $env:GITHUB_REF_NAME } else { "v2.0" }
+          $tag = if ($env:GITHUB_REF_NAME -like "v*") { $env:GITHUB_REF_NAME } else { "v2.1" }
           New-Item -ItemType Directory -Force -Path dist | Out-Null
 
           # 1. Standalone Self-Contained Single-File EXE (Zero .NET runtime install required)

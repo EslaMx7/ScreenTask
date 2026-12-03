@@ -77,8 +77,8 @@ namespace ScreenTask
                 try
                 {
                     MessageBox.Show(
-                        $"An unexpected error occurred in ScreenTask 2.0:\n\n{ex.Message}\n\nPlease report this issue at {Constants.GitHubIssuesUrl} or {Constants.SupportEmail}.",
-                        "ScreenTask 2.0 – Error",
+                        $"An unexpected error occurred in {Constants.AppDisplayName}:\n\n{ex.Message}\n\nPlease report this issue at {Constants.GitHubIssuesUrl} or {Constants.SupportEmail}.",
+                        $"{Constants.AppDisplayName} – Error",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Error);
                 }

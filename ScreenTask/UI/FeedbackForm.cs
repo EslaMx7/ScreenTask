@@ -46,7 +46,7 @@ namespace ScreenTask.UI
             "## Bug Description\r\n" +
             "Describe what went wrong clearly and concisely...\r\n\r\n" +
             "## Steps to Reproduce\r\n" +
-            "1. Launch ScreenTask 2.0\r\n" +
+            "1. Launch " + Constants.AppDisplayName + "\r\n" +
             "2. Select capture source / settings...\r\n" +
             "3. Click 'Start Broadcast'\r\n" +
             "4. Observe issue...\r\n\r\n" +
@@ -90,14 +90,14 @@ namespace ScreenTask.UI
             };
 
             var form = new FeedbackForm(crashSnapshot, FeedbackType.BugReport);
-            form.Text = "Unexpected Error – Report Crash (ScreenTask 2.0)";
+            form.Text = $"Unexpected Error – Report Crash ({Constants.AppDisplayName})";
             form.txtTitle.Text = $"Unhandled {exception.GetType().Name}: {exception.Message}";
             return form;
         }
 
         private void InitializeLayout()
         {
-            Text = "Report a Bug or Request a Feature – ScreenTask 2.0";
+            Text = $"Report a Bug or Request a Feature – {Constants.AppDisplayName}";
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             Font = new Font("Segoe UI", 9F);
@@ -130,7 +130,7 @@ namespace ScreenTask.UI
                 AutoSize = true,
                 Dock = DockStyle.Fill,
                 Margin = new Padding(0, 0, 0, 8),
-                Text = $"Help improve ScreenTask 2.0! Submit an issue on GitHub (recommended for open-source tracking) or send an email to {Constants.SupportEmail}."
+                Text = $"Help improve {Constants.AppDisplayName}! Submit an issue on GitHub (recommended for open-source tracking) or send an email to {Constants.SupportEmail}."
             };
             rootLayout.Controls.Add(lblIntro, 0, 0);
 
