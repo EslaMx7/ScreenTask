@@ -1,7 +1,11 @@
 (() => {
   // Elements
+  const viewerWrap = document.querySelector('.viewer-wrap');
+  const fsTarget = viewerWrap || document.documentElement;
   const canvas = document.getElementById('screenCanvas');
   const ctx = canvas.getContext('2d', { alpha: false });
+  const fsVideo = document.getElementById('fullscreenVideo');
+  const toolbar = document.querySelector('.floating-toolbar');
   const overlay = document.getElementById('overlayMessage');
   const overlayTitle = document.getElementById('overlayTitle');
   const overlayDesc = document.getElementById('overlayDesc');
@@ -57,6 +61,18 @@
   let startY = 0;
   let initialPinchDistance = null;
   let initialScale = 1;
+  let lastTouchTime = 0;
+  let lastPointerType = 'mouse';
+
+  // Fullscreen & Watch-Mode Idle State
+  const IDLE_HIDE_MS = 3000;
+  let activeFullscreenMode = 'none'; // 'none' | 'standard' | 'webkit' | 'video' | 'immersive'
+  let videoCaptureStream = null;
+  let videoFsFallbackTimer = null;
+  let webkitFsFallbackTimer = null;
+  let orientationLocked = false;
+  let idleHideTimeout = null;
+  let isPointerOverToolbar = false;
 
   // Theme Initializer
   const savedTheme = localStorage.getItem('st-theme') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
@@ -227,10 +243,12 @@
     audioDiagModal?.classList.remove('hidden');
     updateAudioInfoUi();
     updateAudioBtn();
+    wakeControls();
   });
 
   btnCloseAudioDiag?.addEventListener('click', () => {
     audioDiagModal?.classList.add('hidden');
+    scheduleIdleHide();
   });
 
   btnPlayChime?.addEventListener('click', () => {
@@ -304,9 +322,20 @@
   let telemetryDebounceTimer = null;
 
   function getViewModeString() {
-    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || isSimulatedFullscreen);
-    if (isFs) {
-      return (canvas && canvas.width > 0) ? `Fullscreen (${canvas.width}x${canvas.height})` : 'Fullscreen';
+    if (
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.mozFullScreenElement ||
+      activeFullscreenMode === 'standard' ||
+      activeFullscreenMode === 'webkit'
+    ) {
+      return 'Fullscreen (native)';
+    }
+    if (activeFullscreenMode === 'video' || (fsVideo && fsVideo.webkitDisplayingFullscreen)) {
+      return 'Fullscreen (video)';
+    }
+    if (activeFullscreenMode === 'immersive' || document.body.classList.contains('simulated-fullscreen')) {
+      return 'Immersive';
     }
     if (scale > 1.05) {
       return `Touch Zoom ${scale.toFixed(1)}x`;
@@ -373,6 +402,7 @@
       isConnected = true;
       overlay.classList.add('hidden');
       pinModal.classList.add('hidden');
+      scheduleIdleHide();
       // Connect audio channel once video connection succeeds
       connectAudioOnly();
       startTelemetryHeartbeat();
@@ -414,6 +444,7 @@
           }
           ctx.drawImage(bitmap, 0, 0);
           bitmap.close();
+          if (!videoProxyPrimed) primeVideoProxy();
 
           frameCount++;
           const now = performance.now();
@@ -462,6 +493,7 @@
         overlay.classList.remove('hidden');
         overlayTitle.textContent = "Host Disconnected";
         overlayDesc.textContent = "ScreenTask server was stopped or connection was lost. Reconnecting...";
+        wakeControls();
         setTimeout(async () => {
           const ok = await checkServerStatus();
           if (ok) connect();
@@ -546,101 +578,421 @@
     }
   }
 
-  // Fullscreen handling (Cross-platform: Desktop, Android, iOS Safari simulated)
-  let isSimulatedFullscreen = false;
+  // Fullscreen & Watch-Mode Idle Handling (Desktop, Android, iPad, iPhone, Immersive fallback)
+  const ENTER_FS_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>';
+  const EXIT_FS_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"></path></svg>';
+
+  function isElementVisible(el) {
+    if (!el || el.classList.contains('hidden')) return false;
+    return window.getComputedStyle(el).display !== 'none';
+  }
+
+  function hasBlockingOverlay() {
+    return isElementVisible(pinModal) || isElementVisible(audioDiagModal) || isElementVisible(overlay);
+  }
+
+  function isFullscreenActive() {
+    return !!(
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.mozFullScreenElement ||
+      (fsVideo && fsVideo.webkitDisplayingFullscreen) ||
+      activeFullscreenMode !== 'none'
+    );
+  }
+
+  function detectFullscreenCapability() {
+    if (document.fullscreenEnabled && typeof fsTarget.requestFullscreen === 'function') {
+      return 'standard';
+    }
+    if (document.webkitFullscreenEnabled && typeof fsTarget.webkitRequestFullscreen === 'function') {
+      return 'webkit';
+    }
+    if (
+      fsVideo &&
+      typeof canvas.captureStream === 'function' &&
+      typeof fsVideo.webkitEnterFullscreen === 'function'
+    ) {
+      return 'video';
+    }
+    return 'immersive';
+  }
+
+  function tryLockLandscapeOrientation() {
+    if (!/Android/i.test(navigator.userAgent)) return;
+    if (!canvas || canvas.width <= 0 || canvas.width <= canvas.height) return;
+    if (screen.orientation && typeof screen.orientation.lock === 'function') {
+      screen.orientation.lock('landscape').then(() => {
+        orientationLocked = true;
+      }).catch(() => {});
+    }
+  }
+
+  function unlockOrientation() {
+    if (!orientationLocked) return;
+    orientationLocked = false;
+    if (screen.orientation && typeof screen.orientation.unlock === 'function') {
+      try {
+        screen.orientation.unlock();
+      } catch (e) {}
+    }
+  }
+
+  function clearPendingWebkitFullscreenFallback() {
+    clearTimeout(webkitFsFallbackTimer);
+    webkitFsFallbackTimer = null;
+  }
+
+  // Clears pending video-fullscreen timers only. The primed capture stream on
+  // the proxy stays attached so the next tap can enter fullscreen synchronously.
+  function stopVideoFullscreenStream() {
+    clearTimeout(videoFsFallbackTimer);
+    videoFsFallbackTimer = null;
+  }
 
   function updateFullscreenBtn(isFullscreen) {
     if (!btnFullscreen) return;
     if (isFullscreen) {
-      btnFullscreen.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"></path></svg>`;
-      btnFullscreen.title = "Exit Fullscreen";
+      btnFullscreen.innerHTML = EXIT_FS_ICON;
+      btnFullscreen.title = 'Exit Fullscreen';
+      btnFullscreen.setAttribute('aria-label', 'Exit Fullscreen');
+      btnFullscreen.setAttribute('aria-pressed', 'true');
     } else {
-      btnFullscreen.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 2 2h3"></path></svg>`;
-      btnFullscreen.title = "Toggle Fullscreen";
+      btnFullscreen.innerHTML = ENTER_FS_ICON;
+      btnFullscreen.title = 'Enter Fullscreen';
+      btnFullscreen.setAttribute('aria-label', 'Enter Fullscreen');
+      btnFullscreen.setAttribute('aria-pressed', 'false');
     }
     sendTelemetry();
   }
 
-  function activateSimulatedFullscreen() {
-    isSimulatedFullscreen = true;
-    document.body.classList.add('simulated-fullscreen');
-    document.documentElement.classList.add('simulated-fullscreen');
-    window.scrollTo(0, 1);
-    updateFullscreenBtn(true);
-    showToast("🖥️ Entered Fullscreen Mode");
+  function shouldAutoHideChrome() {
+    if (isFullscreenActive()) return true;
+    const isCompactViewport = window.innerWidth <= 768 || (window.innerHeight <= 500 && window.innerWidth > window.innerHeight);
+    return scale > 1 || isCompactViewport;
   }
 
-  function exitSimulatedFullscreen() {
-    isSimulatedFullscreen = false;
-    document.body.classList.remove('simulated-fullscreen');
+  function wakeControls() {
+    document.body.classList.remove('fs-idle');
+    if (toolbar) toolbar.classList.remove('autohide');
+    scheduleIdleHide();
+  }
+
+  function scheduleIdleHide() {
+    clearTimeout(idleHideTimeout);
+    idleHideTimeout = null;
+
+    if (hasBlockingOverlay() || (!isFullscreenActive() && isPointerOverToolbar)) {
+      document.body.classList.remove('fs-idle');
+      if (toolbar) toolbar.classList.remove('autohide');
+      return;
+    }
+
+    if (!shouldAutoHideChrome()) {
+      document.body.classList.remove('fs-idle');
+      if (toolbar) toolbar.classList.remove('autohide');
+      return;
+    }
+
+    idleHideTimeout = setTimeout(() => {
+      if (hasBlockingOverlay() || (!isFullscreenActive() && isPointerOverToolbar)) return;
+      if (isFullscreenActive()) {
+        document.body.classList.add('fs-idle');
+        if (toolbar) toolbar.classList.add('autohide');
+      } else if (shouldAutoHideChrome()) {
+        if (toolbar) toolbar.classList.add('autohide');
+      }
+    }, IDLE_HIDE_MS);
+  }
+
+  function syncFullscreenUi() {
+    const active = isFullscreenActive();
+    document.documentElement.classList.toggle('fs-active', active);
+    document.body.classList.toggle('fs-active', active);
+    document.body.classList.remove('fs-idle');
+    if (toolbar) toolbar.classList.remove('autohide');
+    updateFullscreenBtn(active);
+    scheduleIdleHide();
+  }
+
+  function enterImmersiveMode() {
+    clearPendingWebkitFullscreenFallback();
+    stopVideoFullscreenStream();
+    activeFullscreenMode = 'immersive';
+    document.documentElement.classList.add('simulated-fullscreen');
+    document.body.classList.add('simulated-fullscreen');
+    window.scrollTo(0, 1);
+    syncFullscreenUi();
+  }
+
+  function exitImmersiveMode() {
     document.documentElement.classList.remove('simulated-fullscreen');
-    updateFullscreenBtn(false);
+    document.body.classList.remove('simulated-fullscreen');
+    if (activeFullscreenMode === 'immersive') {
+      activeFullscreenMode = 'none';
+    }
+    syncFullscreenUi();
+  }
+
+  function enterStandardFullscreen() {
+    const onResolve = () => {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        activeFullscreenMode = document.fullscreenElement ? 'standard' : 'webkit';
+        tryLockLandscapeOrientation();
+        syncFullscreenUi();
+      } else {
+        enterImmersiveMode();
+      }
+    };
+
+    try {
+      const promise = fsTarget.requestFullscreen({ navigationUI: 'hide' });
+      if (promise && typeof promise.then === 'function') {
+        promise.then(onResolve).catch(() => {
+          enterImmersiveMode();
+        });
+      }
+    } catch (e) {
+      try {
+        const retry = fsTarget.requestFullscreen();
+        if (retry && typeof retry.then === 'function') {
+          retry.then(onResolve).catch(() => {
+            enterImmersiveMode();
+          });
+        }
+      } catch (err) {
+        enterImmersiveMode();
+      }
+    }
+  }
+
+  function enterWebkitFullscreen() {
+    clearPendingWebkitFullscreenFallback();
+    try {
+      const res = fsTarget.webkitRequestFullscreen();
+      if (res && typeof res.then === 'function') {
+        res.then(() => {
+          clearPendingWebkitFullscreenFallback();
+          if (document.webkitFullscreenElement || document.fullscreenElement) {
+            activeFullscreenMode = document.fullscreenElement ? 'standard' : 'webkit';
+            tryLockLandscapeOrientation();
+            syncFullscreenUi();
+          } else {
+            enterImmersiveMode();
+          }
+        }).catch(() => {
+          clearPendingWebkitFullscreenFallback();
+          enterImmersiveMode();
+        });
+      }
+    } catch (e) {
+      enterImmersiveMode();
+      return;
+    }
+
+    webkitFsFallbackTimer = setTimeout(() => {
+      webkitFsFallbackTimer = null;
+      if (!document.webkitFullscreenElement && !document.fullscreenElement) {
+        enterImmersiveMode();
+      }
+    }, 500);
+  }
+
+  // iPhone path: the hidden <video> proxy must already have metadata when the
+  // user taps, because webkitEnterFullscreen() needs transient user activation.
+  // We prime the proxy as soon as the first stream frame is on the canvas.
+  // Muted inline video may autoplay on iOS, so priming needs no gesture.
+  let videoProxyPrimed = false;
+
+  function isVideoProxyReady() {
+    return !!(videoProxyPrimed && fsVideo && videoCaptureStream && fsVideo.readyState >= 1);
+  }
+
+  function primeVideoProxy() {
+    if (videoProxyPrimed) return;
+    if (!fsVideo || !canvas || canvas.width === 0 || canvas.height === 0) return;
+    if (detectFullscreenCapability() !== 'video') return;
+
+    let stream;
+    try {
+      stream = canvas.captureStream(30);
+    } catch (e) {
+      return;
+    }
+    if (!stream || typeof stream.getVideoTracks !== 'function' || !stream.getVideoTracks().length) return;
+
+    videoProxyPrimed = true;
+    videoCaptureStream = stream;
+    fsVideo.muted = true;
+    fsVideo.playsInline = true;
+    fsVideo.setAttribute('playsinline', '');
+    fsVideo.setAttribute('muted', '');
+    fsVideo.srcObject = stream;
+    try {
+      const p = fsVideo.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (e) {}
+  }
+
+  function enterVideoFullscreen() {
+    if (!isVideoProxyReady()) {
+      // Not ready yet: start priming and ask for a second tap. Calling
+      // webkitEnterFullscreen() later from an event would lose the gesture.
+      primeVideoProxy();
+      showToast('⏳ Getting fullscreen ready. Tap fullscreen again.');
+      return;
+    }
+
+    try {
+      const p = fsVideo.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (e) {}
+
+    try {
+      fsVideo.webkitEnterFullscreen();
+    } catch (e) {
+      enterImmersiveMode();
+      return;
+    }
+
+    // webkitbeginfullscreen sets the mode. Guard against a silent refusal.
+    clearTimeout(videoFsFallbackTimer);
+    videoFsFallbackTimer = setTimeout(() => {
+      videoFsFallbackTimer = null;
+      if (fsVideo.webkitDisplayingFullscreen) {
+        activeFullscreenMode = 'video';
+        syncFullscreenUi();
+      } else if (activeFullscreenMode === 'none') {
+        enterImmersiveMode();
+      }
+    }, 800);
+  }
+
+  function exitFullscreen() {
+    clearPendingWebkitFullscreenFallback();
+    unlockOrientation();
+
+    if (activeFullscreenMode === 'immersive' || document.body.classList.contains('simulated-fullscreen')) {
+      exitImmersiveMode();
+      return;
+    }
+
+    if (activeFullscreenMode === 'video' || (fsVideo && fsVideo.webkitDisplayingFullscreen)) {
+      try {
+        if (fsVideo && typeof fsVideo.webkitExitFullscreen === 'function') {
+          fsVideo.webkitExitFullscreen();
+        }
+      } catch (e) {}
+      stopVideoFullscreenStream();
+      activeFullscreenMode = 'none';
+      syncFullscreenUi();
+      return;
+    }
+
+    if (document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+      document.exitFullscreen().catch(() => {
+        activeFullscreenMode = 'none';
+        syncFullscreenUi();
+      });
+      return;
+    }
+
+    if (document.webkitFullscreenElement && typeof document.webkitExitFullscreen === 'function') {
+      try {
+        document.webkitExitFullscreen();
+      } catch (e) {
+        activeFullscreenMode = 'none';
+        syncFullscreenUi();
+      }
+      return;
+    }
+
+    activeFullscreenMode = 'none';
+    syncFullscreenUi();
   }
 
   function toggleFullscreen() {
-    const docEl = document.documentElement;
-    const isStandardFullscreen = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement);
-
-    if (isSimulatedFullscreen) {
-      exitSimulatedFullscreen();
+    if (isFullscreenActive()) {
+      exitFullscreen();
       return;
     }
 
-    if (isStandardFullscreen) {
-      if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
-      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-      updateFullscreenBtn(false);
-      return;
-    }
-
-    if (docEl.requestFullscreen) {
-      docEl.requestFullscreen().then(() => {
-        updateFullscreenBtn(true);
-      }).catch(() => {
-        activateSimulatedFullscreen();
-      });
-    } else if (docEl.webkitRequestFullscreen) {
-      docEl.webkitRequestFullscreen();
-      updateFullscreenBtn(true);
+    const capability = detectFullscreenCapability();
+    if (capability === 'standard') {
+      enterStandardFullscreen();
+    } else if (capability === 'webkit') {
+      enterWebkitFullscreen();
+    } else if (capability === 'video') {
+      enterVideoFullscreen();
     } else {
-      activateSimulatedFullscreen();
+      enterImmersiveMode();
     }
   }
 
   btnFullscreen?.addEventListener('click', toggleFullscreen);
 
-  document.addEventListener('fullscreenchange', () => {
-    updateFullscreenBtn(!!document.fullscreenElement);
-  });
-  document.addEventListener('webkitfullscreenchange', () => {
-    updateFullscreenBtn(!!document.webkitFullscreenElement);
-  });
-
-  // Auto-Hiding Floating Toolbar on Mobile & Fullscreen
-  const toolbar = document.querySelector('.floating-toolbar');
-  let toolbarHideTimeout = null;
-
-  function showToolbar() {
-    if (!toolbar) return;
-    toolbar.classList.remove('autohide');
-    resetToolbarHideTimer();
-  }
-
-  function resetToolbarHideTimer() {
-    clearTimeout(toolbarHideTimeout);
-    toolbarHideTimeout = setTimeout(() => {
-      if (!audioDiagModal?.classList.contains('hidden') || !pinModal?.classList.contains('hidden')) return;
-      if (toolbar && (scale > 1 || window.innerWidth <= 768 || isSimulatedFullscreen || document.fullscreenElement)) {
-        toolbar.classList.add('autohide');
+  function handleNativeFullscreenChange() {
+    clearPendingWebkitFullscreenFallback();
+    const nativeEl = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement;
+    if (nativeEl) {
+      activeFullscreenMode = document.fullscreenElement ? 'standard' : 'webkit';
+      tryLockLandscapeOrientation();
+    } else {
+      unlockOrientation();
+      if (activeFullscreenMode === 'standard' || activeFullscreenMode === 'webkit') {
+        activeFullscreenMode = 'none';
       }
-    }, 3500);
+    }
+    syncFullscreenUi();
   }
 
-  window.addEventListener('mousemove', showToolbar, { passive: true });
-  window.addEventListener('touchstart', showToolbar, { passive: true });
-  window.addEventListener('keydown', showToolbar, { passive: true });
-  toolbar?.addEventListener('mouseenter', () => clearTimeout(toolbarHideTimeout));
-  toolbar?.addEventListener('mouseleave', resetToolbarHideTimer);
+  document.addEventListener('fullscreenchange', handleNativeFullscreenChange);
+  document.addEventListener('webkitfullscreenchange', handleNativeFullscreenChange);
+  document.addEventListener('fullscreenerror', () => {
+    if (activeFullscreenMode === 'none') {
+      enterImmersiveMode();
+    }
+  });
+  document.addEventListener('webkitfullscreenerror', () => {
+    clearPendingWebkitFullscreenFallback();
+    if (activeFullscreenMode === 'none') {
+      enterImmersiveMode();
+    }
+  });
+
+  fsVideo?.addEventListener('webkitbeginfullscreen', () => {
+    clearTimeout(videoFsFallbackTimer);
+    videoFsFallbackTimer = null;
+    activeFullscreenMode = 'video';
+    syncFullscreenUi();
+  });
+
+  fsVideo?.addEventListener('webkitendfullscreen', () => {
+    stopVideoFullscreenStream();
+    if (activeFullscreenMode === 'video') {
+      activeFullscreenMode = 'none';
+    }
+    syncFullscreenUi();
+  });
+
+  window.addEventListener('pointermove', wakeControls, { passive: true });
+  window.addEventListener('pointerdown', wakeControls, { passive: true });
+  window.addEventListener('touchstart', wakeControls, { passive: true });
+  window.addEventListener('keydown', wakeControls, { passive: true });
+  window.addEventListener('resize', scheduleIdleHide, { passive: true });
+
+  toolbar?.addEventListener('pointerenter', (e) => {
+    if (e.pointerType === 'mouse' && !isFullscreenActive()) {
+      isPointerOverToolbar = true;
+      clearTimeout(idleHideTimeout);
+    }
+  });
+  toolbar?.addEventListener('pointerleave', (e) => {
+    if (e.pointerType === 'mouse') {
+      isPointerOverToolbar = false;
+      scheduleIdleHide();
+    }
+  });
 
   // Touch Zoom & Pan Handlers
   function applyTransform() {
@@ -653,6 +1005,7 @@
       zoomHud.style.display = 'none';
       btnResetZoom.style.display = 'none';
     }
+    wakeControls();
     debouncedSendTelemetry();
   }
 
@@ -696,10 +1049,27 @@
     isDragging = false;
   });
 
+  // Mouse Double-Click on Canvas Toggles Fullscreen (Touch Keeps Double-Tap Zoom)
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.pointerType) {
+      lastPointerType = e.pointerType;
+    }
+  }, { passive: true });
+
+  canvas.addEventListener('dblclick', (e) => {
+    if (lastPointerType === 'touch' || (performance.now() - lastTouchTime) < 700) {
+      return;
+    }
+    e.preventDefault();
+    toggleFullscreen();
+  });
+
   // Touch Pinch-to-Zoom & Double-tap
   let lastTapTime = 0;
 
   canvas.addEventListener('touchstart', (e) => {
+    lastTouchTime = performance.now();
+    lastPointerType = 'touch';
     if (e.touches.length === 2) {
       initialPinchDistance = getDistance(e.touches[0], e.touches[1]);
       initialScale = scale;
@@ -733,6 +1103,7 @@
 
     // Double-tap to zoom toggle (100% <-> 200%)
     const currentTime = performance.now();
+    lastTouchTime = currentTime;
     const tapInterval = currentTime - lastTapTime;
     if (tapInterval < 300 && tapInterval > 50 && (!e.touches || e.touches.length === 0)) {
       if (scale > 1) {
@@ -775,6 +1146,7 @@
         pin = enteredPin;
         localStorage.setItem('st_pin', pin);
         pinModal.classList.add('hidden');
+        scheduleIdleHide();
         btnSubmitPin.disabled = false;
         btnSubmitPin.textContent = 'Connect to Stream';
         connect();
@@ -809,6 +1181,7 @@
     }
     overlay.classList.add('hidden');
     pinModal.classList.remove('hidden');
+    wakeControls();
     if (pinError) pinError.style.display = 'none';
     pinInput.focus();
   }
@@ -852,7 +1225,7 @@
       container = document.createElement('div');
       container.id = 'toastContainer';
       container.className = 'toast-container';
-      document.body.appendChild(container);
+      (viewerWrap || document.body).appendChild(container);
     }
     const toast = document.createElement('div');
     toast.className = 'toast';
@@ -928,27 +1301,41 @@
 
   btnScreenshot?.addEventListener('click', takeScreenshot);
 
-  // Keyboard Shortcuts (F = Fullscreen, M = Mute, 0/Esc = Zoom Reset, +/- = Zoom, S = Screenshot)
+  // Keyboard Shortcuts (F = Fullscreen, M = Mute, Esc = Exit Immersive / Zoom Reset, 0 = Zoom Reset, +/- = Zoom, S = Screenshot)
   window.addEventListener('keydown', (e) => {
     const activeEl = document.activeElement;
     if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA')) {
       return;
     }
 
-    if (e.key === 'f' || e.key === 'F') {
+    const hasModifier = e.ctrlKey || e.metaKey || e.altKey;
+
+    if (!hasModifier && (e.key === 'f' || e.key === 'F')) {
       e.preventDefault();
       toggleFullscreen();
-    } else if (e.key === 'm' || e.key === 'M') {
+    } else if (!hasModifier && (e.key === 'm' || e.key === 'M')) {
       e.preventDefault();
       initAudio();
       isAudioMuted = !isAudioMuted;
       updateAudioBtn();
       if (!isAudioMuted && audioBanner) audioBanner.style.display = 'none';
       showToast(isAudioMuted ? "🔇 Audio Muted" : "🔊 Audio Unmuted");
-    } else if (e.key === 's' || e.key === 'S') {
+    } else if (!hasModifier && (e.key === 's' || e.key === 'S')) {
       e.preventDefault();
       takeScreenshot();
-    } else if (e.key === '0' || e.key === 'Escape') {
+    } else if (e.key === 'Escape') {
+      if (activeFullscreenMode === 'immersive' || document.body.classList.contains('simulated-fullscreen')) {
+        e.preventDefault();
+        exitFullscreen();
+      } else if (scale > 1) {
+        e.preventDefault();
+        scale = 1;
+        panX = 0;
+        panY = 0;
+        applyTransform();
+        showToast("🔍 Zoom Reset (100%)");
+      }
+    } else if (!hasModifier && e.key === '0') {
       if (scale > 1) {
         e.preventDefault();
         scale = 1;

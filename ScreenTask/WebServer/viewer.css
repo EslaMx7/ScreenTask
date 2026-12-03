@@ -159,6 +159,8 @@ header {
 /* Viewer Canvas Container */
 .viewer-wrap {
   flex: 1;
+  min-width: 0;
+  min-height: 0;
   position: relative;
   display: flex;
   align-items: center;
@@ -169,8 +171,9 @@ header {
 }
 
 #screenCanvas {
-  max-width: 100%;
-  max-height: 100%;
+  width: 100%;
+  height: 100%;
+  display: block;
   object-fit: contain;
   transition: transform 0.05s ease-out;
   transform-origin: center center;
@@ -180,6 +183,18 @@ header {
 
 #screenCanvas:active {
   cursor: grabbing;
+}
+
+/* Hidden video proxy for iPhone Safari webkitEnterFullscreen */
+.fs-video-proxy {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
 }
 
 /* Floating Controls Toolbar */
@@ -242,7 +257,7 @@ header {
 .zoom-hud {
   position: absolute;
   top: calc(1rem + env(safe-area-inset-top, 0px));
-  right: 1rem;
+  right: calc(1rem + env(safe-area-inset-right, 0px));
   background: rgba(15, 23, 42, 0.8);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -253,12 +268,13 @@ header {
   color: var(--text-muted);
   display: none;
   z-index: 5;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
 }
 
 /* Toast Notifications */
 .toast-container {
-  position: fixed;
-  top: calc(4.5rem + env(safe-area-inset-top, 0px));
+  position: absolute;
+  top: calc(1rem + env(safe-area-inset-top, 0px));
   left: 50%;
   transform: translateX(-50%);
   z-index: 150;
@@ -269,6 +285,7 @@ header {
   pointer-events: none;
   width: 90%;
   max-width: 420px;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
 }
 
 .toast {
@@ -300,12 +317,29 @@ header {
   to { opacity: 0; transform: translateY(-12px) scale(0.96); }
 }
 
-/* Simulated Fullscreen for iOS & Mobile Safari */
+/* Native Fullscreen Container */
+.viewer-wrap:fullscreen,
+.viewer-wrap:-webkit-full-screen {
+  width: 100vw;
+  width: 100dvw;
+  height: 100vh;
+  height: 100dvh;
+  background: #000;
+}
+
+.viewer-wrap::backdrop,
+.viewer-wrap::-webkit-backdrop {
+  background: #000;
+}
+
+/* Simulated / Immersive Fullscreen Fallback */
 html.simulated-fullscreen,
 body.simulated-fullscreen {
   position: fixed !important;
   inset: 0 !important;
   width: 100vw !important;
+  width: 100dvw !important;
+  height: 100vh !important;
   height: 100dvh !important;
   margin: 0 !important;
   padding: 0 !important;
@@ -314,15 +348,41 @@ body.simulated-fullscreen {
   background: #000 !important;
 }
 
+body.fs-active header,
 body.simulated-fullscreen header {
   display: none !important;
 }
 
 body.simulated-fullscreen .viewer-wrap {
   width: 100vw !important;
+  width: 100dvw !important;
+  height: 100vh !important;
   height: 100dvh !important;
   position: fixed !important;
   inset: 0 !important;
+  background: #000 !important;
+}
+
+/* Watch-Mode Idle Chrome Hiding in Fullscreen / Immersive */
+body.fs-active.fs-idle,
+body.fs-active.fs-idle .viewer-wrap,
+body.fs-active.fs-idle #screenCanvas,
+body.fs-active.fs-idle #screenCanvas:active {
+  cursor: none !important;
+}
+
+body.fs-active.fs-idle header,
+body.fs-active.fs-idle .floating-toolbar,
+body.fs-active.fs-idle .zoom-hud,
+body.fs-active.fs-idle .toast-container,
+body.fs-active.fs-idle .audio-banner {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+body.fs-active.fs-idle .floating-toolbar {
+  transform: translateY(18px);
 }
 
 /* Error / Stopped State */
@@ -357,8 +417,8 @@ body.simulated-fullscreen .viewer-wrap {
 /* Audio Banner Alert */
 .audio-banner {
   display: none;
-  position: fixed;
-  top: calc(4.5rem + env(safe-area-inset-top, 0px));
+  position: absolute;
+  top: calc(1rem + env(safe-area-inset-top, 0px));
   left: 50%;
   transform: translateX(-50%);
   z-index: 100;
@@ -372,7 +432,7 @@ body.simulated-fullscreen .viewer-wrap {
   cursor: pointer;
   align-items: center;
   gap: 0.55rem;
-  transition: opacity 0.2s, transform 0.2s;
+  transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.2s ease;
   animation: pulseGlow 2.5s infinite;
 }
 
@@ -462,7 +522,7 @@ body.simulated-fullscreen .viewer-wrap {
     bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
     padding: 0.4rem 0.75rem;
     gap: 0.55rem;
-    max-width: calc(100vw - 1.5rem);
+    max-width: calc(100% - 1.5rem);
   }
   .stat-tag {
     font-size: 0.75rem;
@@ -476,5 +536,54 @@ body.simulated-fullscreen .viewer-wrap {
     justify-content: center;
     font-size: 0.8rem;
     padding: 0.6rem 1rem;
+  }
+}
+
+/* Narrow Portrait Phones: Keep All Action Buttons Inside Viewport */
+@media (max-width: 540px) {
+  .floating-toolbar {
+    padding: 0.35rem 0.5rem;
+    gap: 0.35rem;
+    max-width: calc(100% - 1rem);
+  }
+  .floating-toolbar .toolbar-divider,
+  #latencyTag {
+    display: none;
+  }
+  .floating-toolbar .btn {
+    min-height: 38px;
+    min-width: 38px;
+    padding: 0.4rem;
+  }
+}
+
+/* Landscape Safe Areas (Notch / Dynamic Island) */
+@media (orientation: landscape) {
+  .viewer-wrap {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+}
+
+/* Phone Landscape: Auto-Hide Header Without Requiring Fullscreen */
+@media (orientation: landscape) and (max-height: 500px) {
+  header {
+    display: none;
+  }
+  .floating-toolbar {
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    padding: 0.4rem 0.75rem;
+    gap: 0.55rem;
+    max-width: calc(100% - 1.5rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  }
+  .stat-tag {
+    font-size: 0.75rem;
+  }
+  .volume-slider {
+    display: none;
+  }
+  .audio-banner {
+    font-size: 0.8rem;
+    padding: 0.55rem 1rem;
   }
 }
