@@ -69,7 +69,6 @@
   let activeFullscreenMode = 'none'; // 'none' | 'standard' | 'webkit' | 'video' | 'immersive'
   let videoCaptureStream = null;
   let videoFsFallbackTimer = null;
-  let videoFsCleanupListeners = null;
   let webkitFsFallbackTimer = null;
   let orientationLocked = false;
   let idleHideTimeout = null;
@@ -445,6 +444,7 @@
           }
           ctx.drawImage(bitmap, 0, 0);
           bitmap.close();
+          if (!videoProxyPrimed) primeVideoProxy();
 
           frameCount++;
           const now = performance.now();
@@ -643,27 +643,11 @@
     webkitFsFallbackTimer = null;
   }
 
+  // Clears pending video-fullscreen timers only. The primed capture stream on
+  // the proxy stays attached so the next tap can enter fullscreen synchronously.
   function stopVideoFullscreenStream() {
     clearTimeout(videoFsFallbackTimer);
     videoFsFallbackTimer = null;
-    if (videoFsCleanupListeners) {
-      videoFsCleanupListeners();
-      videoFsCleanupListeners = null;
-    }
-    if (videoCaptureStream) {
-      try {
-        videoCaptureStream.getTracks().forEach((track) => track.stop());
-      } catch (e) {}
-      videoCaptureStream = null;
-    }
-    if (fsVideo) {
-      try {
-        fsVideo.pause();
-      } catch (e) {}
-      try {
-        fsVideo.srcObject = null;
-      } catch (e) {}
-    }
   }
 
   function updateFullscreenBtn(isFullscreen) {
@@ -814,131 +798,72 @@
     }, 500);
   }
 
-  function enterVideoFullscreen() {
-    if (
-      !fsVideo ||
-      !canvas ||
-      canvas.width === 0 ||
-      canvas.height === 0 ||
-      typeof canvas.captureStream !== 'function' ||
-      typeof fsVideo.webkitEnterFullscreen !== 'function'
-    ) {
-      enterImmersiveMode();
-      return;
-    }
+  // iPhone path: the hidden <video> proxy must already have metadata when the
+  // user taps, because webkitEnterFullscreen() needs transient user activation.
+  // We prime the proxy as soon as the first stream frame is on the canvas.
+  // Muted inline video may autoplay on iOS, so priming needs no gesture.
+  let videoProxyPrimed = false;
 
-    stopVideoFullscreenStream();
+  function isVideoProxyReady() {
+    return !!(videoProxyPrimed && fsVideo && videoCaptureStream && fsVideo.readyState >= 1);
+  }
+
+  function primeVideoProxy() {
+    if (videoProxyPrimed) return;
+    if (!fsVideo || !canvas || canvas.width === 0 || canvas.height === 0) return;
+    if (detectFullscreenCapability() !== 'video') return;
 
     let stream;
     try {
       stream = canvas.captureStream(30);
     } catch (e) {
-      enterImmersiveMode();
       return;
     }
+    if (!stream || typeof stream.getVideoTracks !== 'function' || !stream.getVideoTracks().length) return;
 
-    const videoTracks = stream && typeof stream.getVideoTracks === 'function' ? stream.getVideoTracks() : [];
-    if (!videoTracks.length) {
-      enterImmersiveMode();
-      return;
-    }
-
+    videoProxyPrimed = true;
     videoCaptureStream = stream;
     fsVideo.muted = true;
     fsVideo.playsInline = true;
     fsVideo.setAttribute('playsinline', '');
     fsVideo.setAttribute('muted', '');
     fsVideo.srcObject = stream;
-
-    const nudgeCaptureFrame = () => {
-      if (videoCaptureStream !== stream) return;
-      if (typeof videoTracks[0].requestFrame === 'function') {
-        try { videoTracks[0].requestFrame(); } catch (e) {}
-      }
-      try { ctx.drawImage(canvas, 0, 0); } catch (e) {}
-    };
-
-    let settled = false;
-    let attemptedEnter = false;
-
-    const cleanupListeners = () => {
-      fsVideo.removeEventListener('loadedmetadata', onMetadataReady);
-      fsVideo.removeEventListener('loadeddata', onMetadataReady);
-      fsVideo.removeEventListener('canplay', onMetadataReady);
-      fsVideo.removeEventListener('playing', onMetadataReady);
-      clearTimeout(videoFsFallbackTimer);
-      videoFsFallbackTimer = null;
-    };
-    videoFsCleanupListeners = cleanupListeners;
-
-    const fallbackToImmersive = () => {
-      if (settled) return;
-      settled = true;
-      cleanupListeners();
-      stopVideoFullscreenStream();
-      enterImmersiveMode();
-    };
-
-    const attemptNativeVideoFs = () => {
-      if (settled || attemptedEnter) return;
-      attemptedEnter = true;
-      try {
-        fsVideo.webkitEnterFullscreen();
-        if (fsVideo.webkitDisplayingFullscreen) {
-          settled = true;
-          cleanupListeners();
-          activeFullscreenMode = 'video';
-          syncFullscreenUi();
-        }
-      } catch (e) {
-        fallbackToImmersive();
-      }
-    };
-
-    const onMetadataReady = () => {
-      if (settled) return;
-      if (fsVideo.readyState >= 1) {
-        attemptNativeVideoFs();
-      }
-    };
-
-    fsVideo.addEventListener('loadedmetadata', onMetadataReady);
-    fsVideo.addEventListener('loadeddata', onMetadataReady);
-    fsVideo.addEventListener('canplay', onMetadataReady);
-    fsVideo.addEventListener('playing', onMetadataReady);
-
-    // Prime playback inside the same user gesture and emit initial frame
     try {
-      const playPromise = fsVideo.play();
-      if (playPromise && typeof playPromise.then === 'function') {
-        playPromise.then(() => {
-          if (!settled && fsVideo.readyState >= 1) {
-            attemptNativeVideoFs();
-          }
-        }).catch(() => {});
-      }
+      const p = fsVideo.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (e) {}
+  }
+
+  function enterVideoFullscreen() {
+    if (!isVideoProxyReady()) {
+      // Not ready yet: start priming and ask for a second tap. Calling
+      // webkitEnterFullscreen() later from an event would lose the gesture.
+      primeVideoProxy();
+      showToast('⏳ Getting fullscreen ready. Tap fullscreen again.');
+      return;
+    }
+
+    try {
+      const p = fsVideo.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
     } catch (e) {}
 
-    nudgeCaptureFrame();
-    if (typeof requestAnimationFrame === 'function') {
-      requestAnimationFrame(() => {
-        if (!settled) nudgeCaptureFrame();
-      });
+    try {
+      fsVideo.webkitEnterFullscreen();
+    } catch (e) {
+      enterImmersiveMode();
+      return;
     }
 
-    if (fsVideo.readyState >= 1) {
-      attemptNativeVideoFs();
-    }
-
+    // webkitbeginfullscreen sets the mode. Guard against a silent refusal.
+    clearTimeout(videoFsFallbackTimer);
     videoFsFallbackTimer = setTimeout(() => {
-      if (settled) return;
-      if (fsVideo.webkitDisplayingFullscreen || activeFullscreenMode === 'video') {
-        settled = true;
-        cleanupListeners();
+      videoFsFallbackTimer = null;
+      if (fsVideo.webkitDisplayingFullscreen) {
         activeFullscreenMode = 'video';
         syncFullscreenUi();
-      } else {
-        fallbackToImmersive();
+      } else if (activeFullscreenMode === 'none') {
+        enterImmersiveMode();
       }
     }, 800);
   }
@@ -1038,10 +963,6 @@
   fsVideo?.addEventListener('webkitbeginfullscreen', () => {
     clearTimeout(videoFsFallbackTimer);
     videoFsFallbackTimer = null;
-    if (videoFsCleanupListeners) {
-      videoFsCleanupListeners();
-      videoFsCleanupListeners = null;
-    }
     activeFullscreenMode = 'video';
     syncFullscreenUi();
   });
