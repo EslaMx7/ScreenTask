@@ -74,7 +74,7 @@ flowchart TD
 
 ### Next-Gen HTML5 Web Viewer
 * **Responsive Layout**: Designed for seamless viewing across iOS Safari, Android Chrome, and desktop browsers.
-* **Simulated Fullscreen & Gestures**: Supports true fullscreen, simulated fullscreen for mobile Safari, double-tap zoom, and pinch-to-zoom (up to 5x) for reading fine text.
+* **True Fullscreen Watch Mode & Gestures**: Supports true fullscreen across Android and desktop (standard Fullscreen API with Android landscape lock), iPad (`webkitRequestFullscreen`), iPhone native video player via a primed `canvas.captureStream()` proxy video, and CSS immersive fallback, with 3 s idle chrome/cursor hiding, phone landscape header hiding, `F` key and double-click toggle, double-tap zoom, and pinch-to-zoom (up to 5x) for reading fine text.
 * **Web Audio API**: Low-latency audio playback with dynamic jitter buffer, mute toggle, and volume control.
 * **Live HUD**: Overlay displaying real-time stream status, resolution, FPS counter, and connection health.
 
@@ -244,6 +244,6 @@ ScreenTask.Tests/
 * `ScreenTask/UI/QrCodeForm.cs` - Secondary dialog for instant smartphone pairing via QR code camera scan.
 * `ScreenTask/UI/AudioDiagnosticsForm.cs` - Secondary dialog for microphone testing and device diagnostics.
 * `ScreenTask/WebServer/viewer.js` - Client-side WebSocket receiver, Canvas renderer, Web Audio player, and telemetry reporter.
-* `ScreenTask/WebServer/viewer.css` - Responsive mobile-first stylesheet with simulated fullscreen and floating HUD.
+* `ScreenTask/WebServer/viewer.css` - Responsive mobile-first stylesheet with true fullscreen watch mode, phone landscape chrome hiding, and floating HUD.
 * `ScreenTask/WebServer/index.html` - Minimal semantic viewer shell.
 * `ScreenTask.Tests/` - Full automated test suite verifying core engines, Kestrel endpoints, and UI controls.

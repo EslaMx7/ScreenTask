@@ -1,6 +1,6 @@
 # Project Overview
 
-ScreenTask 2.0 is a free, open-source, portable Windows desktop application built with modern
+ScreenTask 2.1 is a free, open-source, portable Windows desktop application built with modern
 .NET (targeting .NET 9.0 Windows desktop with C# 13) that provides instant, zero-configuration
 screen and audio sharing over local Wi-Fi, Ethernet LAN, or mobile hotspots without requiring
 internet access. It features low-latency (<50ms) dual-channel binary WebSocket streaming, NAudio 3
@@ -156,7 +156,10 @@ flowchart TD
    connections with optional PIN session authentication.
 6. **Web Viewer**: Pure HTML5/CSS3/JS client (`viewer.js`). Renders video onto `<canvas>`, streams audio
    through the Web Audio API with a jitter buffer, supports double-tap zoom, pinch-to-zoom (up to 5x),
-   simulated iOS fullscreen, ping/pong heartbeats, and on-screen broadcast alert toasts.
+   true fullscreen watch mode (standard Fullscreen API on Android/desktop with Android landscape lock,
+   `webkitRequestFullscreen` on iPad, iPhone native video player via a primed `canvas.captureStream()`
+   proxy video, CSS immersive fallback, 3 s idle chrome/cursor hide, phone landscape header hide, `F`
+   key and double-click toggle), ping/pong heartbeats, and on-screen broadcast alert toasts.
 
 ## Testing Strategy
 
@@ -177,7 +180,7 @@ flowchart TD
    * Run `dotnet test` from repository root.
 5. **CI & Release Execution**:
    * Automated CI workflow (`.github/workflows/ci.yml`) targeting `windows-latest` on pushes and pull requests to `master`.
-   * Automated GitHub Release workflow (`.github/workflows/release.yml`) triggered on `v*` tags (`v2.0`), publishing `ScreenTask-<tag>-win-x64-standalone.exe`, `ScreenTask-<tag>-win-x64-portable.zip`, and `SHA256SUMS.txt`.
+   * Automated GitHub Release workflow (`.github/workflows/release.yml`) triggered on `v*` tags (`v2.1`), publishing `ScreenTask-<tag>-win-x64-standalone.exe`, `ScreenTask-<tag>-win-x64-portable.zip`, and `SHA256SUMS.txt`.
 
 ## Security & Compliance
 
