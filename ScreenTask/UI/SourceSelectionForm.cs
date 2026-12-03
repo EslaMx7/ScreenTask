@@ -66,7 +66,7 @@ namespace ScreenTask.UI
 
         private void InitializeCustomComponents()
         {
-            Text = "Select Video Source – ScreenTask 2.0";
+            Text = $"Select Video Source – {Constants.AppDisplayName}";
             Size = new Size(720, 520);
             MinimumSize = new Size(520, 400);
             StartPosition = FormStartPosition.CenterParent;

@@ -337,7 +337,7 @@ namespace ScreenTask
         {
             trayContextMenu.Items.Clear();
 
-            var header = new ToolStripMenuItem("ScreenTask 2.0") { Enabled = false };
+            var header = new ToolStripMenuItem(Constants.AppDisplayName) { Enabled = false };
             var itemToggle = new ToolStripMenuItem("Start Broadcast", null, (s, e) => btnStartServer.PerformClick());
             var itemMute = new ToolStripMenuItem("Unmute Audio", null, (s, e) => cbAudio.Checked = !cbAudio.Checked);
             var itemCopy = new ToolStripMenuItem("Copy Stream Link", null, (s, e) => btnCopyUrl.PerformClick());
@@ -370,7 +370,7 @@ namespace ScreenTask
 
             trayContextMenu.Opening += (s, e) =>
             {
-                header.Text = _webServer.IsRunning ? "ScreenTask 2.0 – Live" : "ScreenTask 2.0 – Ready";
+                header.Text = _webServer.IsRunning ? $"{Constants.AppDisplayName} – Live" : $"{Constants.AppDisplayName} – Ready";
                 itemToggle.Text = _webServer.IsRunning ? "Stop Broadcast" : "Start Broadcast";
                 itemMute.Text = cbAudio.Checked ? "Mute Audio" : "Unmute Audio";
             };
@@ -430,7 +430,7 @@ namespace ScreenTask
             {
                 _ = CheckForUpdatesAsync();
             }
-            Log("ScreenTask 2.0 initialized. Ready.");
+            Log($"{Constants.AppDisplayName} initialized. Ready.");
         }
 
         public void SelectTab(int index)
@@ -671,7 +671,7 @@ namespace ScreenTask
             string url = !string.IsNullOrEmpty(txtURL.Text) ? txtURL.Text : $"http://127.0.0.1:{numPort.Value}";
             using var qrForm = new Form
             {
-                Text = "Scan QR Code to Join Stream – ScreenTask 2.0",
+                Text = $"Scan QR Code to Join Stream – {Constants.AppDisplayName}",
                 ClientSize = new Size(460, 520),
                 MinimumSize = new Size(400, 460),
                 StartPosition = FormStartPosition.CenterParent,
@@ -1119,7 +1119,7 @@ namespace ScreenTask
                 statusLabelAudio.Text = cbAudio.Checked ? "Audio: On" : "Audio: Off";
 
                 Log($"Broadcast started on {txtURL.Text}");
-                appNotify.ShowBalloonTip(1000, "ScreenTask 2.0", $"Broadcast live on {txtURL.Text}", ToolTipIcon.Info);
+                appNotify.ShowBalloonTip(1000, Constants.AppDisplayName, $"Broadcast live on {txtURL.Text}", ToolTipIcon.Info);
             }
             catch (Exception ex)
             {
@@ -1171,7 +1171,7 @@ namespace ScreenTask
                 statusLabelAudio.Text = cbAudio.Checked ? "Audio: On" : "Audio: Off";
 
                 Log("Broadcast stopped.");
-                appNotify.ShowBalloonTip(1000, "ScreenTask 2.0", "Broadcast stopped.", ToolTipIcon.Info);
+                appNotify.ShowBalloonTip(1000, Constants.AppDisplayName, "Broadcast stopped.", ToolTipIcon.Info);
             }
             catch (Exception ex)
             {
@@ -1499,7 +1499,7 @@ namespace ScreenTask
         private void ShowAboutDialog()
         {
             MessageBox.Show(this,
-                $"ScreenTask 2.0  (v{Constants.AppVersion})\n\n" +
+                $"{Constants.AppDisplayName}  (v{Constants.AppVersion})\n\n" +
                 "Instant, zero-configuration local screen sharing\n" +
                 "over Wi-Fi, Ethernet, or mobile hotspot.\n\n" +
                 "Author:   Eslam Hamouda\n" +
@@ -1507,7 +1507,7 @@ namespace ScreenTask
                 "Website:  screentask.eslamx.com\n" +
                 $"Support:  {Constants.SupportEmail}\n" +
                 "GitHub:   github.com/EslaMx7/ScreenTask",
-                "About ScreenTask 2.0",
+                $"About {Constants.AppDisplayName}",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
         }
@@ -1925,7 +1925,7 @@ namespace ScreenTask
                 string balloonMsg = isBroadcastActive
                     ? "Broadcast continues streaming in system tray. Double-click icon to restore."
                     : "Minimized to system tray. Double-click icon to restore.";
-                appNotify.ShowBalloonTip(1000, "ScreenTask 2.0", balloonMsg, ToolTipIcon.Info);
+                appNotify.ShowBalloonTip(1000, Constants.AppDisplayName, balloonMsg, ToolTipIcon.Info);
                 return;
             }
 

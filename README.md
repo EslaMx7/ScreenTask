@@ -1,4 +1,4 @@
-# ScreenTask 2.0 🖥️⚡
+# ScreenTask 2.1 🖥️⚡
 
 [![Website](https://img.shields.io/badge/Website-screentask.eslamx.com-4f46e5?style=flat-square)](https://screentask.eslamx.com/)
 [![Build & Test](https://img.shields.io/github/actions/workflow/status/EslaMx7/ScreenTask/ci.yml?branch=master&style=flat-square&label=CI%20Build)](https://github.com/EslaMx7/ScreenTask/actions/workflows/ci.yml)
@@ -15,7 +15,7 @@ Viewers connect instantly via any web browser on desktop, tablet, or smartphone 
 
 🌐 **Official Website**: [https://screentask.eslamx.com/](https://screentask.eslamx.com/) · 🚀 **What's New in 2.0**: [https://screentask.eslamx.com/v2](https://screentask.eslamx.com/v2) · 📦 **Legacy v1.2 Archive**: [https://screentask.eslamx.com/v1](https://screentask.eslamx.com/v1)
 
-[![ScreenTask 2.0 Desktop Application showing 16:9 Live Preview, Audio Control, and QR Code Phone Pairing](https://screentask.eslamx.com/screenshots/v2-main.png)](https://screentask.eslamx.com/)
+[![ScreenTask 2.1 Desktop Application showing 16:9 Live Preview, Audio Control, and QR Code Phone Pairing](https://screentask.eslamx.com/screenshots/v2-main.png)](https://screentask.eslamx.com/)
 
 ---
 
@@ -23,10 +23,23 @@ Viewers connect instantly via any web browser on desktop, tablet, or smartphone 
 
 | Edition | Target OS | Package Size | Download Link |
 | :--- | :--- | :--- | :--- |
-| **ScreenTask 2.0 Standalone Single-File `.EXE`** *(Recommended)* | Windows 10 & 11 (64-bit) | ~160 MB *(Includes .NET 9 Runtime)* | [**Download Standalone .EXE**](https://github.com/EslaMx7/ScreenTask/releases/download/v2.0/ScreenTask-v2.0-win-x64-standalone.exe) |
-| **ScreenTask 2.0 Lightweight Portable `.ZIP`** | Windows 10 & 11 (64-bit, requires .NET 9) | ~7.0 MB | [**Download Portable .ZIP**](https://github.com/EslaMx7/ScreenTask/releases/download/v2.0/ScreenTask-v2.0-win-x64-portable.zip) |
-| **SHA-256 Checksums (`SHA256SUMS.txt`)** | Verification | 210 B | [**View SHA256SUMS.txt**](https://github.com/EslaMx7/ScreenTask/releases/download/v2.0/SHA256SUMS.txt) |
+| **ScreenTask 2.1 Standalone Single-File `.EXE`** *(Recommended)* | Windows 10 & 11 (64-bit) | ~160 MB *(Includes .NET 9 Runtime)* | [**Download Standalone .EXE**](https://github.com/EslaMx7/ScreenTask/releases/download/v2.1/ScreenTask-v2.1-win-x64-standalone.exe) |
+| **ScreenTask 2.1 Lightweight Portable `.ZIP`** | Windows 10 & 11 (64-bit, requires .NET 9) | ~7.0 MB | [**Download Portable .ZIP**](https://github.com/EslaMx7/ScreenTask/releases/download/v2.1/ScreenTask-v2.1-win-x64-portable.zip) |
+| **SHA-256 Checksums (`SHA256SUMS.txt`)** | Verification | 210 B | [**View SHA256SUMS.txt**](https://github.com/EslaMx7/ScreenTask/releases/download/v2.1/SHA256SUMS.txt) |
 | **ScreenTask v1.2 Classic (Legacy Archive)** | Windows Vista, 7, 8, 10, 11 (32-bit & 64-bit) | 750 KB (`.exe`) / 292 KB (`.zip`) | [**Legacy v1.2 Archive**](https://screentask.eslamx.com/v1) |
+
+---
+
+## 🆕 What's New in 2.1
+
+ScreenTask 2.1 introduces a true fullscreen watch mode in the web viewer across iPhone, iPad, Android, and desktop browsers.
+
+* **Built for Accessibility**: Organizations use ScreenTask so low-vision viewers can follow overhead screens on their own phones. The stream now fills the entire screen without distracting browser bars or floating overlays.
+* **True Cross-Platform Fullscreen**: Uses the standard Fullscreen API on Android (with landscape orientation lock) and desktop, `webkitRequestFullscreen` on iPad, the native iPhone video player via a primed `canvas.captureStream()` proxy video, and a CSS immersive fallback.
+* **Distraction-Free Watch Mode**: After 3 seconds of inactivity in fullscreen, all viewer controls and the mouse cursor hide automatically. Rotating a phone to landscape also hides the top header bar.
+* **Quick Toggles**: Press `F` on a keyboard or double-click the video on desktop to enter or exit fullscreen.
+
+Read the full [v2.1 Release Notes](docs/release-notes/v2.1.md).
 
 ---
 
@@ -43,7 +56,7 @@ ScreenTask 2.0 is a ground-up modernization of the original 2015 utility:
 * 💾 **Zero-Disk Architecture**: Video frames, audio chunks, and embedded web viewer assets are processed and served entirely in-memory (`ArrayPool<byte>`); zero files are written to SSD/HDD.
 * 🔒 **Lock Screen & Sleep Resilience**: Handles Windows lock screen (`Win + L`) and desktop session switching gracefully without crashing or disconnecting viewers.
 * 🎨 **Next-Gen Mobile-First Web Viewer**: Redesigned with the Slate & Dynamic Indigo theme from [screentask.eslamx.com](https://screentask.eslamx.com/), featuring:
-  * Fullscreen & mobile pinch-to-zoom (up to 5x) plus double-tap zoom for reading fine text and code on smartphones.
+  * True fullscreen watch mode across iPhone, iPad, Android, and desktop (with idle chrome auto-hide, landscape header hide, `F` key, and double-click toggle), plus mobile pinch-to-zoom (up to 5x) and double-tap zoom for reading fine text and code on smartphones.
   * Web Audio API player with volume slider and mute controls.
   * Live stream HUD (FPS counter, resolution, RTT latency).
   * Clean 4-digit PIN authentication dialog.
@@ -71,7 +84,7 @@ ScreenTask 2.0 is a ground-up modernization of the original 2015 utility:
 ## 🚀 Getting Started
 
 ### 1. Host (Sharing your screen)
-1. Download the latest `ScreenTask-v2.0-win-x64-standalone.exe` from [Releases](https://github.com/EslaMx7/ScreenTask/releases/tag/v2.0) or [screentask.eslamx.com](https://screentask.eslamx.com/download).
+1. Download the latest `ScreenTask-v2.1-win-x64-standalone.exe` from [Releases](https://github.com/EslaMx7/ScreenTask/releases/tag/v2.1) or [screentask.eslamx.com](https://screentask.eslamx.com/download).
 2. Launch the executable (zero installation or external `WebServer` folder required).
 3. Select your **Network Interface & Port** (Wi-Fi, Mobile Hotspot, or Ethernet).
 4. Choose your capture source under **Share** (full Display or click **Pick Visually...** to choose a specific application window).
@@ -114,7 +127,7 @@ The published executable will be available at:
 
 ## 💬 Feedback, Bug Reports & Feature Requests
 
-Have an idea for ScreenTask 2.0 or encountered an issue?
+Have an idea for ScreenTask 2.1 or encountered an issue?
 * **In-App**: Click **Report Bug / Request Feature** in the top menu bar (or **Help → Report a Bug...**) to generate a pre-filled template with system & session diagnostics.
 * **GitHub Issues (Recommended)**: [Open an Issue on GitHub](https://github.com/EslaMx7/ScreenTask/issues)
 * **Email Support**: Send feedback or private diagnostic logs to [support@eslamx.com](mailto:support@eslamx.com)

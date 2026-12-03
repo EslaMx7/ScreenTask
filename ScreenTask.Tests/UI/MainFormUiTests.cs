@@ -24,7 +24,7 @@ namespace ScreenTask.Tests.UI
                 using var form = new frmMain();
 
                 Assert.NotNull(form);
-                Assert.Contains("ScreenTask 2.0", form.Text);
+                Assert.Contains("ScreenTask 2.1", form.Text);
                 Assert.True(form.ClientSize.Width >= 750, $"Expected ClientSize.Width >= 750, got {form.ClientSize.Width}");
                 Assert.True(form.ClientSize.Height >= 550, $"Expected ClientSize.Height >= 550, got {form.ClientSize.Height}");
                 Assert.True(form.MinimumSize.Width >= 700, $"Expected MinimumSize.Width >= 700, got {form.MinimumSize.Width}");
@@ -667,7 +667,7 @@ namespace ScreenTask.Tests.UI
                 Assert.Contains("Report Bug", mainForm.btnReportIssue.Text);
 
                 var snapshot = mainForm.BuildFeedbackDiagnosticsSnapshot();
-                Assert.Equal("2.0.0", snapshot.AppVersion);
+                Assert.Equal("2.1.0", snapshot.AppVersion);
                 Assert.False(snapshot.IsAudioEnabled);
                 Assert.Contains("Sample diagnostic log entry", snapshot.RecentLogLines);
 
@@ -678,7 +678,7 @@ namespace ScreenTask.Tests.UI
                 Assert.False(feedbackForm.rbFeatureRequest.Checked);
                 Assert.True(feedbackForm.cbIncludeDiagnostics.Checked);
                 Assert.Contains("## Bug Description", feedbackForm.txtDetails.Text);
-                Assert.Contains("ScreenTask Version: 2.0.0", feedbackForm.txtDiagnostics.Text);
+                Assert.Contains("ScreenTask Version: 2.1.0", feedbackForm.txtDiagnostics.Text);
                 Assert.Contains("Sample diagnostic log entry", feedbackForm.txtDiagnostics.Text);
 
                 feedbackForm.txtTitle.Text = "Audio stutters on second monitor";
