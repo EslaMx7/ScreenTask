@@ -74,15 +74,6 @@ namespace ScreenTask.Core.Capture
                     using var proc = Process.GetProcessById((int)processId);
                     processName = proc.ProcessName;
 
-                    // Exclude self and system shells
-                    if (processName.Equals("ScreenTask", StringComparison.OrdinalIgnoreCase) ||
-                        processName.Equals("explorer", StringComparison.OrdinalIgnoreCase) ||
-                        processName.Equals("SearchHost", StringComparison.OrdinalIgnoreCase) ||
-                        processName.Equals("ShellExperienceHost", StringComparison.OrdinalIgnoreCase))
-                    {
-                        return true;
-                    }
-
                     try
                     {
                         icon = Icon.ExtractAssociatedIcon(proc.MainModule?.FileName ?? "");
