@@ -266,7 +266,7 @@ namespace ScreenTask
 
             statusLabelViewers.Click += (s, e) => SelectTab(1);
             statusLabelCopyright.Click += statusLabelCopyright_Click;
-            appNotify.Click += appNotify_Click;
+            appNotify.MouseClick += appNotify_MouseClick;
             appNotify.MouseDoubleClick += (s, e) => RestoreFromTray();
         }
 
@@ -1732,9 +1732,9 @@ namespace ScreenTask
             Focus();
         }
 
-        private void appNotify_Click(object? sender, EventArgs e)
+        private void appNotify_MouseClick(object? sender, MouseEventArgs e)
         {
-            if (WindowState == FormWindowState.Minimized)
+            if (e.Button == MouseButtons.Left && WindowState == FormWindowState.Minimized)
             {
                 RestoreFromTray();
             }
