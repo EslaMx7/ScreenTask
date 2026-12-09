@@ -22,6 +22,8 @@ namespace ScreenTask.Core.Network
 
             try
             {
+                // Enumerate real network interfaces directly without a synthetic localhost fallback to keep adapter selection accurate.
+                // Keep Tunnel interfaces enabled to support VPN and tunnel endpoints.
                 var interfaces = NetworkInterface.GetAllNetworkInterfaces()
                     .Where(ni => ni.OperationalStatus == OperationalStatus.Up &&
                                  ni.NetworkInterfaceType != NetworkInterfaceType.Tunnel &&
