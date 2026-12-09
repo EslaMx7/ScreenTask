@@ -26,7 +26,6 @@ namespace ScreenTask.Core.Network
                 // Keep Tunnel interfaces enabled to support VPN and tunnel endpoints.
                 var interfaces = NetworkInterface.GetAllNetworkInterfaces()
                     .Where(ni => ni.OperationalStatus == OperationalStatus.Up &&
-                                 ni.NetworkInterfaceType != NetworkInterfaceType.Tunnel &&
                                  !ni.Description.Contains("Bluetooth", StringComparison.OrdinalIgnoreCase));
 
                 foreach (var ni in interfaces)
