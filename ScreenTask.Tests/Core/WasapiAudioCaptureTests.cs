@@ -16,10 +16,18 @@ namespace ScreenTask.Tests.Core
             Assert.NotNull(devices);
             Assert.NotEmpty(devices);
 
-            // Verify default microphone (input)
+            // Verify default microphone (input): only listed when an input device is connected
             var defaultMic = devices.FirstOrDefault(d => d.IsInput && d.Id == null);
-            Assert.NotNull(defaultMic);
-            Assert.Contains("Microphone", defaultMic.Name);
+            if (devices.Exists(d => d.IsInput))
+            {
+                Assert.NotNull(defaultMic);
+                Assert.Contains("Microphone", defaultMic.Name);
+                Assert.NotNull(defaultMic.Device);
+            }
+            else
+            {
+                Assert.Null(defaultMic);
+            }
 
             // Verify default speaker / loopback (output)
             var defaultSpeaker = devices.FirstOrDefault(d => !d.IsInput && d.Id == null);

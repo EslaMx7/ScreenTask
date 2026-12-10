@@ -989,6 +989,11 @@ namespace ScreenTask
             comboAudioDevices.Items.Clear();
             _audioDevices = WasapiAudioCaptureService.GetAudioDevices();
 
+            if (!_audioDevices.Exists(d => d.IsInput))
+            {
+                Log("No audio input device detected.");
+            }
+
             int selectedIndex = 0;
             for (int i = 0; i < _audioDevices.Count; i++)
             {
