@@ -66,9 +66,13 @@ namespace ScreenTask
         public AppSettings CurrentSettings => _currentSettings;
         public string? CustomSettingsFilePath { get; set; }
 
+        private static event Action<string>? _onLogMessage;
         public frmMain()
         {
+            
             InitializeComponent();
+            
+            _onLogMessage += Log;
 
             // Prevent pre-autoscale MaxWindowTrackSize clamping on 96-DPI displays (e.g., 1024x768 or 1366x768)
             // from double-shrinking ClientSize when Designer coordinates are stored at 150% DPI (10x25).
@@ -1422,6 +1426,12 @@ namespace ScreenTask
             }
         }
 
+         // calls log but with static global access
+        public static void AppendToLog(string message)
+        {
+            _onLogMessage?.Invoke(message);
+        }
+
         public void Log(string message)
         {
             if (IsDisposed || txtLog.IsDisposed) return;
@@ -1445,6 +1455,8 @@ namespace ScreenTask
             }
             catch { }
         }
+
+        
 
         internal FeedbackDiagnosticsSnapshot BuildFeedbackDiagnosticsSnapshot()
         {
