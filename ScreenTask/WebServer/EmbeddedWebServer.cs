@@ -58,7 +58,11 @@ namespace ScreenTask.WebServer
         {
             if (IsRunning) await StopAsync();
 
-            HostIp = ip;
+            var bindAddress = IPAddress.TryParse(ip, out var parsedIp)
+                ? parsedIp
+                : IPAddress.Loopback;
+
+            HostIp = bindAddress.ToString();
             Port = port;
             _cts = new CancellationTokenSource();
 
@@ -69,7 +73,7 @@ namespace ScreenTask.WebServer
 
             builder.WebHost.UseKestrel(options =>
             {
-                options.Listen(IPAddress.Any, port);
+                options.Listen(bindAddress, port);
             });
 
             builder.Services.AddRouting();

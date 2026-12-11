@@ -38,8 +38,15 @@ namespace ScreenTask.Core.Network
                     {
                         if (addr.Address.AddressFamily == AddressFamily.InterNetwork)
                         {
+                            // Limit recommended IPs to private RFC 1918 ranges (192.168.x.x, 10.x.x.x, and 172.16.0.0–172.31.255.255).
                             var ip = addr.Address.ToString();
-                            bool isRecommended = ip.StartsWith("192.168.") || ip.StartsWith("10.") || ip.StartsWith("172.");
+                            byte[] octets = addr.Address.GetAddressBytes();
+
+                            bool is192168 = octets[0] == 192 && octets[1] == 168;
+                            bool is10 = octets[0] == 10;
+                            bool is172Private = octets[0] == 172 && octets[1] >= 16 && octets[1] <= 31;
+
+                            bool isRecommended = is192168 || is10 || is172Private;
                             list.Add(new NetworkAdapterInfo(ni.Name, ip, ni.NetworkInterfaceType, isRecommended));
                         }
                     }

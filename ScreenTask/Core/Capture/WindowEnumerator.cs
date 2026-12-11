@@ -38,7 +38,7 @@ namespace ScreenTask.Core.Capture
         private static extern IntPtr GetShellWindow();
 
         [DllImport("dwmapi.dll")]
-        private static extern int DwmGetWindowAttribute(IntPtr hwnd, int dwAttribute, out bool pvAttribute, int cbAttribute);
+        private static extern int DwmGetWindowAttribute(IntPtr hwnd, int dwAttribute, out int pvAttribute, int cbAttribute);
 
         private const int DWMWA_CLOAKED = 14;
 
@@ -53,7 +53,8 @@ namespace ScreenTask.Core.Capture
                 if (!IsWindowVisible(hWnd)) return true;
 
                 // Ignore cloaked (virtual desktop / minimized modern apps)
-                if (DwmGetWindowAttribute(hWnd, DWMWA_CLOAKED, out bool isCloaked, sizeof(bool)) == 0 && isCloaked)
+                int hr = DwmGetWindowAttribute(hWnd, DWMWA_CLOAKED, out int cloaked, sizeof(int));
+                if (hr == 0 && cloaked != 0)
                     return true;
 
                 int length = GetWindowTextLength(hWnd);
@@ -72,15 +73,6 @@ namespace ScreenTask.Core.Capture
                 {
                     using var proc = Process.GetProcessById((int)processId);
                     processName = proc.ProcessName;
-
-                    // Exclude self and system shells
-                    if (processName.Equals("ScreenTask", StringComparison.OrdinalIgnoreCase) ||
-                        processName.Equals("explorer", StringComparison.OrdinalIgnoreCase) ||
-                        processName.Equals("SearchHost", StringComparison.OrdinalIgnoreCase) ||
-                        processName.Equals("ShellExperienceHost", StringComparison.OrdinalIgnoreCase))
-                    {
-                        return true;
-                    }
 
                     try
                     {
