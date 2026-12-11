@@ -22,13 +22,10 @@ namespace ScreenTask.Core.Network
 
             try
             {
+                // Enumerate real network interfaces directly without a synthetic localhost fallback to keep adapter selection accurate.
+                // Keep Tunnel interfaces enabled to support VPN and tunnel endpoints.
                 var interfaces = NetworkInterface.GetAllNetworkInterfaces()
                     .Where(ni => ni.OperationalStatus == OperationalStatus.Up &&
-                                 ni.NetworkInterfaceType != NetworkInterfaceType.Loopback &&
-                                 ni.NetworkInterfaceType != NetworkInterfaceType.Tunnel &&
-                                 !ni.Description.Contains("Virtual", StringComparison.OrdinalIgnoreCase) &&
-                                 !ni.Description.Contains("WSL", StringComparison.OrdinalIgnoreCase) &&
-                                 !ni.Description.Contains("Hyper-V", StringComparison.OrdinalIgnoreCase) &&
                                  !ni.Description.Contains("Bluetooth", StringComparison.OrdinalIgnoreCase));
 
                 foreach (var ni in interfaces)
@@ -46,13 +43,6 @@ namespace ScreenTask.Core.Network
                 }
             }
             catch { }
-
-            // Always ensure loopback (localhost) is available for offline / local browser testing
-            if (!list.Any(a => a.IpAddress == "127.0.0.1"))
-            {
-                bool isFallbackRecommended = list.Count == 0;
-                list.Add(new NetworkAdapterInfo("Localhost", "127.0.0.1", NetworkInterfaceType.Loopback, isFallbackRecommended));
-            }
 
             // Order so recommended IPs come first, then interfaces, then loopback
             return list
