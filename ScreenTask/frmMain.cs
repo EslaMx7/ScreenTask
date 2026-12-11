@@ -266,7 +266,7 @@ namespace ScreenTask
 
             statusLabelViewers.Click += (s, e) => SelectTab(1);
             statusLabelCopyright.Click += statusLabelCopyright_Click;
-            appNotify.Click += appNotify_Click;
+            appNotify.MouseClick += appNotify_MouseClick;
             appNotify.MouseDoubleClick += (s, e) => RestoreFromTray();
         }
 
@@ -988,6 +988,11 @@ namespace ScreenTask
 
             comboAudioDevices.Items.Clear();
             _audioDevices = WasapiAudioCaptureService.GetAudioDevices();
+
+            if (!_audioDevices.Exists(d => d.IsInput))
+            {
+                Log("No audio input device detected.");
+            }
 
             int selectedIndex = 0;
             for (int i = 0; i < _audioDevices.Count; i++)
@@ -1732,9 +1737,9 @@ namespace ScreenTask
             Focus();
         }
 
-        private void appNotify_Click(object? sender, EventArgs e)
+        private void appNotify_MouseClick(object? sender, MouseEventArgs e)
         {
-            if (WindowState == FormWindowState.Minimized)
+            if (e.Button == MouseButtons.Left && WindowState == FormWindowState.Minimized)
             {
                 RestoreFromTray();
             }
