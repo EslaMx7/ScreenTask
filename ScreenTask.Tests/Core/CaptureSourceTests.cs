@@ -1,4 +1,8 @@
+using System;
 using System.Drawing;
+using System.Runtime.ExceptionServices;
+using System.Runtime.InteropServices;
+using System.Threading;
 using System.Windows.Forms;
 using ScreenTask.Core.Capture;
 using Xunit;
@@ -7,6 +11,11 @@ namespace ScreenTask.Tests.Core
 {
     public class CaptureSourceTests
     {
+        private const int DWMWA_CLOAK = 13;
+
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int dwAttribute, ref int pvAttribute, int cbAttribute);
+
         [Fact]
         public void ScreenCaptureSource_ReturnsValidDisplayInfo()
         {
@@ -45,6 +54,26 @@ namespace ScreenTask.Tests.Core
             }
         }
 
+        // Regression test for #82: DWMWA_CLOAKED was queried with a 1-byte bool instead of a 4-byte DWORD,
+        // so the call always failed and cloaked (invisible) windows showed up in the picker.
+        [Fact]
+        public void WindowEnumerator_GetShareableWindows_ExcludesCloakedWindows()
+        {
+            RunInSta(() =>
+            {
+                using var form = new Form { Text = "ScreenTask cloaked window test", ShowInTaskbar = false };
+                form.Show();
+                IntPtr handle = form.Handle;
+
+                Assert.Contains(WindowEnumerator.GetShareableWindows(), w => w.Handle == handle);
+
+                int cloak = 1;
+                Assert.Equal(0, DwmSetWindowAttribute(handle, DWMWA_CLOAK, ref cloak, sizeof(int)));
+
+                Assert.DoesNotContain(WindowEnumerator.GetShareableWindows(), w => w.Handle == handle);
+            });
+        }
+
         [Fact]
         public void ScreenCaptureEngine_FreezeToggle_UpdatesStateCorrectly()
         {
@@ -56,6 +85,20 @@ namespace ScreenTask.Tests.Core
             Assert.True(engine.IsFrozen);
             engine.IsFrozen = false;
             Assert.False(engine.IsFrozen);
+        }
+
+        private static void RunInSta(Action action)
+        {
+            ExceptionDispatchInfo? error = null;
+            var thread = new Thread(() =>
+            {
+                try { action(); }
+                catch (Exception ex) { error = ExceptionDispatchInfo.Capture(ex); }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            error?.Throw();
         }
     }
 }
