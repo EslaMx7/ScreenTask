@@ -28,6 +28,9 @@ namespace ScreenTask.Core.Capture
         [DllImport("user32.dll")]
         private static extern int GetWindowTextLength(IntPtr hWnd);
 
+        [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
+
         [DllImport("user32.dll")]
         private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
 
@@ -65,6 +68,10 @@ namespace ScreenTask.Core.Capture
                 if (string.IsNullOrEmpty(title)) return true;
 
                 GetWindowThreadProcessId(hWnd, out uint processId);
+
+                // Never offer our own windows (would cause a mirror/feedback loop)
+                if (processId == Environment.ProcessId) return true;
+
                 string processName = "Unknown";
                 Icon? icon = null;
 
@@ -73,14 +80,9 @@ namespace ScreenTask.Core.Capture
                     using var proc = Process.GetProcessById((int)processId);
                     processName = proc.ProcessName;
 
-                    // Exclude self and system shells
-                    if (processName.Equals("ScreenTask", StringComparison.OrdinalIgnoreCase) ||
-                        processName.Equals("explorer", StringComparison.OrdinalIgnoreCase) ||
-                        processName.Equals("SearchHost", StringComparison.OrdinalIgnoreCase) ||
-                        processName.Equals("ShellExperienceHost", StringComparison.OrdinalIgnoreCase))
-                    {
-                        return true;
-                    }
+                    var className = new StringBuilder(256);
+                    GetClassName(hWnd, className, className.Capacity);
+                    if (IsExcludedWindow(processName, className.ToString())) return true;
 
                     try
                     {
@@ -95,6 +97,21 @@ namespace ScreenTask.Core.Capture
             }, IntPtr.Zero);
 
             return list;
+        }
+
+        internal static bool IsExcludedWindow(string processName, string className)
+        {
+            // Other ScreenTask instances and system overlays (Start menu, Search)
+            if (processName.Equals("ScreenTask", StringComparison.OrdinalIgnoreCase) ||
+                processName.Equals("SearchHost", StringComparison.OrdinalIgnoreCase) ||
+                processName.Equals("ShellExperienceHost", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            // explorer.exe also owns the desktop and taskbar: only allow real File Explorer windows
+            return processName.Equals("explorer", StringComparison.OrdinalIgnoreCase) &&
+                   className is not ("CabinetWClass" or "ExploreWClass");
         }
     }
 }
