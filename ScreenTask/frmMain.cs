@@ -1742,7 +1742,7 @@ namespace ScreenTask
 
         private void appNotify_MouseClick(object? sender, MouseEventArgs e)
         {
-            if (e.Button == MouseButtons.Left && WindowState == FormWindowState.Minimized)
+            if (e.Button == MouseButtons.Left && (WindowState == FormWindowState.Minimized || !Visible))
             {
                 RestoreFromTray();
             }
