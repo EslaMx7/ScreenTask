@@ -266,8 +266,15 @@ namespace ScreenTask
 
             statusLabelViewers.Click += (s, e) => SelectTab(1);
             statusLabelCopyright.Click += statusLabelCopyright_Click;
-            appNotify.Click += appNotify_Click;
-            appNotify.MouseDoubleClick += (s, e) => RestoreFromTray();
+            appNotify.MouseClick += appNotify_MouseClick;
+            
+            appNotify.MouseDoubleClick += (s, e) =>
+            {
+                if (e.Button == MouseButtons.Left)
+                {
+                    RestoreFromTray();
+                }
+            };
         }
 
         private void WireMenuEvents()
@@ -1726,15 +1733,16 @@ namespace ScreenTask
 
         private void RestoreFromTray()
         {
-            Show();
+            // Normalize WindowState before Show() to avoid transient minimized layout/resize flashes on restore.
             WindowState = FormWindowState.Normal;
+            Show();
             BringToFront();
             Focus();
         }
 
-        private void appNotify_Click(object? sender, EventArgs e)
+        private void appNotify_MouseClick(object? sender, MouseEventArgs e)
         {
-            if (WindowState == FormWindowState.Minimized)
+            if (e.Button == MouseButtons.Left && (WindowState == FormWindowState.Minimized || !Visible))
             {
                 RestoreFromTray();
             }
