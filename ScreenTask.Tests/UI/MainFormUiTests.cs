@@ -796,6 +796,7 @@ namespace ScreenTask.Tests.UI
                         form1.SuppressModalDialogsForTesting = true;
                         form1.CustomSettingsFilePath = tempSettingsFile;
                         form1.Show();
+                        form1.SelectTab(2);
 
                         Assert.NotNull(form1.comboLanguage);
                         Assert.Equal(8, form1.comboLanguage.Items.Count);
