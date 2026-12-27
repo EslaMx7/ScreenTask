@@ -13,6 +13,7 @@ using ScreenTask.Core.Audio;
 using ScreenTask.Core.Capture;
 using ScreenTask.Core.Network;
 using ScreenTask.Core.Streaming;
+using ScreenTask.Localization;
 using ScreenTask.UI;
 using ScreenTask.WebServer;
 
@@ -26,6 +27,8 @@ namespace ScreenTask
         private List<NetworkAdapterInfo> _adapters = new();
         private readonly List<ICaptureSource> _captureSources = new();
         private List<AudioDeviceDescriptor> _audioDevices = new();
+        private List<LanguageOption> _languageOptions = new();
+        private string _startupLanguageCode = LocalizationService.CurrentLanguageCode;
         private AppSettings _currentSettings = new();
 
         private readonly System.Windows.Forms.Timer _statsTimer = new() { Interval = 1000 };
@@ -97,6 +100,192 @@ namespace ScreenTask
             WireEvents();
             WireMenuEvents();
             InitializeTrayContextMenu();
+            PopulateLanguageSelector();
+            ApplyLocalization();
+            LocalizationService.ApplyFormDirection(this, monitorPreview, picPairingQr, txtURL, txtPassword, comboIPs, txtLog);
+        }
+
+        private void PopulateLanguageSelector()
+        {
+            bool previousLoadingState = _isLoadingSettings;
+            _isLoadingSettings = true;
+            try
+            {
+                _startupLanguageCode = LocalizationService.CurrentLanguageCode;
+                _languageOptions = LocalizationService.BuildSelectorOptions().ToList();
+                comboLanguage.Items.Clear();
+                foreach (var option in _languageOptions)
+                {
+                    comboLanguage.Items.Add(option.NativeName);
+                }
+
+                if (comboLanguage.Items.Count > 0)
+                {
+                    comboLanguage.SelectedIndex = 0;
+                }
+            }
+            finally
+            {
+                _isLoadingSettings = previousLoadingState;
+            }
+        }
+
+        private void ApplyLocalization()
+        {
+            bool previousLoadingState = _isLoadingSettings;
+            _isLoadingSettings = true;
+            try
+            {
+                // Menu bar
+                menuFile.Text = LocalizationService.Get(StringKeys.MenuFile);
+                menuFileToggleBroadcast.Text = _webServer.IsRunning
+                    ? LocalizationService.Get(StringKeys.MenuFileStopBroadcast)
+                    : LocalizationService.Get(StringKeys.MenuFileStartBroadcast);
+                menuFileCopyLink.Text = LocalizationService.Get(StringKeys.MenuFileCopyLink);
+                menuFileOpenBrowser.Text = LocalizationService.Get(StringKeys.MenuFileOpenBrowser);
+                menuFileExit.Text = LocalizationService.Get(StringKeys.MenuFileExit);
+
+                menuView.Text = LocalizationService.Get(StringKeys.MenuView);
+                menuViewBroadcast.Text = LocalizationService.Get(StringKeys.MenuViewBroadcast);
+                menuViewViewers.Text = LocalizationService.Get(StringKeys.MenuViewViewers);
+                menuViewSettings.Text = LocalizationService.Get(StringKeys.MenuViewSettings);
+
+                menuCapture.Text = LocalizationService.Get(StringKeys.MenuCapture);
+                menuCapturePickSource.Text = LocalizationService.Get(StringKeys.MenuCapturePickSource);
+                menuCaptureRefreshSources.Text = LocalizationService.Get(StringKeys.MenuCaptureRefreshSources);
+                menuCaptureShowMouse.Text = LocalizationService.Get(StringKeys.MenuCaptureShowMouse);
+                menuCaptureEnableAudio.Text = LocalizationService.Get(StringKeys.MenuCaptureEnableAudio);
+
+                menuNetwork.Text = LocalizationService.Get(StringKeys.MenuNetwork);
+                menuNetworkRefreshAdapters.Text = LocalizationService.Get(StringKeys.MenuNetworkRefreshAdapters);
+                menuNetworkFirewallRule.Text = LocalizationService.Get(StringKeys.MenuNetworkFirewallRule);
+                menuNetworkPinProtection.Text = LocalizationService.Get(StringKeys.MenuNetworkPinProtection);
+                menuNetworkGenPin.Text = LocalizationService.Get(StringKeys.MenuNetworkGenPin);
+                menuNetworkCopyPin.Text = LocalizationService.Get(StringKeys.MenuNetworkCopyPin);
+
+                menuHelp.Text = LocalizationService.Get(StringKeys.MenuHelp);
+                menuHelpReportBug.Text = LocalizationService.Get(StringKeys.MenuHelpReportBug);
+                menuHelpRequestFeature.Text = LocalizationService.Get(StringKeys.MenuHelpRequestFeature);
+                menuHelpCheckUpdates.Text = LocalizationService.Get(StringKeys.MenuHelpCheckUpdates);
+                menuHelpWebsite.Text = LocalizationService.Get(StringKeys.MenuHelpWebsite);
+                menuHelpGitHub.Text = LocalizationService.Get(StringKeys.MenuHelpGitHub);
+                menuHelpBuyMeCoffee.Text = LocalizationService.Get(StringKeys.MenuHelpBuyMeCoffee);
+                menuHelpAbout.Text = LocalizationService.Format(StringKeys.MenuHelpAbout, Constants.AppDisplayName);
+
+                menuFeedbackQuick.Text = LocalizationService.Get(StringKeys.MenuFeedbackQuick);
+                menuFeedbackQuick.ToolTipText = LocalizationService.Format(StringKeys.MenuFeedbackQuickTooltip, Constants.SupportEmail);
+
+                // Tabs
+                tabBroadcast.Text = LocalizationService.Get(StringKeys.TabBroadcast);
+                tabViewers.Text = LocalizationService.Format(StringKeys.TabViewersFormat, _broadcaster.ConnectedSessions.Count);
+                tabSettings.Text = LocalizationService.Get(StringKeys.TabSettings);
+
+                // Broadcast tab
+                grpPreview.Text = LocalizationService.Get(StringKeys.GrpPreview);
+                lblSource.Text = LocalizationService.Get(StringKeys.LblSource);
+                btnSwitchSource.Text = LocalizationService.Get(StringKeys.BtnSwitchSource);
+                cbCaptureMouse.Text = LocalizationService.Get(StringKeys.CbCaptureMouse);
+                cbAudio.Text = LocalizationService.Get(StringKeys.CbAudio);
+                btnPopout.Text = _isExpandedPreview
+                    ? LocalizationService.Get(StringKeys.BtnNormalView)
+                    : LocalizationService.Get(StringKeys.BtnExpandPreview);
+
+                grpSessionControl.Text = LocalizationService.Get(StringKeys.GrpSessionControl);
+                btnStartServer.Text = _webServer.IsRunning
+                    ? LocalizationService.Get(StringKeys.BtnStopBroadcast)
+                    : LocalizationService.Get(StringKeys.BtnStartBroadcast);
+                btnFreeze.Text = _captureEngine.IsFrozen
+                    ? LocalizationService.Get(StringKeys.BtnResumeScreen)
+                    : LocalizationService.Get(StringKeys.BtnFreezeScreen);
+                btnQuickMute.Text = cbAudio.Checked
+                    ? LocalizationService.Get(StringKeys.BtnMuteAudio)
+                    : LocalizationService.Get(StringKeys.BtnUnmuteAudio);
+                lblAudioDevice.Text = LocalizationService.Get(StringKeys.LblAudioDevice);
+                lblAudioMeterText.Text = cbAudio.Checked
+                    ? LocalizationService.Get(StringKeys.LblVolumeSilent)
+                    : LocalizationService.Get(StringKeys.LblVolumeMuted);
+                monitorPreview.IsLive = _webServer.IsRunning;
+                monitorPreview.AudioInfoText = cbAudio.Checked
+                    ? LocalizationService.Get(StringKeys.PreviewAudioActive)
+                    : LocalizationService.Get(StringKeys.PreviewAudioMuted);
+
+                grpConnection.Text = LocalizationService.Get(StringKeys.GrpConnection);
+                lblAdapter.Text = LocalizationService.Get(StringKeys.LblAdapter);
+                lblUrl.Text = LocalizationService.Get(StringKeys.LblUrl);
+                btnCopyUrl.Text = LocalizationService.Get(StringKeys.BtnCopy);
+                btnLaunch.Text = LocalizationService.Get(StringKeys.BtnOpen);
+                cbPrivate.Text = LocalizationService.Get(StringKeys.CbPrivate);
+                btnGenPin.Text = LocalizationService.Get(StringKeys.BtnGenPin);
+                btnCopyPin.Text = LocalizationService.Get(StringKeys.BtnCopy);
+                lblQrHint.Text = LocalizationService.Get(StringKeys.LblQrHint);
+                toolTipMain.SetToolTip(picPairingQr, LocalizationService.Get(StringKeys.TooltipQrEnlarge));
+
+                // Connected Viewers tab
+                grpViewerFleet.Text = LocalizationService.Get(StringKeys.GrpViewerFleet);
+                btnMuteSelectedViewer.Text = LocalizationService.Get(StringKeys.BtnMuteUnmute);
+                btnKickSelectedViewer.Text = LocalizationService.Get(StringKeys.BtnKickViewer);
+                colDevice.Text = LocalizationService.Get(StringKeys.ColDevice);
+                colIp.Text = LocalizationService.Get(StringKeys.ColIp);
+                colBrowser.Text = LocalizationService.Get(StringKeys.ColBrowser);
+                colMode.Text = LocalizationService.Get(StringKeys.ColMode);
+                colRtt.Text = LocalizationService.Get(StringKeys.ColLatency);
+                colUptime.Text = LocalizationService.Get(StringKeys.ColConnected);
+                colAudio.Text = LocalizationService.Get(StringKeys.ColAudio);
+                grpAnnouncement.Text = LocalizationService.Get(StringKeys.GrpAnnouncement);
+                txtAnnouncement.PlaceholderText = LocalizationService.Get(StringKeys.AnnouncementPlaceholder);
+                btnSendAnnouncement.Text = LocalizationService.Get(StringKeys.BtnSendAnnouncement);
+                lblAnnouncementStatus.Text = LocalizationService.Get(StringKeys.AnnouncementHint);
+
+                // Settings & Logs tab
+                grpQualityStartup.Text = LocalizationService.Get(StringKeys.GrpQualityStartup);
+                lblFpsDesc.Text = LocalizationService.Get(StringKeys.LblFpsDesc);
+                int prevFpsIdx = comboFps.SelectedIndex;
+                comboFps.Items.Clear();
+                comboFps.Items.AddRange(new object[]
+                {
+                    LocalizationService.Get(StringKeys.FpsOption15),
+                    LocalizationService.Get(StringKeys.FpsOption30),
+                    LocalizationService.Get(StringKeys.FpsOption60)
+                });
+                if (prevFpsIdx >= 0 && prevFpsIdx < comboFps.Items.Count)
+                {
+                    comboFps.SelectedIndex = prevFpsIdx;
+                }
+                lblQualityDesc.Text = LocalizationService.Get(StringKeys.LblQualityDesc);
+                lblLanguageDesc.Text = LocalizationService.Get(StringKeys.LblLanguageDesc);
+                lblLanguageRestartHint.Text = LocalizationService.Get(StringKeys.LanguageRestartHint);
+                cbAutoStart.Text = LocalizationService.Get(StringKeys.CbAutoStart);
+                cbMiniStart.Text = LocalizationService.Get(StringKeys.CbMiniStart);
+                cbCloseToTray.Text = LocalizationService.Get(StringKeys.CbCloseToTray);
+
+                grpDiagnosticsFirewall.Text = LocalizationService.Get(StringKeys.GrpDiagnosticsFirewall);
+                lblAudioDiagInfo.Text = LocalizationService.Get(StringKeys.AudioDiagReady);
+                btnTestSpeaker.Text = LocalizationService.Get(StringKeys.BtnTestSpeaker);
+                btnTestMic.Text = LocalizationService.Get(StringKeys.BtnTestMic);
+                lblFirewallDesc.Text = LocalizationService.Get(StringKeys.LblFirewallDesc);
+                btnFirewallRule.Text = LocalizationService.Get(StringKeys.BtnFirewallRule);
+
+                grpLogs.Text = LocalizationService.Get(StringKeys.GrpLogs);
+                btnCopyLog.Text = LocalizationService.Get(StringKeys.BtnCopyLog);
+                btnClearLog.Text = LocalizationService.Get(StringKeys.BtnClearLog);
+                btnReportIssue.Text = LocalizationService.Get(StringKeys.BtnReportIssue);
+
+                // Status strip & tray direction
+                bool isRtl = LocalizationService.IsRightToLeft();
+                statusLabelServer.Text = LocalizationService.Get(StringKeys.StatusReady);
+                statusLabelServer.TextAlign = isRtl ? ContentAlignment.MiddleRight : ContentAlignment.MiddleLeft;
+                statusLabelViewers.Text = LocalizationService.Format(StringKeys.StatusViewersPlural, 0);
+                statusLabelViewers.ToolTipText = LocalizationService.Get(StringKeys.StatusViewersTooltip);
+                statusLabelAudio.Text = cbAudio.Checked
+                    ? LocalizationService.Get(StringKeys.StatusAudioOn)
+                    : LocalizationService.Get(StringKeys.StatusAudioOff);
+                statusLabelCopyright.ToolTipText = LocalizationService.Format(StringKeys.StatusCopyrightTooltip, Constants.AppDisplayName);
+                trayContextMenu.RightToLeft = isRtl ? RightToLeft.Yes : RightToLeft.No;
+            }
+            finally
+            {
+                _isLoadingSettings = previousLoadingState;
+            }
         }
 
         private void WireEvents()
@@ -223,6 +412,7 @@ namespace ScreenTask
             // Settings & Logs Tab Controls
             comboFps.SelectedIndexChanged += comboFps_SelectedIndexChanged;
             qualitySlider.Scroll += qualitySlider_Scroll;
+            comboLanguage.SelectedIndexChanged += comboLanguage_SelectedIndexChanged;
             cbAutoStart.CheckedChanged += (s, e) => SaveSettings();
             cbMiniStart.CheckedChanged += (s, e) => SaveSettings();
             cbCloseToTray.CheckedChanged += (s, e) => SaveSettings();
@@ -252,11 +442,13 @@ namespace ScreenTask
                             if (val > 0)
                             {
                                 int db = (int)(20 * Math.Log10(Math.Max(level, 0.001f)));
-                                lblAudioMeterText.Text = $"Volume: {db} dB";
+                                lblAudioMeterText.Text = LocalizationService.Format(StringKeys.LblVolumeDbFormat, db);
                             }
                             else
                             {
-                                lblAudioMeterText.Text = cbAudio.Checked ? "Volume: Silent" : "Volume: Muted";
+                                lblAudioMeterText.Text = cbAudio.Checked
+                                    ? LocalizationService.Get(StringKeys.LblVolumeSilent)
+                                    : LocalizationService.Get(StringKeys.LblVolumeMuted);
                             }
                         });
                     }
@@ -321,7 +513,9 @@ namespace ScreenTask
         {
             bool isLive = _webServer.IsRunning;
 
-            menuFileToggleBroadcast.Text = isLive ? "Stop Broadcast" : "Start Broadcast";
+            menuFileToggleBroadcast.Text = isLive
+                ? LocalizationService.Get(StringKeys.MenuFileStopBroadcast)
+                : LocalizationService.Get(StringKeys.MenuFileStartBroadcast);
             menuFileCopyLink.Enabled = !string.IsNullOrEmpty(txtURL.Text);
             menuFileOpenBrowser.Enabled = txtURL.Text.StartsWith("http", StringComparison.OrdinalIgnoreCase);
 
@@ -336,19 +530,20 @@ namespace ScreenTask
         private void InitializeTrayContextMenu()
         {
             trayContextMenu.Items.Clear();
+            trayContextMenu.RightToLeft = LocalizationService.IsRightToLeft() ? RightToLeft.Yes : RightToLeft.No;
 
             var header = new ToolStripMenuItem(Constants.AppDisplayName) { Enabled = false };
-            var itemToggle = new ToolStripMenuItem("Start Broadcast", null, (s, e) => btnStartServer.PerformClick());
-            var itemMute = new ToolStripMenuItem("Unmute Audio", null, (s, e) => cbAudio.Checked = !cbAudio.Checked);
-            var itemCopy = new ToolStripMenuItem("Copy Stream Link", null, (s, e) => btnCopyUrl.PerformClick());
-            var itemOpen = new ToolStripMenuItem("Open in Browser", null, (s, e) => btnLaunch.PerformClick());
-            var itemFeedback = new ToolStripMenuItem("Report Bug / Request Feature...", null, (s, e) =>
+            var itemToggle = new ToolStripMenuItem(LocalizationService.Get(StringKeys.MenuFileStartBroadcast), null, (s, e) => btnStartServer.PerformClick());
+            var itemMute = new ToolStripMenuItem(LocalizationService.Get(StringKeys.BtnUnmuteAudio), null, (s, e) => cbAudio.Checked = !cbAudio.Checked);
+            var itemCopy = new ToolStripMenuItem(LocalizationService.Get(StringKeys.MenuFileCopyLink), null, (s, e) => btnCopyUrl.PerformClick());
+            var itemOpen = new ToolStripMenuItem(LocalizationService.Get(StringKeys.MenuFileOpenBrowser), null, (s, e) => btnLaunch.PerformClick());
+            var itemFeedback = new ToolStripMenuItem(LocalizationService.Get(StringKeys.TrayFeedback), null, (s, e) =>
             {
                 RestoreFromTray();
                 ShowFeedbackDialog(FeedbackType.BugReport);
             });
-            var itemRestore = new ToolStripMenuItem("Open ScreenTask", null, (s, e) => RestoreFromTray());
-            var itemExit = new ToolStripMenuItem("Exit ScreenTask", null, (s, e) =>
+            var itemRestore = new ToolStripMenuItem(LocalizationService.Get(StringKeys.TrayOpenApp), null, (s, e) => RestoreFromTray());
+            var itemExit = new ToolStripMenuItem(LocalizationService.Get(StringKeys.TrayExitApp), null, (s, e) =>
             {
                 _isExitingExplicitly = true;
                 Close();
@@ -370,9 +565,15 @@ namespace ScreenTask
 
             trayContextMenu.Opening += (s, e) =>
             {
-                header.Text = _webServer.IsRunning ? $"{Constants.AppDisplayName} – Live" : $"{Constants.AppDisplayName} – Ready";
-                itemToggle.Text = _webServer.IsRunning ? "Stop Broadcast" : "Start Broadcast";
-                itemMute.Text = cbAudio.Checked ? "Mute Audio" : "Unmute Audio";
+                header.Text = _webServer.IsRunning
+                    ? LocalizationService.Format(StringKeys.TrayHeaderLive, Constants.AppDisplayName)
+                    : LocalizationService.Format(StringKeys.TrayHeaderReady, Constants.AppDisplayName);
+                itemToggle.Text = _webServer.IsRunning
+                    ? LocalizationService.Get(StringKeys.MenuFileStopBroadcast)
+                    : LocalizationService.Get(StringKeys.MenuFileStartBroadcast);
+                itemMute.Text = cbAudio.Checked
+                    ? LocalizationService.Get(StringKeys.BtnMuteAudio)
+                    : LocalizationService.Get(StringKeys.BtnUnmuteAudio);
             };
         }
 
@@ -408,12 +609,14 @@ namespace ScreenTask
                 _isLoadingSettings = false;
             }
 
-            statusLabelServer.Text = "● Ready to stream";
-            statusLabelViewers.Text = "0 viewers";
+            statusLabelServer.Text = LocalizationService.Get(StringKeys.StatusReady);
+            statusLabelViewers.Text = LocalizationService.Format(StringKeys.StatusViewersPlural, 0);
             statusLabelFps.Text = "0 FPS";
             statusLabelData.Text = "0.0 MB";
             statusLabelUptime.Text = "00:00:00";
-            statusLabelAudio.Text = cbAudio.Checked ? "Audio: On" : "Audio: Off";
+            statusLabelAudio.Text = cbAudio.Checked
+                ? LocalizationService.Get(StringKeys.StatusAudioOn)
+                : LocalizationService.Get(StringKeys.StatusAudioOff);
             statusLabelCopyright.Text = "© 2014-2026 Eslam Hamouda";
 
             if (_currentSettings.IsStartMinimizedEnabled)
@@ -455,14 +658,14 @@ namespace ScreenTask
                 tableBroadcastRight.Visible = false;
                 tableBroadcast.ColumnStyles[0].Width = 100F;
                 tableBroadcast.ColumnStyles[1].Width = 0F;
-                btnPopout.Text = "Normal View";
+                btnPopout.Text = LocalizationService.Get(StringKeys.BtnNormalView);
             }
             else
             {
                 tableBroadcastRight.Visible = true;
                 tableBroadcast.ColumnStyles[0].Width = 64F;
                 tableBroadcast.ColumnStyles[1].Width = 36F;
-                btnPopout.Text = "Expand Preview";
+                btnPopout.Text = LocalizationService.Get(StringKeys.BtnExpandPreview);
             }
             tableBroadcast.ResumeLayout(true);
         }
@@ -517,10 +720,16 @@ namespace ScreenTask
             double avgRtt = _broadcaster.AverageFleetLatencyMs;
             double dropPct = _broadcaster.FrameDropPercentage;
 
-            tabViewers.Text = $"Connected Viewers ({count})";
-            statusLabelViewers.Text = $"{count} {(count == 1 ? "viewer" : "viewers")}";
+            tabViewers.Text = LocalizationService.Format(StringKeys.TabViewersFormat, count);
+            statusLabelViewers.Text = LocalizationService.Format(
+                count == 1 ? StringKeys.StatusViewersSingular : StringKeys.StatusViewersPlural,
+                count);
             string rttStr = avgRtt > 0 ? $"{avgRtt:0.0} ms" : "<1.0 ms";
-            lblFleetSummary.Text = $"{count} active {(count == 1 ? "viewer" : "viewers")} • Average latency: {rttStr} • {dropPct:0.0}% frame drop";
+            lblFleetSummary.Text = LocalizationService.Format(
+                count == 1 ? StringKeys.FleetSummarySingular : StringKeys.FleetSummaryPlural,
+                count,
+                rttStr,
+                dropPct.ToString("0.0"));
         }
 
         public void RefreshViewerList()
@@ -554,7 +763,9 @@ namespace ScreenTask
                 item.SubItems.Add(session.ViewMode);
                 item.SubItems.Add(session.RttMs > 0 ? $"{session.RttMs:0} ms" : "<1 ms");
                 item.SubItems.Add(session.FormattedUptime);
-                item.SubItems.Add(session.IsAudioMuted ? "Muted" : "Active");
+                item.SubItems.Add(session.IsAudioMuted
+                    ? LocalizationService.Get(StringKeys.ViewerAudioMuted)
+                    : LocalizationService.Get(StringKeys.ViewerAudioActive));
 
                 if (selectedId != null && session.Id == selectedId)
                 {
@@ -583,7 +794,9 @@ namespace ScreenTask
                     item.SubItems[3].Text = session.ViewMode;
                     item.SubItems[4].Text = session.RttMs > 0 ? $"{session.RttMs:0} ms" : "<1 ms";
                     item.SubItems[5].Text = session.FormattedUptime;
-                    item.SubItems[6].Text = session.IsAudioMuted ? "Muted" : "Active";
+                    item.SubItems[6].Text = session.IsAudioMuted
+                        ? LocalizationService.Get(StringKeys.ViewerAudioMuted)
+                        : LocalizationService.Get(StringKeys.ViewerAudioActive);
                     break;
                 }
             }
@@ -601,12 +814,14 @@ namespace ScreenTask
                 var session = _broadcaster.ConnectedSessions.FirstOrDefault(s => s.Id == id);
                 if (session != null)
                 {
-                    btnMuteSelectedViewer.Text = session.IsAudioMuted ? "Unmute Audio" : "Mute Audio";
+                    btnMuteSelectedViewer.Text = session.IsAudioMuted
+                        ? LocalizationService.Get(StringKeys.BtnUnmuteAudio)
+                        : LocalizationService.Get(StringKeys.BtnMuteAudio);
                 }
             }
             else
             {
-                btnMuteSelectedViewer.Text = "Mute / Unmute";
+                btnMuteSelectedViewer.Text = LocalizationService.Get(StringKeys.BtnMuteUnmute);
             }
         }
 
@@ -639,11 +854,13 @@ namespace ScreenTask
             {
                 int notified = await _broadcaster.BroadcastAnnouncementAsync(msg);
                 Log($"Broadcast announcement dispatched to {notified} viewer(s): \"{msg}\"");
-                SetAnnouncementStatus($"✓ Dispatched to {notified} connected viewer(s) at {DateTime.Now:HH:mm:ss}", clearInput: true);
+                SetAnnouncementStatus(
+                    LocalizationService.Format(StringKeys.AnnouncementDispatched, notified, DateTime.Now.ToString("HH:mm:ss")),
+                    clearInput: true);
             }
             else
             {
-                SetAnnouncementStatus("No viewers connected to receive announcement.", clearInput: false);
+                SetAnnouncementStatus(LocalizationService.Get(StringKeys.AnnouncementNoViewers), clearInput: false);
             }
         }
 
@@ -671,7 +888,7 @@ namespace ScreenTask
             string url = !string.IsNullOrEmpty(txtURL.Text) ? txtURL.Text : $"http://127.0.0.1:{numPort.Value}";
             using var qrForm = new Form
             {
-                Text = $"Scan QR Code to Join Stream – {Constants.AppDisplayName}",
+                Text = LocalizationService.Format(StringKeys.DialogQrTitle, Constants.AppDisplayName),
                 ClientSize = new Size(460, 520),
                 MinimumSize = new Size(400, 460),
                 StartPosition = FormStartPosition.CenterParent,
@@ -716,8 +933,8 @@ namespace ScreenTask
             };
 
             string pinText = cbPrivate.Checked && !string.IsNullOrEmpty(txtPassword.Text)
-                ? $"🔒 Session PIN: {txtPassword.Text}"
-                : "Point your phone or tablet camera at the QR code above";
+                ? LocalizationService.Format(StringKeys.DialogQrPin, txtPassword.Text)
+                : LocalizationService.Get(StringKeys.DialogQrHint);
 
             var lblSubInfo = new Label
             {
@@ -732,7 +949,7 @@ namespace ScreenTask
 
             var btnCloseQr = new Button
             {
-                Text = "Close",
+                Text = LocalizationService.Get(StringKeys.DialogClose),
                 Size = new Size(110, 34),
                 Anchor = AnchorStyles.None,
                 DialogResult = DialogResult.OK,
@@ -746,6 +963,7 @@ namespace ScreenTask
             qrForm.Controls.Add(layout);
             qrForm.AcceptButton = btnCloseQr;
             qrForm.CancelButton = btnCloseQr;
+            LocalizationService.ApplyFormDirection(qrForm, picLargeQr, lblLargeUrl);
 
             qrForm.ShowDialog(this);
         }
@@ -762,13 +980,23 @@ namespace ScreenTask
 
             if (fmt != null)
             {
-                lblAudioDiagInfo.Text =
-                    $"Active: {desc.Name}\n" +
-                    $"{(desc.IsInput ? "Microphone" : "Loopback Speakers")} • {fmt.SampleRate:N0} Hz • {fmt.Channels} ch • {fmt.BitsPerSample}-bit";
+                string typeText = desc.IsInput
+                    ? LocalizationService.Get(StringKeys.AudioTypeMic)
+                    : LocalizationService.Get(StringKeys.AudioTypeLoopback);
+                lblAudioDiagInfo.Text = LocalizationService.Format(
+                    StringKeys.AudioDiagActive,
+                    desc.Name,
+                    typeText,
+                    fmt.SampleRate.ToString("N0"),
+                    fmt.Channels,
+                    fmt.BitsPerSample);
             }
             else
             {
-                lblAudioDiagInfo.Text = $"Selected: {desc.Name} ({(desc.IsInput ? "Microphone" : "System Loopback")})";
+                string typeText = desc.IsInput
+                    ? LocalizationService.Get(StringKeys.AudioTypeMic)
+                    : LocalizationService.Get(StringKeys.AudioTypeSystemLoopback);
+                lblAudioDiagInfo.Text = LocalizationService.Format(StringKeys.AudioDiagSelected, desc.Name, typeText);
             }
         }
 
@@ -797,12 +1025,12 @@ namespace ScreenTask
                 _captureEngine.AudioService.StartMicTest(3);
                 for (int i = 3; i > 0; i--)
                 {
-                    btnTestMic.Text = $"Speak ({i}s)...";
+                    btnTestMic.Text = LocalizationService.Format(StringKeys.BtnTestMicSpeak, i);
                     await Task.Delay(1000);
                 }
 
                 _isRecordingMicTest = false;
-                btnTestMic.Text = "Playing...";
+                btnTestMic.Text = LocalizationService.Get(StringKeys.BtnTestMicPlaying);
                 await Task.Delay(3200);
             }
             catch (Exception ex)
@@ -812,7 +1040,7 @@ namespace ScreenTask
             finally
             {
                 _isRecordingMicTest = false;
-                btnTestMic.Text = "Test Mic (3s)";
+                btnTestMic.Text = LocalizationService.Get(StringKeys.BtnTestMic);
                 btnTestMic.Enabled = true;
             }
         }
@@ -830,8 +1058,8 @@ namespace ScreenTask
                     if (!SuppressModalDialogsForTesting)
                     {
                         MessageBox.Show(this,
-                            $"Windows Defender Firewall already allows inbound connections on TCP port {port}.",
-                            "Firewall Rule Active",
+                            LocalizationService.Format(StringKeys.DialogFirewallActiveMsg, port),
+                            LocalizationService.Get(StringKeys.DialogFirewallActiveTitle),
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Information);
                     }
@@ -845,8 +1073,8 @@ namespace ScreenTask
                     if (!SuppressModalDialogsForTesting)
                     {
                         MessageBox.Show(this,
-                            $"Successfully added Windows Defender Firewall rule for TCP port {port}.",
-                            "Firewall Rule Added",
+                            LocalizationService.Format(StringKeys.DialogFirewallAddedMsg, port),
+                            LocalizationService.Get(StringKeys.DialogFirewallAddedTitle),
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Information);
                     }
@@ -921,7 +1149,7 @@ namespace ScreenTask
             {
                 var src = new ScreenCaptureSource(i);
                 _captureSources.Add(src);
-                comboScreens.Items.Add($"Display: {src.DisplayName}");
+                comboScreens.Items.Add(LocalizationService.Format(StringKeys.SourcePrefixDisplay, src.DisplayName));
             }
 
             try
@@ -931,7 +1159,7 @@ namespace ScreenTask
                 {
                     var src = new WindowCaptureSource(win.Handle, win.Title, win.ProcessName, win.Icon);
                     _captureSources.Add(src);
-                    comboScreens.Items.Add($"Window: {win.Title}");
+                    comboScreens.Items.Add(LocalizationService.Format(StringKeys.SourcePrefixWindow, win.Title));
                 }
             }
             catch { }
@@ -1053,7 +1281,12 @@ namespace ScreenTask
                 {
                     if (!SuppressModalDialogsForTesting)
                     {
-                        MessageBox.Show(this, "Please select a valid network adapter.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        MessageBox.Show(
+                            this,
+                            LocalizationService.Get(StringKeys.DialogInvalidAdapter),
+                            LocalizationService.Get(StringKeys.DialogErrorTitle),
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Error);
                     }
                     return;
                 }
@@ -1068,13 +1301,18 @@ namespace ScreenTask
                 {
                     if (!SuppressModalDialogsForTesting)
                     {
-                        MessageBox.Show(this, "Please enter a PIN code or uncheck Require PIN Code.", "PIN Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        MessageBox.Show(
+                            this,
+                            LocalizationService.Get(StringKeys.DialogPinRequiredMsg),
+                            LocalizationService.Get(StringKeys.DialogPinRequiredTitle),
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
                     }
                     return;
                 }
 
                 btnStartServer.Enabled = false;
-                btnStartServer.Text = "Starting...";
+                btnStartServer.Text = LocalizationService.Get(StringKeys.BtnStarting);
 
                 _webServer.UpdateSecurity(requirePin, pin);
                 await _webServer.StartAsync(adapter.IpAddress, port, displayHostIp);
@@ -1097,7 +1335,7 @@ namespace ScreenTask
 
                 _broadcaster.SetQuality(qualitySlider.Value);
 
-                btnStartServer.Text = "⏹  STOP BROADCAST";
+                btnStartServer.Text = LocalizationService.Get(StringKeys.BtnStopBroadcast);
                 btnStartServer.BackColor = Color.FromArgb(196, 43, 28);
                 btnStartServer.Enabled = true;
 
@@ -1107,7 +1345,9 @@ namespace ScreenTask
 
                 monitorPreview.IsLive = true;
                 monitorPreview.FpsText = $"{targetFps}.0 FPS";
-                monitorPreview.AudioInfoText = cbAudio.Checked ? "Audio: Active" : "Audio: Muted";
+                monitorPreview.AudioInfoText = cbAudio.Checked
+                    ? LocalizationService.Get(StringKeys.PreviewAudioActive)
+                    : LocalizationService.Get(StringKeys.PreviewAudioMuted);
 
                 _uptimeStopwatch.Restart();
                 _statsTimer.Start();
@@ -1116,23 +1356,34 @@ namespace ScreenTask
                 SyncPairingInfo();
                 SyncFleetMetrics();
 
-                statusLabelServer.Text = $"● Live: {txtURL.Text}";
-                statusLabelAudio.Text = cbAudio.Checked ? "Audio: On" : "Audio: Off";
+                statusLabelServer.Text = LocalizationService.Format(StringKeys.StatusLiveFormat, txtURL.Text);
+                statusLabelAudio.Text = cbAudio.Checked
+                    ? LocalizationService.Get(StringKeys.StatusAudioOn)
+                    : LocalizationService.Get(StringKeys.StatusAudioOff);
 
                 string startLog = adapter.IsAllAdapters
                     ? $"Broadcast started on all adapters (0.0.0.0:{port}), viewer URL {txtURL.Text}"
                     : $"Broadcast started on {txtURL.Text}";
                 Log(startLog);
-                appNotify.ShowBalloonTip(1000, Constants.AppDisplayName, $"Broadcast live on {txtURL.Text}", ToolTipIcon.Info);
+                appNotify.ShowBalloonTip(
+                    1000,
+                    Constants.AppDisplayName,
+                    LocalizationService.Format(StringKeys.TrayBalloonLive, txtURL.Text),
+                    ToolTipIcon.Info);
             }
             catch (Exception ex)
             {
                 btnStartServer.Enabled = true;
-                btnStartServer.Text = "▶  START BROADCAST";
+                btnStartServer.Text = LocalizationService.Get(StringKeys.BtnStartBroadcast);
                 btnStartServer.BackColor = Color.FromArgb(16, 124, 65);
                 if (!SuppressModalDialogsForTesting)
                 {
-                    MessageBox.Show(this, $"Failed to start server: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(
+                        this,
+                        LocalizationService.Format(StringKeys.DialogServerStartFailed, ex.Message),
+                        LocalizationService.Get(StringKeys.DialogErrorTitle),
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
                 }
                 Log($"Error starting server: {ex.Message}");
             }
@@ -1143,7 +1394,7 @@ namespace ScreenTask
             try
             {
                 btnStartServer.Enabled = false;
-                btnStartServer.Text = "Stopping...";
+                btnStartServer.Text = LocalizationService.Get(StringKeys.BtnStopping);
 
                 _statsTimer.Stop();
                 _uptimeStopwatch.Stop();
@@ -1151,31 +1402,39 @@ namespace ScreenTask
                 await _webServer.StopAsync();
                 await _captureEngine.StopAsync();
 
-                btnStartServer.Text = "▶  START BROADCAST";
+                btnStartServer.Text = LocalizationService.Get(StringKeys.BtnStartBroadcast);
                 btnStartServer.BackColor = Color.FromArgb(16, 124, 65);
                 btnStartServer.Enabled = true;
 
                 comboIPs.Enabled = true;
                 numPort.Enabled = true;
                 btnFreeze.Enabled = false;
-                btnFreeze.Text = "Freeze Screen";
+                btnFreeze.Text = LocalizationService.Get(StringKeys.BtnFreezeScreen);
 
                 monitorPreview.IsLive = false;
                 monitorPreview.FpsText = "0.0 FPS";
-                monitorPreview.AudioInfoText = cbAudio.Checked ? "Audio: Active" : "Audio: Muted";
+                monitorPreview.AudioInfoText = cbAudio.Checked
+                    ? LocalizationService.Get(StringKeys.PreviewAudioActive)
+                    : LocalizationService.Get(StringKeys.PreviewAudioMuted);
 
                 SyncFleetMetrics();
                 RefreshViewerList();
 
-                statusLabelServer.Text = "● Ready to stream";
-                statusLabelViewers.Text = "0 viewers";
+                statusLabelServer.Text = LocalizationService.Get(StringKeys.StatusReady);
+                statusLabelViewers.Text = LocalizationService.Format(StringKeys.StatusViewersPlural, 0);
                 statusLabelFps.Text = "0 FPS";
                 statusLabelData.Text = "0.0 MB";
                 statusLabelUptime.Text = "00:00:00";
-                statusLabelAudio.Text = cbAudio.Checked ? "Audio: On" : "Audio: Off";
+                statusLabelAudio.Text = cbAudio.Checked
+                    ? LocalizationService.Get(StringKeys.StatusAudioOn)
+                    : LocalizationService.Get(StringKeys.StatusAudioOff);
 
                 Log("Broadcast stopped.");
-                appNotify.ShowBalloonTip(1000, Constants.AppDisplayName, "Broadcast stopped.", ToolTipIcon.Info);
+                appNotify.ShowBalloonTip(
+                    1000,
+                    Constants.AppDisplayName,
+                    LocalizationService.Get(StringKeys.TrayBalloonStopped),
+                    ToolTipIcon.Info);
             }
             catch (Exception ex)
             {
@@ -1195,8 +1454,12 @@ namespace ScreenTask
             statusLabelFps.Text = $"{fps} FPS";
             statusLabelData.Text = $"{mbTransferred} MB";
             statusLabelUptime.Text = uptime;
-            statusLabelViewers.Text = $"{viewers} {(viewers == 1 ? "viewer" : "viewers")}";
-            statusLabelAudio.Text = _captureEngine.AudioEnabled ? "Audio: On" : "Audio: Off";
+            statusLabelViewers.Text = LocalizationService.Format(
+                viewers == 1 ? StringKeys.StatusViewersSingular : StringKeys.StatusViewersPlural,
+                viewers);
+            statusLabelAudio.Text = _captureEngine.AudioEnabled
+                ? LocalizationService.Get(StringKeys.StatusAudioOn)
+                : LocalizationService.Get(StringKeys.StatusAudioOff);
 
             SyncFleetMetrics();
             if (tabControlMain.SelectedIndex == 1)
@@ -1216,11 +1479,11 @@ namespace ScreenTask
                 try
                 {
                     Clipboard.SetText(txtURL.Text);
-                    btnCopyUrl.Text = "Copied";
+                    btnCopyUrl.Text = LocalizationService.Get(StringKeys.BtnCopied);
                     var timer = new System.Windows.Forms.Timer { Interval = 1200 };
                     timer.Tick += (s, args) =>
                     {
-                        btnCopyUrl.Text = "Copy";
+                        if (!IsDisposed) btnCopyUrl.Text = LocalizationService.Get(StringKeys.BtnCopy);
                         timer.Stop();
                         timer.Dispose();
                     };
@@ -1250,7 +1513,9 @@ namespace ScreenTask
         private void btnFreeze_Click(object? sender, EventArgs e)
         {
             _captureEngine.IsFrozen = !_captureEngine.IsFrozen;
-            btnFreeze.Text = _captureEngine.IsFrozen ? "Resume Screen" : "Freeze Screen";
+            btnFreeze.Text = _captureEngine.IsFrozen
+                ? LocalizationService.Get(StringKeys.BtnResumeScreen)
+                : LocalizationService.Get(StringKeys.BtnFreezeScreen);
             Log(_captureEngine.IsFrozen ? "Stream frame frozen." : "Stream frame resumed.");
         }
 
@@ -1266,10 +1531,18 @@ namespace ScreenTask
             bool enabled = cbAudio.Checked;
             _captureEngine.SetAudioEnabled(enabled);
             menuCaptureEnableAudio.Checked = enabled;
-            btnQuickMute.Text = enabled ? "Mute Audio" : "Unmute Audio";
-            statusLabelAudio.Text = enabled ? "Audio: On" : "Audio: Off";
-            lblAudioMeterText.Text = enabled ? "Volume: Silent" : "Volume: Muted";
-            monitorPreview.AudioInfoText = enabled ? "Audio: Active" : "Audio: Muted";
+            btnQuickMute.Text = enabled
+                ? LocalizationService.Get(StringKeys.BtnMuteAudio)
+                : LocalizationService.Get(StringKeys.BtnUnmuteAudio);
+            statusLabelAudio.Text = enabled
+                ? LocalizationService.Get(StringKeys.StatusAudioOn)
+                : LocalizationService.Get(StringKeys.StatusAudioOff);
+            lblAudioMeterText.Text = enabled
+                ? LocalizationService.Get(StringKeys.LblVolumeSilent)
+                : LocalizationService.Get(StringKeys.LblVolumeMuted);
+            monitorPreview.AudioInfoText = enabled
+                ? LocalizationService.Get(StringKeys.PreviewAudioActive)
+                : LocalizationService.Get(StringKeys.PreviewAudioMuted);
 
             comboAudioDevices.Enabled = enabled;
             btnRefreshAudio.Enabled = enabled;
@@ -1351,11 +1624,11 @@ namespace ScreenTask
                 try
                 {
                     Clipboard.SetText(txtPassword.Text);
-                    btnCopyPin.Text = "Copied";
+                    btnCopyPin.Text = LocalizationService.Get(StringKeys.BtnCopied);
                     var timer = new System.Windows.Forms.Timer { Interval = 1200 };
                     timer.Tick += (s, args) =>
                     {
-                        btnCopyPin.Text = "Copy";
+                        if (!IsDisposed) btnCopyPin.Text = LocalizationService.Get(StringKeys.BtnCopy);
                         timer.Stop();
                         timer.Dispose();
                     };
@@ -1391,6 +1664,86 @@ namespace ScreenTask
             SaveSettings();
         }
 
+        private void comboLanguage_SelectedIndexChanged(object? sender, EventArgs e)
+        {
+            if (_isLoadingSettings || comboLanguage.SelectedIndex < 0 || comboLanguage.SelectedIndex >= _languageOptions.Count)
+            {
+                return;
+            }
+
+            string selectedCode = _languageOptions[comboLanguage.SelectedIndex].Code;
+            SaveSettings();
+
+            string resolvedTarget = LocalizationService.ResolveSupportedCultureName(selectedCode);
+            bool requiresRestart = !resolvedTarget.Equals(_startupLanguageCode, StringComparison.OrdinalIgnoreCase);
+            lblLanguageRestartHint.Visible = requiresRestart;
+
+            if (!requiresRestart)
+            {
+                return;
+            }
+
+            Log($"Language preference saved ({selectedCode}). Restart ScreenTask to apply.");
+
+            if (SuppressModalDialogsForTesting)
+            {
+                return;
+            }
+
+            bool isBroadcastActive = (_webServer != null && _webServer.IsRunning) ||
+                                     (_captureEngine != null && _captureEngine.IsRunning);
+
+            if (isBroadcastActive)
+            {
+                MessageBox.Show(
+                    this,
+                    LocalizationService.Get(StringKeys.DialogLanguageRestartLiveMsg),
+                    LocalizationService.Get(StringKeys.DialogLanguageRestartTitle),
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
+            }
+
+            var restartChoice = MessageBox.Show(
+                this,
+                LocalizationService.Get(StringKeys.DialogLanguageRestartIdleMsg),
+                LocalizationService.Get(StringKeys.DialogLanguageRestartTitle),
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (restartChoice == DialogResult.Yes)
+            {
+                _ = RestartApplicationAsync();
+            }
+        }
+
+        private async Task RestartApplicationAsync()
+        {
+            if (_isShuttingDown)
+            {
+                return;
+            }
+
+            _isShuttingDown = true;
+            _isExitingExplicitly = true;
+
+            try
+            {
+                Hide();
+                appNotify.Visible = false;
+            }
+            catch (Exception)
+            {
+                // Ignore UI hide errors during restart
+            }
+
+            await PerformGracefulShutdownAsync();
+            _isGracefulShutdownComplete = true;
+
+            Application.Restart();
+            Close();
+        }
+
         private void btnCopyLog_Click(object? sender, EventArgs e)
         {
             if (!string.IsNullOrEmpty(txtLog.Text))
@@ -1398,11 +1751,11 @@ namespace ScreenTask
                 try
                 {
                     Clipboard.SetText(txtLog.Text);
-                    btnCopyLog.Text = "Copied";
+                    btnCopyLog.Text = LocalizationService.Get(StringKeys.BtnCopied);
                     var timer = new System.Windows.Forms.Timer { Interval = 1200 };
                     timer.Tick += (s, args) =>
                     {
-                        btnCopyLog.Text = "Copy Log";
+                        if (!IsDisposed) btnCopyLog.Text = LocalizationService.Get(StringKeys.BtnCopyLog);
                         timer.Stop();
                         timer.Dispose();
                     };
@@ -1503,16 +1856,14 @@ namespace ScreenTask
 
         private void ShowAboutDialog()
         {
-            MessageBox.Show(this,
-                $"{Constants.AppDisplayName}  (v{Constants.AppVersion})\n\n" +
-                "Instant, zero-configuration local screen sharing\n" +
-                "over Wi-Fi, Ethernet, or mobile hotspot.\n\n" +
-                "Author:   Eslam Hamouda\n" +
-                "License:  GNU General Public License v3.0\n" +
-                "Website:  screentask.eslamx.com\n" +
-                $"Support:  {Constants.SupportEmail}\n" +
-                "GitHub:   github.com/EslaMx7/ScreenTask",
-                $"About {Constants.AppDisplayName}",
+            MessageBox.Show(
+                this,
+                LocalizationService.Format(
+                    StringKeys.DialogAboutBody,
+                    Constants.AppDisplayName,
+                    Constants.AppVersion,
+                    Constants.SupportEmail),
+                LocalizationService.Format(StringKeys.DialogAboutTitle, Constants.AppDisplayName),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
         }
@@ -1637,6 +1988,11 @@ namespace ScreenTask
                             comboAudioDevices.SelectedIndex = devIdx;
                         }
                     }
+
+                    int langIdx = _languageOptions.FindIndex(o =>
+                        o.Code.Equals(_currentSettings.Language, StringComparison.OrdinalIgnoreCase));
+                    comboLanguage.SelectedIndex = langIdx >= 0 ? langIdx : 0;
+                    lblLanguageRestartHint.Visible = false;
                 }
                 else
                 {
@@ -1645,6 +2001,11 @@ namespace ScreenTask
                     btnRefreshAudio.Enabled = false;
                     pbAudioMeter.Enabled = false;
                     comboFps.SelectedIndex = 1;
+                    if (comboLanguage.Items.Count > 0)
+                    {
+                        comboLanguage.SelectedIndex = 0;
+                    }
+                    lblLanguageRestartHint.Visible = false;
                 }
             }
             catch (Exception ex)
@@ -1693,6 +2054,11 @@ namespace ScreenTask
                 if (comboAudioDevices.SelectedIndex >= 0 && comboAudioDevices.SelectedIndex < _audioDevices.Count)
                 {
                     _currentSettings.SelectedAudioDeviceId = _audioDevices[comboAudioDevices.SelectedIndex].Id ?? string.Empty;
+                }
+
+                if (comboLanguage.SelectedIndex >= 0 && comboLanguage.SelectedIndex < _languageOptions.Count)
+                {
+                    _currentSettings.Language = _languageOptions[comboLanguage.SelectedIndex].Code;
                 }
 
                 string filePath = GetSettingsFilePath();
@@ -1785,9 +2151,12 @@ namespace ScreenTask
                         {
                             BeginInvoke(() =>
                             {
-                                if (MessageBox.Show(this,
-                                    $"A newer version of ScreenTask ({latestTag}) is available!\nWould you like to open the download page?",
-                                    "Update Available", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                                if (MessageBox.Show(
+                                    this,
+                                    LocalizationService.Format(StringKeys.DialogUpdateMsg, latestTag),
+                                    LocalizationService.Get(StringKeys.DialogUpdateTitle),
+                                    MessageBoxButtons.YesNo,
+                                    MessageBoxIcon.Information) == DialogResult.Yes)
                                 {
                                     try { Process.Start(new ProcessStartInfo(releaseUrl) { UseShellExecute = true }); } catch { }
                                 }
@@ -1798,9 +2167,10 @@ namespace ScreenTask
                     {
                         BeginInvoke(() =>
                         {
-                            MessageBox.Show(this,
-                                $"You are running the latest version of ScreenTask (v{Constants.AppVersion}).",
-                                "Up to Date",
+                            MessageBox.Show(
+                                this,
+                                LocalizationService.Format(StringKeys.DialogUpToDateMsg, Constants.AppVersion),
+                                LocalizationService.Get(StringKeys.DialogUpToDateTitle),
                                 MessageBoxButtons.OK,
                                 MessageBoxIcon.Information);
                         });
@@ -1813,9 +2183,10 @@ namespace ScreenTask
                 {
                     BeginInvoke(() =>
                     {
-                        MessageBox.Show(this,
-                            "Could not check for updates right now. Please verify your internet connection or visit github.com/EslaMx7/ScreenTask/releases.",
-                            "Update Check",
+                        MessageBox.Show(
+                            this,
+                            LocalizationService.Get(StringKeys.DialogUpdateCheckFail),
+                            LocalizationService.Get(StringKeys.DialogUpdateCheckTitle),
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Information);
                     });
@@ -1929,8 +2300,8 @@ namespace ScreenTask
                 WindowState = FormWindowState.Minimized;
                 Hide();
                 string balloonMsg = isBroadcastActive
-                    ? "Broadcast continues streaming in system tray. Double-click icon to restore."
-                    : "Minimized to system tray. Double-click icon to restore.";
+                    ? LocalizationService.Get(StringKeys.TrayBalloonMinimizedLive)
+                    : LocalizationService.Get(StringKeys.TrayBalloonMinimizedIdle);
                 appNotify.ShowBalloonTip(1000, Constants.AppDisplayName, balloonMsg, ToolTipIcon.Info);
                 return;
             }
@@ -1946,8 +2317,8 @@ namespace ScreenTask
                 IWin32Window? dialogOwner = Visible ? this : null;
                 var dialogResult = MessageBox.Show(
                     dialogOwner,
-                    "ScreenTask is currently broadcasting live.\n\nDo you want to stop the broadcast and exit?",
-                    "Active Broadcast – Exit Confirmation",
+                    LocalizationService.Get(StringKeys.DialogExitConfirmMsg),
+                    LocalizationService.Get(StringKeys.DialogExitConfirmTitle),
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question,
                     MessageBoxDefaultButton.Button2);

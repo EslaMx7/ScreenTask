@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
+using ScreenTask.Localization;
 
 namespace ScreenTask.UI
 {
@@ -90,14 +91,14 @@ namespace ScreenTask.UI
             };
 
             var form = new FeedbackForm(crashSnapshot, FeedbackType.BugReport);
-            form.Text = $"Unexpected Error – Report Crash ({Constants.AppDisplayName})";
+            form.Text = LocalizationService.Format(StringKeys.FeedbackCrashTitle, Constants.AppDisplayName);
             form.txtTitle.Text = $"Unhandled {exception.GetType().Name}: {exception.Message}";
             return form;
         }
 
         private void InitializeLayout()
         {
-            Text = $"Report a Bug or Request a Feature – {Constants.AppDisplayName}";
+            Text = LocalizationService.Format(StringKeys.FeedbackTitle, Constants.AppDisplayName);
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             Font = new Font("Segoe UI", 9F);
@@ -130,14 +131,14 @@ namespace ScreenTask.UI
                 AutoSize = true,
                 Dock = DockStyle.Fill,
                 Margin = new Padding(0, 0, 0, 8),
-                Text = $"Help improve {Constants.AppDisplayName}! Submit an issue on GitHub (recommended for open-source tracking) or send an email to {Constants.SupportEmail}."
+                Text = LocalizationService.Format(StringKeys.FeedbackIntro, Constants.AppDisplayName, Constants.SupportEmail)
             };
             rootLayout.Controls.Add(lblIntro, 0, 0);
 
             // 1: Type & Title Group
             var grpHeader = new GroupBox
             {
-                Text = "1. Feedback Type && Summary",
+                Text = LocalizationService.Get(StringKeys.FeedbackGrpHeader),
                 Dock = DockStyle.Fill,
                 AutoSize = true,
                 Padding = new Padding(10, 6, 10, 10),
@@ -158,7 +159,7 @@ namespace ScreenTask.UI
 
             var lblType = new Label
             {
-                Text = "Type:",
+                Text = LocalizationService.Get(StringKeys.FeedbackLblType),
                 AutoSize = true,
                 Anchor = AnchorStyles.Left,
                 Margin = new Padding(0, 4, 10, 6)
@@ -175,7 +176,7 @@ namespace ScreenTask.UI
 
             rbBugReport = new RadioButton
             {
-                Text = "Report a Bug / Issue",
+                Text = LocalizationService.Get(StringKeys.FeedbackRbBug),
                 AutoSize = true,
                 Checked = _currentType == FeedbackType.BugReport,
                 Margin = new Padding(0, 2, 18, 2)
@@ -183,7 +184,7 @@ namespace ScreenTask.UI
 
             rbFeatureRequest = new RadioButton
             {
-                Text = "Request a Feature / Idea",
+                Text = LocalizationService.Get(StringKeys.FeedbackRbFeature),
                 AutoSize = true,
                 Checked = _currentType == FeedbackType.FeatureRequest,
                 Margin = new Padding(0, 2, 0, 2)
@@ -210,7 +211,7 @@ namespace ScreenTask.UI
 
             var lblTitle = new Label
             {
-                Text = "Title:",
+                Text = LocalizationService.Get(StringKeys.FeedbackLblTitle),
                 AutoSize = true,
                 Anchor = AnchorStyles.Left,
                 Margin = new Padding(0, 4, 10, 0)
@@ -219,7 +220,7 @@ namespace ScreenTask.UI
             txtTitle = new TextBox
             {
                 Dock = DockStyle.Fill,
-                PlaceholderText = "Short summary (e.g., Audio stutters when switching monitor)",
+                PlaceholderText = LocalizationService.Get(StringKeys.FeedbackPlaceholderBug),
                 Margin = new Padding(0, 2, 0, 0)
             };
 
@@ -233,7 +234,7 @@ namespace ScreenTask.UI
             // 2: Editable Template Details
             var grpDetails = new GroupBox
             {
-                Text = "2. Description && Details (Pre-filled Template – Editable)",
+                Text = LocalizationService.Get(StringKeys.FeedbackGrpDetails),
                 Dock = DockStyle.Fill,
                 Padding = new Padding(10, 8, 10, 10),
                 Margin = new Padding(0, 0, 0, 8)
@@ -253,7 +254,7 @@ namespace ScreenTask.UI
             // 3: Diagnostics Section
             var grpDiagnostics = new GroupBox
             {
-                Text = "3. Diagnostic Information (Editable – Review or Redact Before Sending)",
+                Text = LocalizationService.Get(StringKeys.FeedbackGrpDiagnostics),
                 Dock = DockStyle.Fill,
                 Padding = new Padding(10, 6, 10, 10),
                 Margin = new Padding(0, 0, 0, 6)
@@ -271,7 +272,7 @@ namespace ScreenTask.UI
 
             cbIncludeDiagnostics = new CheckBox
             {
-                Text = "Include system environment && recent session log in report",
+                Text = LocalizationService.Get(StringKeys.FeedbackCbDiagnostics),
                 AutoSize = true,
                 Checked = true,
                 Margin = new Padding(0, 0, 0, 6)
@@ -303,7 +304,7 @@ namespace ScreenTask.UI
                 Dock = DockStyle.Fill,
                 ForeColor = Color.FromArgb(20, 110, 50),
                 Margin = new Padding(2, 2, 2, 6),
-                Text = $"Tip: Clicking 'Open on GitHub' or 'Send Email' also copies the full report to your clipboard."
+                Text = LocalizationService.Get(StringKeys.FeedbackTip)
             };
             rootLayout.Controls.Add(lblStatus, 0, 4);
 
@@ -323,7 +324,7 @@ namespace ScreenTask.UI
 
             btnOpenGitHub = new Button
             {
-                Text = "Submit GitHub Issue",
+                Text = LocalizationService.Get(StringKeys.FeedbackBtnGitHub),
                 AutoSize = true,
                 MinimumSize = new Size(0, 34),
                 Padding = new Padding(10, 2, 10, 2),
@@ -335,7 +336,7 @@ namespace ScreenTask.UI
 
             btnSendEmail = new Button
             {
-                Text = $"Send Email",
+                Text = LocalizationService.Get(StringKeys.FeedbackBtnEmail),
                 AutoSize = true,
                 MinimumSize = new Size(0, 34),
                 Padding = new Padding(10, 2, 10, 2),
@@ -346,7 +347,7 @@ namespace ScreenTask.UI
 
             btnCopyMessage = new Button
             {
-                Text = "Copy Report",
+                Text = LocalizationService.Get(StringKeys.FeedbackBtnCopy),
                 AutoSize = true,
                 MinimumSize = new Size(0, 34),
                 Padding = new Padding(10, 2, 10, 2),
@@ -357,7 +358,7 @@ namespace ScreenTask.UI
 
             btnClose = new Button
             {
-                Text = "Close",
+                Text = LocalizationService.Get(StringKeys.DialogClose),
                 AutoSize = true,
                 MinimumSize = new Size(80, 34),
                 Anchor = AnchorStyles.Right,
@@ -374,6 +375,7 @@ namespace ScreenTask.UI
 
             Controls.Add(rootLayout);
             CancelButton = btnClose;
+            LocalizationService.ApplyFormDirection(this, txtDetails, txtDiagnostics);
         }
 
         internal void ApplyFeedbackType(FeedbackType type, bool forceResetTemplate)
@@ -394,12 +396,12 @@ namespace ScreenTask.UI
 
             if (type == FeedbackType.BugReport)
             {
-                txtTitle.PlaceholderText = "Short bug summary (e.g., Audio stutters when switching monitor)";
+                txtTitle.PlaceholderText = LocalizationService.Get(StringKeys.FeedbackPlaceholderBug);
                 cbIncludeDiagnostics.Checked = true;
             }
             else
             {
-                txtTitle.PlaceholderText = "Short feature idea (e.g., Add hotkey to freeze/resume broadcast)";
+                txtTitle.PlaceholderText = LocalizationService.Get(StringKeys.FeedbackPlaceholderFeature);
             }
         }
 
@@ -536,12 +538,12 @@ namespace ScreenTask.UI
             {
                 Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
                 lblStatus.ForeColor = Color.FromArgb(20, 110, 50);
-                lblStatus.Text = "✓ Opened GitHub Issues in your browser (full report also copied to clipboard).";
+                lblStatus.Text = LocalizationService.Get(StringKeys.FeedbackStatusGitHubOk);
             }
             catch
             {
                 lblStatus.ForeColor = Color.FromArgb(180, 60, 20);
-                lblStatus.Text = $"Could not launch browser automatically. Report copied to clipboard — visit {Constants.GitHubIssuesUrl}";
+                lblStatus.Text = LocalizationService.Format(StringKeys.FeedbackStatusGitHubFail, Constants.GitHubIssuesUrl);
             }
         }
 
@@ -553,12 +555,12 @@ namespace ScreenTask.UI
             {
                 Process.Start(new ProcessStartInfo(mailto) { UseShellExecute = true });
                 lblStatus.ForeColor = Color.FromArgb(20, 110, 50);
-                lblStatus.Text = $"✓ Opened default mail client for {Constants.SupportEmail} (also copied to clipboard if you use webmail).";
+                lblStatus.Text = LocalizationService.Format(StringKeys.FeedbackStatusEmailOk, Constants.SupportEmail);
             }
             catch
             {
                 lblStatus.ForeColor = Color.FromArgb(180, 60, 20);
-                lblStatus.Text = $"No default mail app found. Full report copied to clipboard — paste and email it to {Constants.SupportEmail}.";
+                lblStatus.Text = LocalizationService.Format(StringKeys.FeedbackStatusEmailFail, Constants.SupportEmail);
             }
         }
 
@@ -567,12 +569,12 @@ namespace ScreenTask.UI
             if (TryCopyReportToClipboard(includeHeaderMetadata: true))
             {
                 lblStatus.ForeColor = Color.FromArgb(20, 110, 50);
-                lblStatus.Text = $"✓ Copied full report, diagnostics, and {Constants.SupportEmail} address to clipboard!";
+                lblStatus.Text = LocalizationService.Format(StringKeys.FeedbackStatusCopyOk, Constants.SupportEmail);
             }
             else
             {
                 lblStatus.ForeColor = Color.FromArgb(180, 60, 20);
-                lblStatus.Text = "Could not access system clipboard. You can select and copy the text above manually.";
+                lblStatus.Text = LocalizationService.Get(StringKeys.FeedbackStatusCopyFail);
             }
         }
     }

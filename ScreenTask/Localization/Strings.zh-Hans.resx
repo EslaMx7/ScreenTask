@@ -1,0 +1,638 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MenuFile" xml:space="preserve">
+    <value>文件(&amp;F)</value>
+  </data>
+  <data name="MenuFileStartBroadcast" xml:space="preserve">
+    <value>开始广播</value>
+  </data>
+  <data name="MenuFileStopBroadcast" xml:space="preserve">
+    <value>停止广播</value>
+  </data>
+  <data name="MenuFileCopyLink" xml:space="preserve">
+    <value>复制广播链接</value>
+  </data>
+  <data name="MenuFileOpenBrowser" xml:space="preserve">
+    <value>在浏览器中打开</value>
+  </data>
+  <data name="MenuFileExit" xml:space="preserve">
+    <value>退出(&amp;X)</value>
+  </data>
+  <data name="MenuView" xml:space="preserve">
+    <value>视图(&amp;V)</value>
+  </data>
+  <data name="MenuViewBroadcast" xml:space="preserve">
+    <value>广播控制台</value>
+  </data>
+  <data name="MenuViewViewers" xml:space="preserve">
+    <value>已连接的观众</value>
+  </data>
+  <data name="MenuViewSettings" xml:space="preserve">
+    <value>设置与日志</value>
+  </data>
+  <data name="MenuCapture" xml:space="preserve">
+    <value>捕获(&amp;C)</value>
+  </data>
+  <data name="MenuCapturePickSource" xml:space="preserve">
+    <value>可视化选择来源...</value>
+  </data>
+  <data name="MenuCaptureRefreshSources" xml:space="preserve">
+    <value>刷新来源</value>
+  </data>
+  <data name="MenuCaptureShowMouse" xml:space="preserve">
+    <value>捕获鼠标指针</value>
+  </data>
+  <data name="MenuCaptureEnableAudio" xml:space="preserve">
+    <value>传输音频</value>
+  </data>
+  <data name="MenuNetwork" xml:space="preserve">
+    <value>网络(&amp;N)</value>
+  </data>
+  <data name="MenuNetworkRefreshAdapters" xml:space="preserve">
+    <value>刷新网络适配器</value>
+  </data>
+  <data name="MenuNetworkFirewallRule" xml:space="preserve">
+    <value>在 Windows 防火墙中允许端口...</value>
+  </data>
+  <data name="MenuNetworkPinProtection" xml:space="preserve">
+    <value>需要 PIN 码</value>
+  </data>
+  <data name="MenuNetworkGenPin" xml:space="preserve">
+    <value>生成新 PIN 码</value>
+  </data>
+  <data name="MenuNetworkCopyPin" xml:space="preserve">
+    <value>复制 PIN 码</value>
+  </data>
+  <data name="MenuHelp" xml:space="preserve">
+    <value>帮助(&amp;H)</value>
+  </data>
+  <data name="MenuHelpReportBug" xml:space="preserve">
+    <value>报告问题...</value>
+  </data>
+  <data name="MenuHelpRequestFeature" xml:space="preserve">
+    <value>请求新功能...</value>
+  </data>
+  <data name="MenuHelpCheckUpdates" xml:space="preserve">
+    <value>检查更新...</value>
+  </data>
+  <data name="MenuHelpWebsite" xml:space="preserve">
+    <value>ScreenTask 官网</value>
+  </data>
+  <data name="MenuHelpGitHub" xml:space="preserve">
+    <value>GitHub 仓库</value>
+  </data>
+  <data name="MenuHelpBuyMeCoffee" xml:space="preserve">
+    <value>请作者喝杯咖啡</value>
+  </data>
+  <data name="MenuHelpAbout" xml:space="preserve">
+    <value>关于 {0}...</value>
+  </data>
+  <data name="MenuFeedbackQuick" xml:space="preserve">
+    <value>反馈问题 / 功能建议</value>
+  </data>
+  <data name="MenuFeedbackQuickTooltip" xml:space="preserve">
+    <value>打开反馈与问题报告对话框（GitHub Issues 或 {0}）</value>
+  </data>
+  <data name="TrayHeaderLive" xml:space="preserve">
+    <value>{0} – 直播中</value>
+  </data>
+  <data name="TrayHeaderReady" xml:space="preserve">
+    <value>{0} – 就绪</value>
+  </data>
+  <data name="TrayFeedback" xml:space="preserve">
+    <value>报告问题 / 请求功能...</value>
+  </data>
+  <data name="TrayOpenApp" xml:space="preserve">
+    <value>打开 ScreenTask</value>
+  </data>
+  <data name="TrayExitApp" xml:space="preserve">
+    <value>退出 ScreenTask</value>
+  </data>
+  <data name="TrayBalloonLive" xml:space="preserve">
+    <value>正在广播：{0}</value>
+  </data>
+  <data name="TrayBalloonStopped" xml:space="preserve">
+    <value>广播已停止。</value>
+  </data>
+  <data name="TrayBalloonMinimizedLive" xml:space="preserve">
+    <value>广播正在系统托盘中继续运行。双击图标可恢复窗口。</value>
+  </data>
+  <data name="TrayBalloonMinimizedIdle" xml:space="preserve">
+    <value>已最小化到系统托盘。双击图标可恢复窗口。</value>
+  </data>
+  <data name="TabBroadcast" xml:space="preserve">
+    <value>广播</value>
+  </data>
+  <data name="TabViewersFormat" xml:space="preserve">
+    <value>已连接的观众 ({0})</value>
+  </data>
+  <data name="TabSettings" xml:space="preserve">
+    <value>设置与日志</value>
+  </data>
+  <data name="GrpPreview" xml:space="preserve">
+    <value>捕获来源与实时预览</value>
+  </data>
+  <data name="LblSource" xml:space="preserve">
+    <value>共享：</value>
+  </data>
+  <data name="BtnSwitchSource" xml:space="preserve">
+    <value>可视化选择...</value>
+  </data>
+  <data name="CbCaptureMouse" xml:space="preserve">
+    <value>显示鼠标指针</value>
+  </data>
+  <data name="CbAudio" xml:space="preserve">
+    <value>传输音频</value>
+  </data>
+  <data name="BtnExpandPreview" xml:space="preserve">
+    <value>展开预览</value>
+  </data>
+  <data name="BtnNormalView" xml:space="preserve">
+    <value>正常视图</value>
+  </data>
+  <data name="GrpSessionControl" xml:space="preserve">
+    <value>广播与音频控制</value>
+  </data>
+  <data name="BtnStartBroadcast" xml:space="preserve">
+    <value>▶  开始广播</value>
+  </data>
+  <data name="BtnStarting" xml:space="preserve">
+    <value>正在启动...</value>
+  </data>
+  <data name="BtnStopBroadcast" xml:space="preserve">
+    <value>⏹  停止广播</value>
+  </data>
+  <data name="BtnStopping" xml:space="preserve">
+    <value>正在停止...</value>
+  </data>
+  <data name="BtnFreezeScreen" xml:space="preserve">
+    <value>冻结画面</value>
+  </data>
+  <data name="BtnResumeScreen" xml:space="preserve">
+    <value>恢复画面</value>
+  </data>
+  <data name="BtnUnmuteAudio" xml:space="preserve">
+    <value>取消静音</value>
+  </data>
+  <data name="BtnMuteAudio" xml:space="preserve">
+    <value>静音</value>
+  </data>
+  <data name="LblAudioDevice" xml:space="preserve">
+    <value>音频来源（系统声音 / 麦克风）：</value>
+  </data>
+  <data name="LblVolumeMuted" xml:space="preserve">
+    <value>音量：已静音</value>
+  </data>
+  <data name="LblVolumeSilent" xml:space="preserve">
+    <value>音量：无声音</value>
+  </data>
+  <data name="LblVolumeDbFormat" xml:space="preserve">
+    <value>音量：{0} dB</value>
+  </data>
+  <data name="GrpConnection" xml:space="preserve">
+    <value>网络地址、PIN 码与手机配对</value>
+  </data>
+  <data name="LblAdapter" xml:space="preserve">
+    <value>网络接口与端口：</value>
+  </data>
+  <data name="LblUrl" xml:space="preserve">
+    <value>广播网址（在任意设备浏览器中打开）：</value>
+  </data>
+  <data name="BtnCopy" xml:space="preserve">
+    <value>复制</value>
+  </data>
+  <data name="BtnCopied" xml:space="preserve">
+    <value>已复制</value>
+  </data>
+  <data name="BtnOpen" xml:space="preserve">
+    <value>打开</value>
+  </data>
+  <data name="CbPrivate" xml:space="preserve">
+    <value>需要 PIN 码</value>
+  </data>
+  <data name="BtnGenPin" xml:space="preserve">
+    <value>生成</value>
+  </data>
+  <data name="LblQrHint" xml:space="preserve">
+    <value>用手机相机扫描二维码
+（点击二维码放大）→</value>
+  </data>
+  <data name="TooltipQrEnlarge" xml:space="preserve">
+    <value>点击放大二维码，便于教室或投影仪扫码</value>
+  </data>
+  <data name="SourcePrefixDisplay" xml:space="preserve">
+    <value>显示器：{0}</value>
+  </data>
+  <data name="SourcePrefixWindow" xml:space="preserve">
+    <value>窗口：{0}</value>
+  </data>
+  <data name="GrpViewerFleet" xml:space="preserve">
+    <value>当前观众会话</value>
+  </data>
+  <data name="FleetSummarySingular" xml:space="preserve">
+    <value>{0} 位在线观众 • 平均延迟：{1} • 丢帧率：{2}%</value>
+  </data>
+  <data name="FleetSummaryPlural" xml:space="preserve">
+    <value>{0} 位在线观众 • 平均延迟：{1} • 丢帧率：{2}%</value>
+  </data>
+  <data name="BtnMuteUnmute" xml:space="preserve">
+    <value>静音 / 取消静音</value>
+  </data>
+  <data name="BtnKickViewer" xml:space="preserve">
+    <value>断开观众连接</value>
+  </data>
+  <data name="ColDevice" xml:space="preserve">
+    <value>设备</value>
+  </data>
+  <data name="ColIp" xml:space="preserve">
+    <value>IP 地址</value>
+  </data>
+  <data name="ColBrowser" xml:space="preserve">
+    <value>浏览器</value>
+  </data>
+  <data name="ColMode" xml:space="preserve">
+    <value>观看模式</value>
+  </data>
+  <data name="ColLatency" xml:space="preserve">
+    <value>延迟</value>
+  </data>
+  <data name="ColConnected" xml:space="preserve">
+    <value>已连接时长</value>
+  </data>
+  <data name="ColAudio" xml:space="preserve">
+    <value>音频</value>
+  </data>
+  <data name="ViewerAudioActive" xml:space="preserve">
+    <value>正常</value>
+  </data>
+  <data name="ViewerAudioMuted" xml:space="preserve">
+    <value>已静音</value>
+  </data>
+  <data name="GrpAnnouncement" xml:space="preserve">
+    <value>向所有观众发送屏幕公告横幅</value>
+  </data>
+  <data name="BtnSendAnnouncement" xml:space="preserve">
+    <value>发送公告</value>
+  </data>
+  <data name="AnnouncementPlaceholder" xml:space="preserve">
+    <value>输入要在已连接观众屏幕上显示的消息...</value>
+  </data>
+  <data name="AnnouncementHint" xml:space="preserve">
+    <value>公告将以临时提示的形式显示在所有已连接的浏览器上。</value>
+  </data>
+  <data name="AnnouncementDispatched" xml:space="preserve">
+    <value>✓ 已于 {1} 发送给 {0} 位在线观众</value>
+  </data>
+  <data name="AnnouncementNoViewers" xml:space="preserve">
+    <value>当前没有在线观众可接收公告。</value>
+  </data>
+  <data name="GrpQualityStartup" xml:space="preserve">
+    <value>画质与启动设置</value>
+  </data>
+  <data name="LblFpsDesc" xml:space="preserve">
+    <value>目标帧率：</value>
+  </data>
+  <data name="FpsOption15" xml:space="preserve">
+    <value>15 FPS（低带宽）</value>
+  </data>
+  <data name="FpsOption30" xml:space="preserve">
+    <value>30 FPS（标准）</value>
+  </data>
+  <data name="FpsOption60" xml:space="preserve">
+    <value>60 FPS（流畅）</value>
+  </data>
+  <data name="LblQualityDesc" xml:space="preserve">
+    <value>图像质量：</value>
+  </data>
+  <data name="LblLanguageDesc" xml:space="preserve">
+    <value>语言：</value>
+  </data>
+  <data name="LanguageAutoSystem" xml:space="preserve">
+    <value>自动（跟随系统）</value>
+  </data>
+  <data name="LanguageRestartHint" xml:space="preserve">
+    <value>请重启 ScreenTask 以应用新语言。</value>
+  </data>
+  <data name="CbAutoStart" xml:space="preserve">
+    <value>打开 ScreenTask 时自动开始广播</value>
+  </data>
+  <data name="CbMiniStart" xml:space="preserve">
+    <value>启动时最小化到系统托盘</value>
+  </data>
+  <data name="CbCloseToTray" xml:space="preserve">
+    <value>关闭窗口时最小化到系统托盘</value>
+  </data>
+  <data name="GrpDiagnosticsFirewall" xml:space="preserve">
+    <value>音频诊断与 Windows 防火墙</value>
+  </data>
+  <data name="AudioDiagReady" xml:space="preserve">
+    <value>WASAPI 音频引擎就绪（48 kHz 低延迟）</value>
+  </data>
+  <data name="AudioDiagActive" xml:space="preserve">
+    <value>活动中：{0}
+{1} • {2} Hz • {3} 声道 • {4} 位</value>
+  </data>
+  <data name="AudioDiagSelected" xml:space="preserve">
+    <value>已选择：{0}（{1}）</value>
+  </data>
+  <data name="AudioTypeMic" xml:space="preserve">
+    <value>麦克风</value>
+  </data>
+  <data name="AudioTypeLoopback" xml:space="preserve">
+    <value>系统扬声器内录</value>
+  </data>
+  <data name="AudioTypeSystemLoopback" xml:space="preserve">
+    <value>系统内录</value>
+  </data>
+  <data name="BtnTestSpeaker" xml:space="preserve">
+    <value>测试扬声器提示音</value>
+  </data>
+  <data name="BtnTestMic" xml:space="preserve">
+    <value>测试麦克风 (3秒)</value>
+  </data>
+  <data name="BtnTestMicSpeak" xml:space="preserve">
+    <value>请说话 ({0}秒)...</value>
+  </data>
+  <data name="BtnTestMicPlaying" xml:space="preserve">
+    <value>正在回放...</value>
+  </data>
+  <data name="LblFirewallDesc" xml:space="preserve">
+    <value>如果同一 Wi-Fi 下的其他设备无法连接，请在 Windows Defender 防火墙中允许 ScreenTask 端口：</value>
+  </data>
+  <data name="BtnFirewallRule" xml:space="preserve">
+    <value>在 Windows 防火墙中允许端口（管理员）</value>
+  </data>
+  <data name="GrpLogs" xml:space="preserve">
+    <value>活动与连接日志</value>
+  </data>
+  <data name="BtnCopyLog" xml:space="preserve">
+    <value>复制日志</value>
+  </data>
+  <data name="BtnClearLog" xml:space="preserve">
+    <value>清空日志</value>
+  </data>
+  <data name="BtnReportIssue" xml:space="preserve">
+    <value>报告问题...</value>
+  </data>
+  <data name="StatusReady" xml:space="preserve">
+    <value>● 准备就绪</value>
+  </data>
+  <data name="StatusLiveFormat" xml:space="preserve">
+    <value>● 直播中：{0}</value>
+  </data>
+  <data name="StatusViewersSingular" xml:space="preserve">
+    <value>{0} 位观众</value>
+  </data>
+  <data name="StatusViewersPlural" xml:space="preserve">
+    <value>{0} 位观众</value>
+  </data>
+  <data name="StatusViewersTooltip" xml:space="preserve">
+    <value>点击打开“已连接的观众”标签页</value>
+  </data>
+  <data name="StatusAudioOn" xml:space="preserve">
+    <value>音频：开</value>
+  </data>
+  <data name="StatusAudioOff" xml:space="preserve">
+    <value>音频：关</value>
+  </data>
+  <data name="StatusCopyrightTooltip" xml:space="preserve">
+    <value>{0} • 基于 GPLv3 免费开源 • screentask.eslamx.com</value>
+  </data>
+  <data name="PreviewLive" xml:space="preserve">
+    <value>● 直播中</value>
+  </data>
+  <data name="PreviewIdle" xml:space="preserve">
+    <value>● 空闲</value>
+  </data>
+  <data name="PreviewAudioActive" xml:space="preserve">
+    <value>音频：开启</value>
+  </data>
+  <data name="PreviewAudioMuted" xml:space="preserve">
+    <value>音频：静音</value>
+  </data>
+  <data name="CaptureSessionLocked" xml:space="preserve">
+    <value>🔒 主机屏幕已锁定（广播已暂停）</value>
+  </data>
+  <data name="DialogErrorTitle" xml:space="preserve">
+    <value>错误</value>
+  </data>
+  <data name="DialogInvalidAdapter" xml:space="preserve">
+    <value>请选择有效的网络适配器。</value>
+  </data>
+  <data name="DialogPinRequiredTitle" xml:space="preserve">
+    <value>需要 PIN 码</value>
+  </data>
+  <data name="DialogPinRequiredMsg" xml:space="preserve">
+    <value>请输入 PIN 码，或取消勾选“需要 PIN 码”。</value>
+  </data>
+  <data name="DialogServerStartFailed" xml:space="preserve">
+    <value>启动服务器失败：{0}</value>
+  </data>
+  <data name="DialogQrTitle" xml:space="preserve">
+    <value>扫描二维码加入观看 – {0}</value>
+  </data>
+  <data name="DialogQrPin" xml:space="preserve">
+    <value>🔒 会话 PIN 码：{0}</value>
+  </data>
+  <data name="DialogQrHint" xml:space="preserve">
+    <value>将手机或平板相机对准上方二维码</value>
+  </data>
+  <data name="DialogClose" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="DialogFirewallActiveTitle" xml:space="preserve">
+    <value>防火墙规则已启用</value>
+  </data>
+  <data name="DialogFirewallActiveMsg" xml:space="preserve">
+    <value>Windows Defender 防火墙已允许 TCP 端口 {0} 的入站连接。</value>
+  </data>
+  <data name="DialogFirewallAddedTitle" xml:space="preserve">
+    <value>已添加防火墙规则</value>
+  </data>
+  <data name="DialogFirewallAddedMsg" xml:space="preserve">
+    <value>已成功为 TCP 端口 {0} 添加 Windows Defender 防火墙规则。</value>
+  </data>
+  <data name="DialogAboutTitle" xml:space="preserve">
+    <value>关于 {0}</value>
+  </data>
+  <data name="DialogAboutBody" xml:space="preserve">
+    <value>{0}  (v{1})
+
+通过 Wi-Fi、以太网或移动热点实现即时、免配置的局域网屏幕共享。
+
+作者：  Eslam Hamouda
+许可：  GNU General Public License v3.0
+官网：  screentask.eslamx.com
+支持：  {2}
+GitHub：github.com/EslaMx7/ScreenTask</value>
+  </data>
+  <data name="DialogUpdateTitle" xml:space="preserve">
+    <value>发现新版本</value>
+  </data>
+  <data name="DialogUpdateMsg" xml:space="preserve">
+    <value>发现 ScreenTask 新版本 ({0})！
+是否打开下载页面？</value>
+  </data>
+  <data name="DialogUpToDateTitle" xml:space="preserve">
+    <value>已是最新版本</value>
+  </data>
+  <data name="DialogUpToDateMsg" xml:space="preserve">
+    <value>您当前使用的已是最新版本的 ScreenTask (v{0})。</value>
+  </data>
+  <data name="DialogUpdateCheckTitle" xml:space="preserve">
+    <value>检查更新</value>
+  </data>
+  <data name="DialogUpdateCheckFail" xml:space="preserve">
+    <value>暂时无法检查更新。请检查网络连接，或访问 github.com/EslaMx7/ScreenTask/releases。</value>
+  </data>
+  <data name="DialogExitConfirmTitle" xml:space="preserve">
+    <value>正在广播 – 退出确认</value>
+  </data>
+  <data name="DialogExitConfirmMsg" xml:space="preserve">
+    <value>ScreenTask 当前正在广播中。
+
+是否停止广播并退出？</value>
+  </data>
+  <data name="DialogLanguageRestartTitle" xml:space="preserve">
+    <value>需要重启</value>
+  </data>
+  <data name="DialogLanguageRestartIdleMsg" xml:space="preserve">
+    <value>语言设置已保存。是否立即重启 ScreenTask 以应用新语言？</value>
+  </data>
+  <data name="DialogLanguageRestartLiveMsg" xml:space="preserve">
+    <value>语言设置已保存。请在停止广播后重启 ScreenTask 以应用新语言。</value>
+  </data>
+  <data name="DialogCrashFallbackTitle" xml:space="preserve">
+    <value>{0} – 错误</value>
+  </data>
+  <data name="DialogCrashFallbackMsg" xml:space="preserve">
+    <value>{0} 发生意外错误：
+
+{1}
+
+请在 {2} 或通过 {3} 报告此问题。</value>
+  </data>
+  <data name="SourcePickerTitle" xml:space="preserve">
+    <value>选择视频源 – {0}</value>
+  </data>
+  <data name="SourcePickerHeading" xml:space="preserve">
+    <value>选择要共享的屏幕或应用窗口</value>
+  </data>
+  <data name="SourcePickerRefresh" xml:space="preserve">
+    <value>刷新列表</value>
+  </data>
+  <data name="SourcePickerTabDisplays" xml:space="preserve">
+    <value>显示器 / 屏幕</value>
+  </data>
+  <data name="SourcePickerTabWindows" xml:space="preserve">
+    <value>应用程序窗口</value>
+  </data>
+  <data name="SourcePickerSelectedNone" xml:space="preserve">
+    <value>已选择：无</value>
+  </data>
+  <data name="SourcePickerSelectedFormat" xml:space="preserve">
+    <value>已选择：{0}</value>
+  </data>
+  <data name="SourcePickerCancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="SourcePickerShare" xml:space="preserve">
+    <value>共享所选</value>
+  </data>
+  <data name="SourceCardSelectedBadge" xml:space="preserve">
+    <value>✓ 已选</value>
+  </data>
+  <data name="SourceCardDisplayTitle" xml:space="preserve">
+    <value>显示器 {0}</value>
+  </data>
+  <data name="SourceCardDisplayTitlePrimary" xml:space="preserve">
+    <value>显示器 {0}（主屏幕）</value>
+  </data>
+  <data name="SourceCardPhysicalDisplay" xml:space="preserve">
+    <value>{0}x{1} 物理显示器</value>
+  </data>
+  <data name="SourceCardVideoSource" xml:space="preserve">
+    <value>视频捕获来源</value>
+  </data>
+  <data name="FeedbackTitle" xml:space="preserve">
+    <value>报告问题或请求功能 – {0}</value>
+  </data>
+  <data name="FeedbackCrashTitle" xml:space="preserve">
+    <value>意外错误 – 报告崩溃 ({0})</value>
+  </data>
+  <data name="FeedbackIntro" xml:space="preserve">
+    <value>帮助改进 {0}！请在 GitHub 提交 Issue（推荐），或发送邮件至 {1}。</value>
+  </data>
+  <data name="FeedbackGrpHeader" xml:space="preserve">
+    <value>1. 反馈类型与摘要</value>
+  </data>
+  <data name="FeedbackLblType" xml:space="preserve">
+    <value>类型：</value>
+  </data>
+  <data name="FeedbackRbBug" xml:space="preserve">
+    <value>报告错误 / 问题</value>
+  </data>
+  <data name="FeedbackRbFeature" xml:space="preserve">
+    <value>请求功能 / 建议</value>
+  </data>
+  <data name="FeedbackLblTitle" xml:space="preserve">
+    <value>标题：</value>
+  </data>
+  <data name="FeedbackPlaceholderBug" xml:space="preserve">
+    <value>简短描述问题（例如：切换显示器时音频卡顿）</value>
+  </data>
+  <data name="FeedbackPlaceholderFeature" xml:space="preserve">
+    <value>简短描述功能建议（例如：添加冻结/恢复广播的快捷键）</value>
+  </data>
+  <data name="FeedbackGrpDetails" xml:space="preserve">
+    <value>2. 描述与详情（预设模板 – 可编辑）</value>
+  </data>
+  <data name="FeedbackGrpDiagnostics" xml:space="preserve">
+    <value>3. 诊断信息（可编辑 – 发送前请检查或脱敏）</value>
+  </data>
+  <data name="FeedbackCbDiagnostics" xml:space="preserve">
+    <value>在报告中包含系统环境与近期会话日志</value>
+  </data>
+  <data name="FeedbackTip" xml:space="preserve">
+    <value>提示：点击“提交 GitHub Issue”或“发送邮件”时也会将完整报告复制到剪贴板。</value>
+  </data>
+  <data name="FeedbackBtnGitHub" xml:space="preserve">
+    <value>提交 GitHub Issue</value>
+  </data>
+  <data name="FeedbackBtnEmail" xml:space="preserve">
+    <value>发送邮件</value>
+  </data>
+  <data name="FeedbackBtnCopy" xml:space="preserve">
+    <value>复制报告</value>
+  </data>
+  <data name="FeedbackStatusGitHubOk" xml:space="preserve">
+    <value>✓ 已在浏览器中打开 GitHub Issues（完整报告也已复制到剪贴板）。</value>
+  </data>
+  <data name="FeedbackStatusGitHubFail" xml:space="preserve">
+    <value>无法自动启动浏览器。报告已复制到剪贴板 — 请访问 {0}</value>
+  </data>
+  <data name="FeedbackStatusEmailOk" xml:space="preserve">
+    <value>✓ 已打开默认邮件客户端发送至 {0}（如使用网页邮箱可直接粘贴）。</value>
+  </data>
+  <data name="FeedbackStatusEmailFail" xml:space="preserve">
+    <value>未找到默认邮件应用。完整报告已复制 — 请粘贴并发送至 {0}。</value>
+  </data>
+  <data name="FeedbackStatusCopyOk" xml:space="preserve">
+    <value>✓ 已将完整报告、诊断信息及 {0} 地址复制到剪贴板！</value>
+  </data>
+  <data name="FeedbackStatusCopyFail" xml:space="preserve">
+    <value>无法访问系统剪贴板。您可以手动选择并复制上方文本。</value>
+  </data>
+</root>

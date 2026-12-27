@@ -38,6 +38,7 @@ Other downloads:
 - **Sound from your PC, or your voice.** Share what your computer plays, or talk through a microphone.
 - **Privacy.** Share one window only. Add a 4-digit PIN so only your room can join.
 - **Fullscreen on phones.** The picture fills the screen and the buttons hide. Pinch to zoom in up to 5 times to read small text.
+- **Multi-language UI.** Available in English, Arabic (RTL), German, Spanish, French, Simplified Chinese, and Traditional Chinese on both desktop and web viewer.
 - **No internet needed.** Picture and sound go straight from your PC to the devices in the room. A Windows Mobile Hotspot works too.
 
 ## Good for
@@ -103,6 +104,7 @@ Each release is built by GitHub Actions from a `v*` tag and ships a [`SHA256SUMS
 ### Feedback and contributing
 
 - Bugs and ideas: [GitHub Issues](https://github.com/EslaMx7/ScreenTask/issues), or **Help → Report a Bug** in the app (it pre-fills system details).
+- Translations: see [docs/TRANSLATING.md](docs/TRANSLATING.md) to improve or add a language.
 - Private logs: [support@eslamx.com](mailto:support@eslamx.com)
 
 ## License

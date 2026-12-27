@@ -1,0 +1,639 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MenuFile" xml:space="preserve">
+    <value>&amp;Archivo</value>
+  </data>
+  <data name="MenuFileStartBroadcast" xml:space="preserve">
+    <value>Iniciar transmisión</value>
+  </data>
+  <data name="MenuFileStopBroadcast" xml:space="preserve">
+    <value>Detener transmisión</value>
+  </data>
+  <data name="MenuFileCopyLink" xml:space="preserve">
+    <value>Copiar enlace de transmisión</value>
+  </data>
+  <data name="MenuFileOpenBrowser" xml:space="preserve">
+    <value>Abrir en el navegador</value>
+  </data>
+  <data name="MenuFileExit" xml:space="preserve">
+    <value>&amp;Salir</value>
+  </data>
+  <data name="MenuView" xml:space="preserve">
+    <value>&amp;Ver</value>
+  </data>
+  <data name="MenuViewBroadcast" xml:space="preserve">
+    <value>Consola de transmisión</value>
+  </data>
+  <data name="MenuViewViewers" xml:space="preserve">
+    <value>Espectadores conectados</value>
+  </data>
+  <data name="MenuViewSettings" xml:space="preserve">
+    <value>Configuración y registros</value>
+  </data>
+  <data name="MenuCapture" xml:space="preserve">
+    <value>&amp;Captura</value>
+  </data>
+  <data name="MenuCapturePickSource" xml:space="preserve">
+    <value>Elegir fuente visualmente...</value>
+  </data>
+  <data name="MenuCaptureRefreshSources" xml:space="preserve">
+    <value>Actualizar fuentes</value>
+  </data>
+  <data name="MenuCaptureShowMouse" xml:space="preserve">
+    <value>Capturar cursor del ratón</value>
+  </data>
+  <data name="MenuCaptureEnableAudio" xml:space="preserve">
+    <value>Transmitir audio</value>
+  </data>
+  <data name="MenuNetwork" xml:space="preserve">
+    <value>&amp;Red</value>
+  </data>
+  <data name="MenuNetworkRefreshAdapters" xml:space="preserve">
+    <value>Actualizar adaptadores de red</value>
+  </data>
+  <data name="MenuNetworkFirewallRule" xml:space="preserve">
+    <value>Permitir puerto en Firewall de Windows...</value>
+  </data>
+  <data name="MenuNetworkPinProtection" xml:space="preserve">
+    <value>Requerir código PIN</value>
+  </data>
+  <data name="MenuNetworkGenPin" xml:space="preserve">
+    <value>Generar nuevo PIN</value>
+  </data>
+  <data name="MenuNetworkCopyPin" xml:space="preserve">
+    <value>Copiar PIN</value>
+  </data>
+  <data name="MenuHelp" xml:space="preserve">
+    <value>&amp;Ayuda</value>
+  </data>
+  <data name="MenuHelpReportBug" xml:space="preserve">
+    <value>Informar de un error...</value>
+  </data>
+  <data name="MenuHelpRequestFeature" xml:space="preserve">
+    <value>Solicitar una función...</value>
+  </data>
+  <data name="MenuHelpCheckUpdates" xml:space="preserve">
+    <value>Buscar actualizaciones...</value>
+  </data>
+  <data name="MenuHelpWebsite" xml:space="preserve">
+    <value>Sitio web de ScreenTask</value>
+  </data>
+  <data name="MenuHelpGitHub" xml:space="preserve">
+    <value>Repositorio en GitHub</value>
+  </data>
+  <data name="MenuHelpBuyMeCoffee" xml:space="preserve">
+    <value>Invítame a un café</value>
+  </data>
+  <data name="MenuHelpAbout" xml:space="preserve">
+    <value>Acerca de {0}...</value>
+  </data>
+  <data name="MenuFeedbackQuick" xml:space="preserve">
+    <value>Informar error / Solicitar función</value>
+  </data>
+  <data name="MenuFeedbackQuickTooltip" xml:space="preserve">
+    <value>Abrir diálogo de comentarios y errores (GitHub Issues o {0})</value>
+  </data>
+  <data name="TrayHeaderLive" xml:space="preserve">
+    <value>{0} – En vivo</value>
+  </data>
+  <data name="TrayHeaderReady" xml:space="preserve">
+    <value>{0} – Listo</value>
+  </data>
+  <data name="TrayFeedback" xml:space="preserve">
+    <value>Informar error / Solicitar función...</value>
+  </data>
+  <data name="TrayOpenApp" xml:space="preserve">
+    <value>Abrir ScreenTask</value>
+  </data>
+  <data name="TrayExitApp" xml:space="preserve">
+    <value>Salir de ScreenTask</value>
+  </data>
+  <data name="TrayBalloonLive" xml:space="preserve">
+    <value>Transmisión en vivo en {0}</value>
+  </data>
+  <data name="TrayBalloonStopped" xml:space="preserve">
+    <value>Transmisión detenida.</value>
+  </data>
+  <data name="TrayBalloonMinimizedLive" xml:space="preserve">
+    <value>La transmisión continúa en la bandeja del sistema. Haz doble clic en el icono para restaurar.</value>
+  </data>
+  <data name="TrayBalloonMinimizedIdle" xml:space="preserve">
+    <value>Minimizado en la bandeja del sistema. Haz doble clic en el icono para restaurar.</value>
+  </data>
+  <data name="TabBroadcast" xml:space="preserve">
+    <value>Transmisión</value>
+  </data>
+  <data name="TabViewersFormat" xml:space="preserve">
+    <value>Espectadores conectados ({0})</value>
+  </data>
+  <data name="TabSettings" xml:space="preserve">
+    <value>Configuración y registros</value>
+  </data>
+  <data name="GrpPreview" xml:space="preserve">
+    <value>Fuente de captura y vista previa</value>
+  </data>
+  <data name="LblSource" xml:space="preserve">
+    <value>Compartir:</value>
+  </data>
+  <data name="BtnSwitchSource" xml:space="preserve">
+    <value>Elegir visual...</value>
+  </data>
+  <data name="CbCaptureMouse" xml:space="preserve">
+    <value>Mostrar cursor del ratón</value>
+  </data>
+  <data name="CbAudio" xml:space="preserve">
+    <value>Transmitir audio</value>
+  </data>
+  <data name="BtnExpandPreview" xml:space="preserve">
+    <value>Ampliar vista previa</value>
+  </data>
+  <data name="BtnNormalView" xml:space="preserve">
+    <value>Vista normal</value>
+  </data>
+  <data name="GrpSessionControl" xml:space="preserve">
+    <value>Control de transmisión y audio</value>
+  </data>
+  <data name="BtnStartBroadcast" xml:space="preserve">
+    <value>▶  INICIAR TRANSMISIÓN</value>
+  </data>
+  <data name="BtnStarting" xml:space="preserve">
+    <value>Iniciando...</value>
+  </data>
+  <data name="BtnStopBroadcast" xml:space="preserve">
+    <value>⏹  DETENER TRANSMISIÓN</value>
+  </data>
+  <data name="BtnStopping" xml:space="preserve">
+    <value>Deteniendo...</value>
+  </data>
+  <data name="BtnFreezeScreen" xml:space="preserve">
+    <value>Congelar pantalla</value>
+  </data>
+  <data name="BtnResumeScreen" xml:space="preserve">
+    <value>Reanudar pantalla</value>
+  </data>
+  <data name="BtnUnmuteAudio" xml:space="preserve">
+    <value>Activar audio</value>
+  </data>
+  <data name="BtnMuteAudio" xml:space="preserve">
+    <value>Silenciar audio</value>
+  </data>
+  <data name="LblAudioDevice" xml:space="preserve">
+    <value>Fuente de audio (Sistema / Micrófono):</value>
+  </data>
+  <data name="LblVolumeMuted" xml:space="preserve">
+    <value>Volumen: Silenciado</value>
+  </data>
+  <data name="LblVolumeSilent" xml:space="preserve">
+    <value>Volumen: Silencio</value>
+  </data>
+  <data name="LblVolumeDbFormat" xml:space="preserve">
+    <value>Volumen: {0} dB</value>
+  </data>
+  <data name="GrpConnection" xml:space="preserve">
+    <value>Dirección de red, PIN y enlace móvil</value>
+  </data>
+  <data name="LblAdapter" xml:space="preserve">
+    <value>Interfaz de red y puerto:</value>
+  </data>
+  <data name="LblUrl" xml:space="preserve">
+    <value>Dirección web (abrir en cualquier navegador):</value>
+  </data>
+  <data name="BtnCopy" xml:space="preserve">
+    <value>Copiar</value>
+  </data>
+  <data name="BtnCopied" xml:space="preserve">
+    <value>Copiado</value>
+  </data>
+  <data name="BtnOpen" xml:space="preserve">
+    <value>Abrir</value>
+  </data>
+  <data name="CbPrivate" xml:space="preserve">
+    <value>Requerir código PIN</value>
+  </data>
+  <data name="BtnGenPin" xml:space="preserve">
+    <value>Nuevo</value>
+  </data>
+  <data name="LblQrHint" xml:space="preserve">
+    <value>Escanea el QR con tu teléfono
+(Haz clic para ampliar) →</value>
+  </data>
+  <data name="TooltipQrEnlarge" xml:space="preserve">
+    <value>Haz clic para ampliar el código QR para proyector o aula</value>
+  </data>
+  <data name="SourcePrefixDisplay" xml:space="preserve">
+    <value>Pantalla: {0}</value>
+  </data>
+  <data name="SourcePrefixWindow" xml:space="preserve">
+    <value>Ventana: {0}</value>
+  </data>
+  <data name="GrpViewerFleet" xml:space="preserve">
+    <value>Sesiones de espectadores activas</value>
+  </data>
+  <data name="FleetSummarySingular" xml:space="preserve">
+    <value>{0} espectador activo • Latencia media: {1} • {2}% pérdida</value>
+  </data>
+  <data name="FleetSummaryPlural" xml:space="preserve">
+    <value>{0} espectadores activos • Latencia media: {1} • {2}% pérdida</value>
+  </data>
+  <data name="BtnMuteUnmute" xml:space="preserve">
+    <value>Silenciar / Activar</value>
+  </data>
+  <data name="BtnKickViewer" xml:space="preserve">
+    <value>Desconectar espectador</value>
+  </data>
+  <data name="ColDevice" xml:space="preserve">
+    <value>Dispositivo</value>
+  </data>
+  <data name="ColIp" xml:space="preserve">
+    <value>Dirección IP</value>
+  </data>
+  <data name="ColBrowser" xml:space="preserve">
+    <value>Navegador</value>
+  </data>
+  <data name="ColMode" xml:space="preserve">
+    <value>Modo de vista</value>
+  </data>
+  <data name="ColLatency" xml:space="preserve">
+    <value>Latencia</value>
+  </data>
+  <data name="ColConnected" xml:space="preserve">
+    <value>Conectado</value>
+  </data>
+  <data name="ColAudio" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="ViewerAudioActive" xml:space="preserve">
+    <value>Activo</value>
+  </data>
+  <data name="ViewerAudioMuted" xml:space="preserve">
+    <value>Silenciado</value>
+  </data>
+  <data name="GrpAnnouncement" xml:space="preserve">
+    <value>Enviar aviso en pantalla a todos los espectadores</value>
+  </data>
+  <data name="BtnSendAnnouncement" xml:space="preserve">
+    <value>Enviar aviso</value>
+  </data>
+  <data name="AnnouncementPlaceholder" xml:space="preserve">
+    <value>Escribe un mensaje para mostrar en las pantallas conectadas...</value>
+  </data>
+  <data name="AnnouncementHint" xml:space="preserve">
+    <value>Los avisos aparecen como notificaciones breves en todos los navegadores conectados.</value>
+  </data>
+  <data name="AnnouncementDispatched" xml:space="preserve">
+    <value>✓ Enviado a {0} espectador(es) conectado(s) a las {1}</value>
+  </data>
+  <data name="AnnouncementNoViewers" xml:space="preserve">
+    <value>No hay espectadores conectados para recibir el aviso.</value>
+  </data>
+  <data name="GrpQualityStartup" xml:space="preserve">
+    <value>Calidad de transmisión e inicio</value>
+  </data>
+  <data name="LblFpsDesc" xml:space="preserve">
+    <value>Fotogramas objetivo:</value>
+  </data>
+  <data name="FpsOption15" xml:space="preserve">
+    <value>15 FPS (Bajo ancho de banda)</value>
+  </data>
+  <data name="FpsOption30" xml:space="preserve">
+    <value>30 FPS (Estándar)</value>
+  </data>
+  <data name="FpsOption60" xml:space="preserve">
+    <value>60 FPS (Fluido)</value>
+  </data>
+  <data name="LblQualityDesc" xml:space="preserve">
+    <value>Calidad de imagen:</value>
+  </data>
+  <data name="LblLanguageDesc" xml:space="preserve">
+    <value>Idioma:</value>
+  </data>
+  <data name="LanguageAutoSystem" xml:space="preserve">
+    <value>Automático (Sistema)</value>
+  </data>
+  <data name="LanguageRestartHint" xml:space="preserve">
+    <value>Reinicia ScreenTask para aplicar el nuevo idioma.</value>
+  </data>
+  <data name="CbAutoStart" xml:space="preserve">
+    <value>Iniciar transmisión automáticamente al abrir ScreenTask</value>
+  </data>
+  <data name="CbMiniStart" xml:space="preserve">
+    <value>Iniciar minimizado en la bandeja del sistema</value>
+  </data>
+  <data name="CbCloseToTray" xml:space="preserve">
+    <value>Minimizar a la bandeja del sistema al cerrar la ventana</value>
+  </data>
+  <data name="GrpDiagnosticsFirewall" xml:space="preserve">
+    <value>Diagnóstico de audio y Firewall de Windows</value>
+  </data>
+  <data name="AudioDiagReady" xml:space="preserve">
+    <value>Motor de audio WASAPI listo (48 kHz baja latencia)</value>
+  </data>
+  <data name="AudioDiagActive" xml:space="preserve">
+    <value>Activo: {0}
+{1} • {2} Hz • {3} can. • {4} bits</value>
+  </data>
+  <data name="AudioDiagSelected" xml:space="preserve">
+    <value>Seleccionado: {0} ({1})</value>
+  </data>
+  <data name="AudioTypeMic" xml:space="preserve">
+    <value>Micrófono</value>
+  </data>
+  <data name="AudioTypeLoopback" xml:space="preserve">
+    <value>Altavoces (Loopback)</value>
+  </data>
+  <data name="AudioTypeSystemLoopback" xml:space="preserve">
+    <value>Audio del sistema</value>
+  </data>
+  <data name="BtnTestSpeaker" xml:space="preserve">
+    <value>Probar sonido de altavoz</value>
+  </data>
+  <data name="BtnTestMic" xml:space="preserve">
+    <value>Probar mic (3s)</value>
+  </data>
+  <data name="BtnTestMicSpeak" xml:space="preserve">
+    <value>Habla ({0}s)...</value>
+  </data>
+  <data name="BtnTestMicPlaying" xml:space="preserve">
+    <value>Reproduciendo...</value>
+  </data>
+  <data name="LblFirewallDesc" xml:space="preserve">
+    <value>Si otros dispositivos en Wi-Fi no pueden conectarse, permite el puerto de ScreenTask en el Firewall de Windows Defender:</value>
+  </data>
+  <data name="BtnFirewallRule" xml:space="preserve">
+    <value>Permitir puerto en Firewall (Admin)</value>
+  </data>
+  <data name="GrpLogs" xml:space="preserve">
+    <value>Registro de actividad y conexiones</value>
+  </data>
+  <data name="BtnCopyLog" xml:space="preserve">
+    <value>Copiar registro</value>
+  </data>
+  <data name="BtnClearLog" xml:space="preserve">
+    <value>Limpiar registro</value>
+  </data>
+  <data name="BtnReportIssue" xml:space="preserve">
+    <value>Informar error...</value>
+  </data>
+  <data name="StatusReady" xml:space="preserve">
+    <value>● Listo para transmitir</value>
+  </data>
+  <data name="StatusLiveFormat" xml:space="preserve">
+    <value>● En vivo: {0}</value>
+  </data>
+  <data name="StatusViewersSingular" xml:space="preserve">
+    <value>{0} espectador</value>
+  </data>
+  <data name="StatusViewersPlural" xml:space="preserve">
+    <value>{0} espectadores</value>
+  </data>
+  <data name="StatusViewersTooltip" xml:space="preserve">
+    <value>Haz clic para abrir la pestaña de espectadores conectados</value>
+  </data>
+  <data name="StatusAudioOn" xml:space="preserve">
+    <value>Audio: Activado</value>
+  </data>
+  <data name="StatusAudioOff" xml:space="preserve">
+    <value>Audio: Desactivado</value>
+  </data>
+  <data name="StatusCopyrightTooltip" xml:space="preserve">
+    <value>{0} • Gratis y código abierto bajo GPLv3 • screentask.eslamx.com</value>
+  </data>
+  <data name="PreviewLive" xml:space="preserve">
+    <value>● EN VIVO</value>
+  </data>
+  <data name="PreviewIdle" xml:space="preserve">
+    <value>● INACTIVO</value>
+  </data>
+  <data name="PreviewAudioActive" xml:space="preserve">
+    <value>Audio: Activo</value>
+  </data>
+  <data name="PreviewAudioMuted" xml:space="preserve">
+    <value>Audio: Silenciado</value>
+  </data>
+  <data name="CaptureSessionLocked" xml:space="preserve">
+    <value>🔒 Pantalla del anfitrión bloqueada (en pausa)</value>
+  </data>
+  <data name="DialogErrorTitle" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="DialogInvalidAdapter" xml:space="preserve">
+    <value>Selecciona un adaptador de red válido.</value>
+  </data>
+  <data name="DialogPinRequiredTitle" xml:space="preserve">
+    <value>PIN requerido</value>
+  </data>
+  <data name="DialogPinRequiredMsg" xml:space="preserve">
+    <value>Introduce un código PIN o desmarca 'Requerir código PIN'.</value>
+  </data>
+  <data name="DialogServerStartFailed" xml:space="preserve">
+    <value>Error al iniciar el servidor: {0}</value>
+  </data>
+  <data name="DialogQrTitle" xml:space="preserve">
+    <value>Escanea el código QR para unirte – {0}</value>
+  </data>
+  <data name="DialogQrPin" xml:space="preserve">
+    <value>🔒 PIN de sesión: {0}</value>
+  </data>
+  <data name="DialogQrHint" xml:space="preserve">
+    <value>Apunta la cámara de tu teléfono o tableta al código QR</value>
+  </data>
+  <data name="DialogClose" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+  <data name="DialogFirewallActiveTitle" xml:space="preserve">
+    <value>Regla de firewall activa</value>
+  </data>
+  <data name="DialogFirewallActiveMsg" xml:space="preserve">
+    <value>El Firewall de Windows Defender ya permite conexiones entrantes en el puerto TCP {0}.</value>
+  </data>
+  <data name="DialogFirewallAddedTitle" xml:space="preserve">
+    <value>Regla de firewall añadida</value>
+  </data>
+  <data name="DialogFirewallAddedMsg" xml:space="preserve">
+    <value>Se añadió correctamente la regla del Firewall de Windows Defender para el puerto TCP {0}.</value>
+  </data>
+  <data name="DialogAboutTitle" xml:space="preserve">
+    <value>Acerca de {0}</value>
+  </data>
+  <data name="DialogAboutBody" xml:space="preserve">
+    <value>{0}  (v{1})
+
+Compartición de pantalla local instantánea y sin configuración
+por Wi-Fi, Ethernet o punto de acceso móvil.
+
+Autor:     Eslam Hamouda
+Licencia:  GNU General Public License v3.0
+Web:       screentask.eslamx.com
+Soporte:   {2}
+GitHub:    github.com/EslaMx7/ScreenTask</value>
+  </data>
+  <data name="DialogUpdateTitle" xml:space="preserve">
+    <value>Actualización disponible</value>
+  </data>
+  <data name="DialogUpdateMsg" xml:space="preserve">
+    <value>¡Hay una versión más reciente de ScreenTask ({0}) disponible!
+¿Deseas abrir la página de descarga?</value>
+  </data>
+  <data name="DialogUpToDateTitle" xml:space="preserve">
+    <value>Actualizado</value>
+  </data>
+  <data name="DialogUpToDateMsg" xml:space="preserve">
+    <value>Estás usando la última versión de ScreenTask (v{0}).</value>
+  </data>
+  <data name="DialogUpdateCheckTitle" xml:space="preserve">
+    <value>Comprobar actualizaciones</value>
+  </data>
+  <data name="DialogUpdateCheckFail" xml:space="preserve">
+    <value>No se pudo buscar actualizaciones ahora. Comprueba tu conexión a Internet o visita github.com/EslaMx7/ScreenTask/releases.</value>
+  </data>
+  <data name="DialogExitConfirmTitle" xml:space="preserve">
+    <value>Transmisión activa – Confirmar salida</value>
+  </data>
+  <data name="DialogExitConfirmMsg" xml:space="preserve">
+    <value>ScreenTask está transmitiendo en vivo.
+
+¿Deseas detener la transmisión y salir?</value>
+  </data>
+  <data name="DialogLanguageRestartTitle" xml:space="preserve">
+    <value>Reinicio requerido</value>
+  </data>
+  <data name="DialogLanguageRestartIdleMsg" xml:space="preserve">
+    <value>Idioma guardado. ¿Deseas reiniciar ScreenTask ahora para aplicar el nuevo idioma?</value>
+  </data>
+  <data name="DialogLanguageRestartLiveMsg" xml:space="preserve">
+    <value>Idioma guardado. Reinicia ScreenTask después de detener la transmisión para aplicar el nuevo idioma.</value>
+  </data>
+  <data name="DialogCrashFallbackTitle" xml:space="preserve">
+    <value>{0} – Error</value>
+  </data>
+  <data name="DialogCrashFallbackMsg" xml:space="preserve">
+    <value>Ocurrió un error inesperado en {0}:
+
+{1}
+
+Informa este problema en {2} o {3}.</value>
+  </data>
+  <data name="SourcePickerTitle" xml:space="preserve">
+    <value>Seleccionar fuente de video – {0}</value>
+  </data>
+  <data name="SourcePickerHeading" xml:space="preserve">
+    <value>Selecciona una pantalla o ventana para compartir</value>
+  </data>
+  <data name="SourcePickerRefresh" xml:space="preserve">
+    <value>Actualizar lista</value>
+  </data>
+  <data name="SourcePickerTabDisplays" xml:space="preserve">
+    <value>Monitores / Pantallas</value>
+  </data>
+  <data name="SourcePickerTabWindows" xml:space="preserve">
+    <value>Ventanas de aplicaciones</value>
+  </data>
+  <data name="SourcePickerSelectedNone" xml:space="preserve">
+    <value>Seleccionado: Ninguno</value>
+  </data>
+  <data name="SourcePickerSelectedFormat" xml:space="preserve">
+    <value>Seleccionado: {0}</value>
+  </data>
+  <data name="SourcePickerCancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="SourcePickerShare" xml:space="preserve">
+    <value>Compartir selección</value>
+  </data>
+  <data name="SourceCardSelectedBadge" xml:space="preserve">
+    <value>✓ Seleccionado</value>
+  </data>
+  <data name="SourceCardDisplayTitle" xml:space="preserve">
+    <value>Pantalla {0}</value>
+  </data>
+  <data name="SourceCardDisplayTitlePrimary" xml:space="preserve">
+    <value>Pantalla {0} (Principal)</value>
+  </data>
+  <data name="SourceCardPhysicalDisplay" xml:space="preserve">
+    <value>{0}x{1} Pantalla física</value>
+  </data>
+  <data name="SourceCardVideoSource" xml:space="preserve">
+    <value>Fuente de captura de video</value>
+  </data>
+  <data name="FeedbackTitle" xml:space="preserve">
+    <value>Informar error o solicitar función – {0}</value>
+  </data>
+  <data name="FeedbackCrashTitle" xml:space="preserve">
+    <value>Error inesperado – Informar fallo ({0})</value>
+  </data>
+  <data name="FeedbackIntro" xml:space="preserve">
+    <value>¡Ayuda a mejorar {0}! Abre un issue en GitHub (recomendado) o envía un correo a {1}.</value>
+  </data>
+  <data name="FeedbackGrpHeader" xml:space="preserve">
+    <value>1. Tipo y resumen</value>
+  </data>
+  <data name="FeedbackLblType" xml:space="preserve">
+    <value>Tipo:</value>
+  </data>
+  <data name="FeedbackRbBug" xml:space="preserve">
+    <value>Informar un error / problema</value>
+  </data>
+  <data name="FeedbackRbFeature" xml:space="preserve">
+    <value>Solicitar una función / idea</value>
+  </data>
+  <data name="FeedbackLblTitle" xml:space="preserve">
+    <value>Título:</value>
+  </data>
+  <data name="FeedbackPlaceholderBug" xml:space="preserve">
+    <value>Resumen breve del error (ej.: El audio se corta al cambiar de monitor)</value>
+  </data>
+  <data name="FeedbackPlaceholderFeature" xml:space="preserve">
+    <value>Idea breve de función (ej.: Añadir atajo para congelar la transmisión)</value>
+  </data>
+  <data name="FeedbackGrpDetails" xml:space="preserve">
+    <value>2. Descripción y detalles (Plantilla editable)</value>
+  </data>
+  <data name="FeedbackGrpDiagnostics" xml:space="preserve">
+    <value>3. Información de diagnóstico (Editable – revísala antes de enviar)</value>
+  </data>
+  <data name="FeedbackCbDiagnostics" xml:space="preserve">
+    <value>Incluir entorno del sistema y registro reciente en el informe</value>
+  </data>
+  <data name="FeedbackTip" xml:space="preserve">
+    <value>Consejo: Al hacer clic en GitHub o Correo también se copia el informe completo al portapapeles.</value>
+  </data>
+  <data name="FeedbackBtnGitHub" xml:space="preserve">
+    <value>Enviar issue en GitHub</value>
+  </data>
+  <data name="FeedbackBtnEmail" xml:space="preserve">
+    <value>Enviar correo</value>
+  </data>
+  <data name="FeedbackBtnCopy" xml:space="preserve">
+    <value>Copiar informe</value>
+  </data>
+  <data name="FeedbackStatusGitHubOk" xml:space="preserve">
+    <value>✓ Se abrió GitHub Issues en el navegador (informe completo copiado al portapapeles).</value>
+  </data>
+  <data name="FeedbackStatusGitHubFail" xml:space="preserve">
+    <value>No se pudo abrir el navegador automáticamente. Informe copiado — visita {0}</value>
+  </data>
+  <data name="FeedbackStatusEmailOk" xml:space="preserve">
+    <value>✓ Se abrió el cliente de correo para {0} (también copiado al portapapeles).</value>
+  </data>
+  <data name="FeedbackStatusEmailFail" xml:space="preserve">
+    <value>No se encontró cliente de correo. Informe copiado — pégalo y envíalo a {0}.</value>
+  </data>
+  <data name="FeedbackStatusCopyOk" xml:space="preserve">
+    <value>✓ ¡Informe completo, diagnóstico y dirección {0} copiados al portapapeles!</value>
+  </data>
+  <data name="FeedbackStatusCopyFail" xml:space="preserve">
+    <value>No se pudo acceder al portapapeles. Puedes seleccionar y copiar el texto manualmente.</value>
+  </data>
+</root>

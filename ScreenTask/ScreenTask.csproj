@@ -17,6 +17,7 @@
     <Copyright>Copyright © 2014-2026 Eslam Hamouda</Copyright>
     <LangVersion>13.0</LangVersion>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <SatelliteResourceLanguages>en;ar;de;es;fr;zh-Hans;zh-Hant</SatelliteResourceLanguages>
     <NoWarn>$(NoWarn);CA1416;WFO1000</NoWarn>
   </PropertyGroup>
 

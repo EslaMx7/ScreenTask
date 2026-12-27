@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.WebSockets;
@@ -9,6 +10,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using ScreenTask;
 using ScreenTask.Core.Capture;
+using ScreenTask.Localization;
 using ScreenTask.UI;
 using Xunit;
 
@@ -781,18 +783,145 @@ namespace ScreenTask.Tests.UI
             Assert.True(v201 > v2Semantic);
         }
 
-        private static void RunInSta(Action action)
+        [Fact]
+        public void MainForm_LanguageSelector_ListsAllLanguagesAndPersistsSelection()
         {
-            Exception? ex = null;
-            var thread = new Thread(() =>
+            RunInStaWithCulture("en", () =>
             {
+                string tempSettingsFile = Path.Combine(Path.GetTempPath(), $"screentask_lang_ui_{Guid.NewGuid():N}.xml");
                 try
                 {
+                    using (var form1 = new frmMain())
+                    {
+                        form1.SuppressModalDialogsForTesting = true;
+                        form1.CustomSettingsFilePath = tempSettingsFile;
+                        form1.Show();
+                        form1.SelectTab(2);
+
+                        Assert.NotNull(form1.comboLanguage);
+                        Assert.Equal(8, form1.comboLanguage.Items.Count);
+                        Assert.Equal("Auto (System)", form1.comboLanguage.Items[0]?.ToString());
+                        Assert.Equal(0, form1.comboLanguage.SelectedIndex);
+                        Assert.False(form1.lblLanguageRestartHint.Visible);
+
+                        int zhHansIndex = form1.comboLanguage.Items.IndexOf("简体中文");
+                        Assert.True(zhHansIndex > 0, "Language selector must include Simplified Chinese");
+                        form1.comboLanguage.SelectedIndex = zhHansIndex;
+
+                        Assert.Equal("zh-Hans", form1.CurrentSettings.Language);
+                        Assert.True(form1.lblLanguageRestartHint.Visible);
+                    }
+
+                    Assert.Equal("zh-Hans", AppSettings.LoadStartupLanguage(tempSettingsFile));
+
+                    using (var form2 = new frmMain())
+                    {
+                        form2.SuppressModalDialogsForTesting = true;
+                        form2.CustomSettingsFilePath = tempSettingsFile;
+                        form2.Show();
+
+                        Assert.Equal("简体中文", form2.comboLanguage.SelectedItem?.ToString());
+                        Assert.Equal("zh-Hans", form2.CurrentSettings.Language);
+                    }
+                }
+                finally
+                {
+                    if (File.Exists(tempSettingsFile))
+                    {
+                        try { File.Delete(tempSettingsFile); } catch { }
+                    }
+                }
+            });
+        }
+
+        [Theory]
+        [InlineData("zh-Hans", "广播", "开始广播")]
+        [InlineData("zh-Hant", "廣播", "開始廣播")]
+        [InlineData("de", "Übertragung", "ÜBERTRAGUNG STARTEN")]
+        public void MainForm_NonEnglishLtrLocales_RenderLocalizedUiAndStayLtr(
+            string cultureCode,
+            string expectedBroadcastTab,
+            string expectedStartButtonFragment)
+        {
+            RunInStaWithCulture(cultureCode, () =>
+            {
+                using var form = new frmMain();
+                form.SuppressModalDialogsForTesting = true;
+                form.Show();
+
+                Assert.Equal(expectedBroadcastTab, form.tabBroadcast.Text);
+                Assert.Contains(expectedStartButtonFragment, form.btnStartServer.Text);
+                Assert.Equal(RightToLeft.No, form.RightToLeft);
+                Assert.False(form.RightToLeftLayout);
+            });
+        }
+
+        [Fact]
+        public void MainForm_ArabicLocale_AppliesRtlLayoutWhileKeepingLtrIslands()
+        {
+            RunInStaWithCulture("ar", () =>
+            {
+                using var form = new frmMain();
+                form.SuppressModalDialogsForTesting = true;
+                form.Show();
+
+                Assert.Equal("البث", form.tabBroadcast.Text);
+                Assert.Contains("بدء البث", form.btnStartServer.Text);
+                Assert.Equal(RightToLeft.Yes, form.RightToLeft);
+                Assert.True(form.RightToLeftLayout);
+                Assert.True(form.tabControlMain.RightToLeftLayout);
+                Assert.True(form.lvViewers.RightToLeftLayout);
+                Assert.Equal(RightToLeft.Yes, form.trayContextMenu.RightToLeft);
+                Assert.Equal(ContentAlignment.MiddleRight, form.StatusLabelServer.TextAlign);
+
+                // Critical LTR islands must never mirror in Arabic
+                Assert.Equal(RightToLeft.No, form.monitorPreview.RightToLeft);
+                Assert.Equal(RightToLeft.No, form.picPairingQr.RightToLeft);
+                Assert.Equal(RightToLeft.No, form.txtURL.RightToLeft);
+                Assert.Equal(RightToLeft.No, form.txtPassword.RightToLeft);
+                Assert.Equal(RightToLeft.No, form.comboIPs.RightToLeft);
+                Assert.Equal(RightToLeft.No, form.txtLog.RightToLeft);
+
+                var sources = new ICaptureSource[] { new ScreenCaptureSource(0) };
+                using var picker = new SourceSelectionForm(sources, sources[0], true);
+                picker.Show();
+                Assert.True(picker.RightToLeftLayout);
+                Assert.True(picker.tabControlSources.RightToLeftLayout);
+                Assert.Equal(RightToLeft.No, picker.DisplayCards[0].picThumbnail.RightToLeft);
+
+                using var feedback = new FeedbackForm(form.BuildFeedbackDiagnosticsSnapshot(), FeedbackType.BugReport);
+                feedback.Show();
+                Assert.True(feedback.RightToLeftLayout);
+                Assert.Equal(RightToLeft.No, feedback.txtDetails.RightToLeft);
+                Assert.Equal(RightToLeft.No, feedback.txtDiagnostics.RightToLeft);
+            });
+        }
+
+        private static void RunInSta(Action action)
+        {
+            RunInStaWithCulture("en", action);
+        }
+
+        private static void RunInStaWithCulture(string cultureCode, Action action)
+        {
+            Exception? ex = null;
+            var previousDefaultUiCulture = CultureInfo.DefaultThreadCurrentUICulture;
+            var thread = new Thread(() =>
+            {
+                var previousThreadUiCulture = Thread.CurrentThread.CurrentUICulture;
+                try
+                {
+                    LocalizationService.ApplyCulture(cultureCode);
                     action();
                 }
                 catch (Exception e)
                 {
                     ex = e;
+                }
+                finally
+                {
+                    Thread.CurrentThread.CurrentUICulture = previousThreadUiCulture;
+                    CultureInfo.DefaultThreadCurrentUICulture = previousDefaultUiCulture;
                 }
             });
             thread.SetApartmentState(ApartmentState.STA);

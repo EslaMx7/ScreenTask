@@ -26,8 +26,11 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore
 
-      - name: Verify JavaScript syntax (Web Viewer)
-        run: node -c ScreenTask/WebServer/viewer.js
+      - name: Verify Web Viewer syntax and i18n catalogs
+        run: |
+          node -c ScreenTask/WebServer/viewer-i18n.js
+          node -c ScreenTask/WebServer/viewer.js
+          node scripts/check-viewer-i18n.mjs
 
       - name: Build & Run Automated Test Suite
         run: |
@@ -48,6 +51,24 @@ jobs:
             -o publish/standalone
 
           Copy-Item "publish/standalone/ScreenTask.exe" "dist/ScreenTask-$tag-win-x64-standalone.exe"
+
+          # Verify standalone single-file EXE bundles all 7 locales with no external culture folders
+          $isolatedDir = Join-Path $env:RUNNER_TEMP "isolated-release-i18n-check"
+          if (Test-Path $isolatedDir) { Remove-Item -Recurse -Force $isolatedDir }
+          New-Item -ItemType Directory -Path $isolatedDir | Out-Null
+          Copy-Item "dist/ScreenTask-$tag-win-x64-standalone.exe" (Join-Path $isolatedDir "ScreenTask.exe")
+          $stdout = Join-Path $isolatedDir "stdout.txt"
+          $stderr = Join-Path $isolatedDir "stderr.txt"
+          $proc = Start-Process -FilePath (Join-Path $isolatedDir "ScreenTask.exe") `
+            -ArgumentList "--verify-i18n" -Wait -PassThru `
+            -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          $outText = if (Test-Path $stdout) { Get-Content $stdout -Raw } else { "" }
+          $errText = if (Test-Path $stderr) { Get-Content $stderr -Raw } else { "" }
+          Write-Host "standalone --verify-i18n stdout: $outText"
+          if ($errText) { Write-Host "standalone --verify-i18n stderr: $errText" }
+          if ($proc.ExitCode -ne 0 -or $outText -notmatch "i18n-ok:en,ar,de,es,fr,zh-Hans,zh-Hant") {
+            throw "Standalone EXE --verify-i18n failed (exit=$($proc.ExitCode)): $outText $errText"
+          }
 
           # 2. Lightweight Framework-Dependent Single-File ZIP (Requires .NET 9 Desktop Runtime)
           dotnet publish ScreenTask/ScreenTask.csproj -c Release -r win-x64 --self-contained false `

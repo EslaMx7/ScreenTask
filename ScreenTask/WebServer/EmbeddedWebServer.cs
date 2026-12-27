@@ -20,6 +20,7 @@ using Microsoft.Extensions.Hosting;
 using ScreenTask.Core.Capture;
 using ScreenTask.Core.Network;
 using ScreenTask.Core.Streaming;
+using ScreenTask.Localization;
 
 namespace ScreenTask.WebServer
 {
@@ -437,7 +438,8 @@ namespace ScreenTask.WebServer
                     bytesTransferred = _broadcaster.TotalBytesTransferred,
                     audioEnabled = _captureEngine.AudioEnabled,
                     sourceName = _captureEngine.CurrentSource.DisplayName,
-                    requirePin = RequirePin
+                    requirePin = RequirePin,
+                    language = LocalizationService.CurrentLanguageCode
                 };
                 return Results.Json(stats);
             });
@@ -469,11 +471,12 @@ namespace ScreenTask.WebServer
                 }
                 catch { }
 
-                return Results.Json(new { success = false, message = "Invalid PIN code." });
+                return Results.Json(new { success = false, errorCode = "invalid_pin", message = "Invalid PIN code." });
             });
 
             // Explicit static routes for CSS and JS
             app.MapGet("/viewer.css", (HttpContext ctx) => ServeFileAsync(ctx, "viewer.css", "text/css; charset=utf-8"));
+            app.MapGet("/viewer-i18n.js", (HttpContext ctx) => ServeFileAsync(ctx, "viewer-i18n.js", "application/javascript; charset=utf-8"));
             app.MapGet("/viewer.js", (HttpContext ctx) => ServeFileAsync(ctx, "viewer.js", "application/javascript; charset=utf-8"));
             app.MapGet("/buymeacoffee.png", (HttpContext ctx) => ServeFileAsync(ctx, "buymeacoffee.png", "image/png"));
             app.MapGet("/favicon.svg", (HttpContext ctx) => ServeFileAsync(ctx, "favicon.svg", "image/svg+xml"));

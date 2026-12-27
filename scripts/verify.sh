@@ -30,8 +30,10 @@ fi
 step "dotnet restore"
 dotnet restore "$SLN"
 
-step "node -c viewer.js (web viewer syntax)"
+step "node -c web viewer scripts and i18n parity"
+node -c ScreenTask/WebServer/viewer-i18n.js
 node -c ScreenTask/WebServer/viewer.js
+node scripts/check-viewer-i18n.mjs
 
 step "dotnet format --verify-no-changes"
 dotnet format "$SLN" --verify-no-changes --no-restore

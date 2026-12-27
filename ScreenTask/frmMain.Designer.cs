@@ -149,6 +149,9 @@ namespace ScreenTask
             panelQualityRow = new TableLayoutPanel();
             qualitySlider = new TrackBar();
             lblQuality = new Label();
+            lblLanguageDesc = new Label();
+            comboLanguage = new ComboBox();
+            lblLanguageRestartHint = new Label();
             cbAutoStart = new CheckBox();
             cbMiniStart = new CheckBox();
             cbCloseToTray = new CheckBox();
@@ -554,7 +557,7 @@ namespace ScreenTask
             panelSourceBar.ColumnStyles.Add(new ColumnStyle());
             panelSourceBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             panelSourceBar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 49F));
-            panelSourceBar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 157F));
+            panelSourceBar.ColumnStyles.Add(new ColumnStyle());
             panelSourceBar.Controls.Add(lblSource, 0, 0);
             panelSourceBar.Controls.Add(comboScreens, 1, 0);
             panelSourceBar.Controls.Add(btnRefreshScreens, 2, 0);
@@ -602,10 +605,13 @@ namespace ScreenTask
             // 
             // btnSwitchSource
             // 
+            btnSwitchSource.AutoSize = true;
             btnSwitchSource.Dock = DockStyle.Fill;
             btnSwitchSource.Location = new Point(406, 5);
             btnSwitchSource.Margin = new Padding(0, 5, 0, 5);
+            btnSwitchSource.MinimumSize = new Size(140, 0);
             btnSwitchSource.Name = "btnSwitchSource";
+            btnSwitchSource.Padding = new Padding(8, 0, 8, 0);
             btnSwitchSource.Size = new Size(157, 47);
             btnSwitchSource.TabIndex = 3;
             btnSwitchSource.Text = "Pick Visually...";
@@ -650,9 +656,12 @@ namespace ScreenTask
             // 
             // btnPopout
             // 
+            btnPopout.AutoSize = true;
             btnPopout.Location = new Point(393, 5);
             btnPopout.Margin = new Padding(3, 5, 0, 3);
+            btnPopout.MinimumSize = new Size(140, 42);
             btnPopout.Name = "btnPopout";
+            btnPopout.Padding = new Padding(8, 0, 8, 0);
             btnPopout.Size = new Size(160, 42);
             btnPopout.TabIndex = 2;
             btnPopout.Text = "Expand Preview";
@@ -901,6 +910,7 @@ namespace ScreenTask
             lblAdapter.Size = new Size(191, 23);
             lblAdapter.TabIndex = 0;
             lblAdapter.Text = "Network Interface & Port:";
+            lblAdapter.UseMnemonic = false;
             // 
             // panelAdapterRow
             // 
@@ -971,8 +981,8 @@ namespace ScreenTask
             // 
             panelUrlRow.ColumnCount = 3;
             panelUrlRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            panelUrlRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 83F));
-            panelUrlRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 83F));
+            panelUrlRow.ColumnStyles.Add(new ColumnStyle());
+            panelUrlRow.ColumnStyles.Add(new ColumnStyle());
             panelUrlRow.Controls.Add(txtURL, 0, 0);
             panelUrlRow.Controls.Add(btnCopyUrl, 1, 0);
             panelUrlRow.Controls.Add(btnLaunch, 2, 0);
@@ -999,10 +1009,13 @@ namespace ScreenTask
             // 
             // btnCopyUrl
             // 
+            btnCopyUrl.AutoSize = true;
             btnCopyUrl.Dock = DockStyle.Fill;
             btnCopyUrl.Location = new Point(294, 2);
             btnCopyUrl.Margin = new Padding(0, 2, 6, 2);
+            btnCopyUrl.MinimumSize = new Size(77, 0);
             btnCopyUrl.Name = "btnCopyUrl";
+            btnCopyUrl.Padding = new Padding(8, 0, 8, 0);
             btnCopyUrl.Size = new Size(77, 46);
             btnCopyUrl.TabIndex = 1;
             btnCopyUrl.Text = "Copy";
@@ -1010,10 +1023,13 @@ namespace ScreenTask
             // 
             // btnLaunch
             // 
+            btnLaunch.AutoSize = true;
             btnLaunch.Dock = DockStyle.Fill;
             btnLaunch.Location = new Point(377, 2);
             btnLaunch.Margin = new Padding(0, 2, 0, 2);
+            btnLaunch.MinimumSize = new Size(77, 0);
             btnLaunch.Name = "btnLaunch";
+            btnLaunch.Padding = new Padding(8, 0, 8, 0);
             btnLaunch.Size = new Size(83, 46);
             btnLaunch.TabIndex = 2;
             btnLaunch.Text = "Open";
@@ -1086,10 +1102,13 @@ namespace ScreenTask
             // 
             // btnGenPin
             // 
+            btnGenPin.AutoSize = true;
             btnGenPin.Enabled = false;
             btnGenPin.Location = new Point(101, 0);
             btnGenPin.Margin = new Padding(0, 0, 6, 0);
+            btnGenPin.MinimumSize = new Size(68, 42);
             btnGenPin.Name = "btnGenPin";
+            btnGenPin.Padding = new Padding(6, 0, 6, 0);
             btnGenPin.Size = new Size(74, 42);
             btnGenPin.TabIndex = 1;
             btnGenPin.Text = "New";
@@ -1097,10 +1116,13 @@ namespace ScreenTask
             // 
             // btnCopyPin
             // 
+            btnCopyPin.AutoSize = true;
             btnCopyPin.Enabled = false;
             btnCopyPin.Location = new Point(181, 0);
             btnCopyPin.Margin = new Padding(0);
+            btnCopyPin.MinimumSize = new Size(68, 42);
             btnCopyPin.Name = "btnCopyPin";
+            btnCopyPin.Padding = new Padding(6, 0, 6, 0);
             btnCopyPin.Size = new Size(74, 42);
             btnCopyPin.TabIndex = 2;
             btnCopyPin.Text = "Copy";
@@ -1193,8 +1215,8 @@ namespace ScreenTask
             // 
             panelViewerToolbar.ColumnCount = 3;
             panelViewerToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            panelViewerToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 179F));
-            panelViewerToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 179F));
+            panelViewerToolbar.ColumnStyles.Add(new ColumnStyle());
+            panelViewerToolbar.ColumnStyles.Add(new ColumnStyle());
             panelViewerToolbar.Controls.Add(lblFleetSummary, 0, 0);
             panelViewerToolbar.Controls.Add(btnMuteSelectedViewer, 1, 0);
             panelViewerToolbar.Controls.Add(btnKickSelectedViewer, 2, 0);
@@ -1220,11 +1242,14 @@ namespace ScreenTask
             // 
             // btnMuteSelectedViewer
             // 
+            btnMuteSelectedViewer.AutoSize = true;
             btnMuteSelectedViewer.Dock = DockStyle.Fill;
             btnMuteSelectedViewer.Enabled = false;
             btnMuteSelectedViewer.Location = new Point(706, 3);
             btnMuteSelectedViewer.Margin = new Padding(6, 3, 6, 3);
+            btnMuteSelectedViewer.MinimumSize = new Size(150, 0);
             btnMuteSelectedViewer.Name = "btnMuteSelectedViewer";
+            btnMuteSelectedViewer.Padding = new Padding(10, 0, 10, 0);
             btnMuteSelectedViewer.Size = new Size(167, 47);
             btnMuteSelectedViewer.TabIndex = 1;
             btnMuteSelectedViewer.Text = "Mute / Unmute";
@@ -1232,11 +1257,14 @@ namespace ScreenTask
             // 
             // btnKickSelectedViewer
             // 
+            btnKickSelectedViewer.AutoSize = true;
             btnKickSelectedViewer.Dock = DockStyle.Fill;
             btnKickSelectedViewer.Enabled = false;
             btnKickSelectedViewer.Location = new Point(879, 3);
             btnKickSelectedViewer.Margin = new Padding(0, 3, 0, 3);
+            btnKickSelectedViewer.MinimumSize = new Size(165, 0);
             btnKickSelectedViewer.Name = "btnKickSelectedViewer";
+            btnKickSelectedViewer.Padding = new Padding(10, 0, 10, 0);
             btnKickSelectedViewer.Size = new Size(179, 47);
             btnKickSelectedViewer.TabIndex = 2;
             btnKickSelectedViewer.Text = "Disconnect Viewer";
@@ -1381,7 +1409,7 @@ namespace ScreenTask
             tableSettings.Margin = new Padding(4, 5, 4, 5);
             tableSettings.Name = "tableSettings";
             tableSettings.RowCount = 2;
-            tableSettings.RowStyles.Add(new RowStyle(SizeType.Absolute, 358F));
+            tableSettings.RowStyles.Add(new RowStyle(SizeType.Absolute, 438F));
             tableSettings.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             tableSettings.Size = new Size(1088, 802);
             tableSettings.TabIndex = 0;
@@ -1424,20 +1452,25 @@ namespace ScreenTask
             tableQualityStartup.Controls.Add(comboFps, 1, 0);
             tableQualityStartup.Controls.Add(lblQualityDesc, 0, 1);
             tableQualityStartup.Controls.Add(panelQualityRow, 1, 1);
-            tableQualityStartup.Controls.Add(cbAutoStart, 0, 2);
-            tableQualityStartup.Controls.Add(cbMiniStart, 0, 3);
-            tableQualityStartup.Controls.Add(cbCloseToTray, 0, 4);
+            tableQualityStartup.Controls.Add(lblLanguageDesc, 0, 2);
+            tableQualityStartup.Controls.Add(comboLanguage, 1, 2);
+            tableQualityStartup.Controls.Add(lblLanguageRestartHint, 0, 3);
+            tableQualityStartup.Controls.Add(cbAutoStart, 0, 4);
+            tableQualityStartup.Controls.Add(cbMiniStart, 0, 5);
+            tableQualityStartup.Controls.Add(cbCloseToTray, 0, 6);
             tableQualityStartup.Dock = DockStyle.Fill;
             tableQualityStartup.Location = new Point(11, 34);
             tableQualityStartup.Margin = new Padding(4, 5, 4, 5);
             tableQualityStartup.Name = "tableQualityStartup";
-            tableQualityStartup.RowCount = 5;
-            tableQualityStartup.RowStyles.Add(new RowStyle(SizeType.Absolute, 53F));
+            tableQualityStartup.RowCount = 7;
+            tableQualityStartup.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
             tableQualityStartup.RowStyles.Add(new RowStyle(SizeType.Absolute, 70F));
-            tableQualityStartup.RowStyles.Add(new RowStyle(SizeType.Absolute, 43F));
-            tableQualityStartup.RowStyles.Add(new RowStyle(SizeType.Absolute, 43F));
+            tableQualityStartup.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
+            tableQualityStartup.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            tableQualityStartup.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
+            tableQualityStartup.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
             tableQualityStartup.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            tableQualityStartup.Size = new Size(530, 299);
+            tableQualityStartup.Size = new Size(530, 369);
             tableQualityStartup.TabIndex = 0;
             // 
             // lblFpsDesc
@@ -1516,15 +1549,50 @@ namespace ScreenTask
             lblQuality.TabIndex = 1;
             lblQuality.Text = "80%";
             // 
+            // lblLanguageDesc
+            // 
+            lblLanguageDesc.Anchor = AnchorStyles.Left;
+            lblLanguageDesc.AutoSize = true;
+            lblLanguageDesc.Location = new Point(0, 120);
+            lblLanguageDesc.Margin = new Padding(0, 0, 11, 0);
+            lblLanguageDesc.Name = "lblLanguageDesc";
+            lblLanguageDesc.Size = new Size(88, 25);
+            lblLanguageDesc.TabIndex = 4;
+            lblLanguageDesc.Text = "Language:";
+            // 
+            // comboLanguage
+            // 
+            comboLanguage.Dock = DockStyle.Fill;
+            comboLanguage.DropDownStyle = ComboBoxStyle.DropDownList;
+            comboLanguage.Location = new Point(159, 115);
+            comboLanguage.Margin = new Padding(0, 5, 0, 5);
+            comboLanguage.Name = "comboLanguage";
+            comboLanguage.Size = new Size(371, 33);
+            comboLanguage.TabIndex = 5;
+            // 
+            // lblLanguageRestartHint
+            // 
+            lblLanguageRestartHint.AutoSize = true;
+            tableQualityStartup.SetColumnSpan(lblLanguageRestartHint, 2);
+            lblLanguageRestartHint.Font = new Font("Segoe UI", 8.25F, FontStyle.Italic);
+            lblLanguageRestartHint.ForeColor = Color.FromArgb(20, 90, 170);
+            lblLanguageRestartHint.Location = new Point(4, 160);
+            lblLanguageRestartHint.Margin = new Padding(4, 0, 4, 4);
+            lblLanguageRestartHint.Name = "lblLanguageRestartHint";
+            lblLanguageRestartHint.Size = new Size(310, 23);
+            lblLanguageRestartHint.TabIndex = 6;
+            lblLanguageRestartHint.Text = "Restart ScreenTask to apply the new language.";
+            lblLanguageRestartHint.Visible = false;
+            // 
             // cbAutoStart
             // 
             cbAutoStart.AutoSize = true;
             tableQualityStartup.SetColumnSpan(cbAutoStart, 2);
-            cbAutoStart.Location = new Point(4, 126);
+            cbAutoStart.Location = new Point(4, 186);
             cbAutoStart.Margin = new Padding(4, 3, 4, 3);
             cbAutoStart.Name = "cbAutoStart";
             cbAutoStart.Size = new Size(484, 29);
-            cbAutoStart.TabIndex = 4;
+            cbAutoStart.TabIndex = 7;
             cbAutoStart.Text = "Start broadcasting automatically when ScreenTask opens";
             cbAutoStart.UseVisualStyleBackColor = true;
             // 
@@ -1532,11 +1600,11 @@ namespace ScreenTask
             // 
             cbMiniStart.AutoSize = true;
             tableQualityStartup.SetColumnSpan(cbMiniStart, 2);
-            cbMiniStart.Location = new Point(4, 169);
+            cbMiniStart.Location = new Point(4, 224);
             cbMiniStart.Margin = new Padding(4, 3, 4, 3);
             cbMiniStart.Name = "cbMiniStart";
             cbMiniStart.Size = new Size(276, 29);
-            cbMiniStart.TabIndex = 5;
+            cbMiniStart.TabIndex = 8;
             cbMiniStart.Text = "Start minimized in system tray";
             cbMiniStart.UseVisualStyleBackColor = true;
             // 
@@ -1546,11 +1614,11 @@ namespace ScreenTask
             cbCloseToTray.Checked = true;
             cbCloseToTray.CheckState = CheckState.Checked;
             tableQualityStartup.SetColumnSpan(cbCloseToTray, 2);
-            cbCloseToTray.Location = new Point(4, 212);
+            cbCloseToTray.Location = new Point(4, 262);
             cbCloseToTray.Margin = new Padding(4, 3, 4, 3);
             cbCloseToTray.Name = "cbCloseToTray";
             cbCloseToTray.Size = new Size(414, 29);
-            cbCloseToTray.TabIndex = 6;
+            cbCloseToTray.TabIndex = 9;
             cbCloseToTray.Text = "Minimize to system tray when window is closed";
             cbCloseToTray.UseVisualStyleBackColor = true;
             // 
@@ -1612,9 +1680,12 @@ namespace ScreenTask
             // 
             // btnTestSpeaker
             // 
+            btnTestSpeaker.AutoSize = true;
             btnTestSpeaker.Location = new Point(0, 3);
             btnTestSpeaker.Margin = new Padding(0, 3, 11, 3);
+            btnTestSpeaker.MinimumSize = new Size(165, 47);
             btnTestSpeaker.Name = "btnTestSpeaker";
+            btnTestSpeaker.Padding = new Padding(10, 0, 10, 0);
             btnTestSpeaker.Size = new Size(186, 47);
             btnTestSpeaker.TabIndex = 0;
             btnTestSpeaker.Text = "Test Speaker Chime";
@@ -1622,9 +1693,12 @@ namespace ScreenTask
             // 
             // btnTestMic
             // 
+            btnTestMic.AutoSize = true;
             btnTestMic.Location = new Point(197, 3);
             btnTestMic.Margin = new Padding(0, 3, 0, 3);
+            btnTestMic.MinimumSize = new Size(165, 47);
             btnTestMic.Name = "btnTestMic";
+            btnTestMic.Padding = new Padding(10, 0, 10, 0);
             btnTestMic.Size = new Size(193, 47);
             btnTestMic.TabIndex = 1;
             btnTestMic.Text = "Test Mic (3s)";
@@ -1713,9 +1787,12 @@ namespace ScreenTask
             // 
             // btnCopyLog
             // 
+            btnCopyLog.AutoSize = true;
             btnCopyLog.Location = new Point(937, 3);
             btnCopyLog.Margin = new Padding(0, 3, 0, 3);
+            btnCopyLog.MinimumSize = new Size(110, 43);
             btnCopyLog.Name = "btnCopyLog";
+            btnCopyLog.Padding = new Padding(10, 0, 10, 0);
             btnCopyLog.Size = new Size(121, 43);
             btnCopyLog.TabIndex = 0;
             btnCopyLog.Text = "Copy Log";
@@ -1723,9 +1800,12 @@ namespace ScreenTask
             // 
             // btnClearLog
             // 
+            btnClearLog.AutoSize = true;
             btnClearLog.Location = new Point(816, 3);
             btnClearLog.Margin = new Padding(9, 3, 0, 3);
+            btnClearLog.MinimumSize = new Size(110, 43);
             btnClearLog.Name = "btnClearLog";
+            btnClearLog.Padding = new Padding(10, 0, 10, 0);
             btnClearLog.Size = new Size(121, 43);
             btnClearLog.TabIndex = 1;
             btnClearLog.Text = "Clear Log";
@@ -1733,9 +1813,12 @@ namespace ScreenTask
             // 
             // btnReportIssue
             // 
+            btnReportIssue.AutoSize = true;
             btnReportIssue.Location = new Point(651, 3);
             btnReportIssue.Margin = new Padding(9, 3, 0, 3);
+            btnReportIssue.MinimumSize = new Size(140, 43);
             btnReportIssue.Name = "btnReportIssue";
+            btnReportIssue.Padding = new Padding(10, 0, 10, 0);
             btnReportIssue.Size = new Size(156, 43);
             btnReportIssue.TabIndex = 2;
             btnReportIssue.Text = "Report Bug / Issue...";
@@ -2036,6 +2119,9 @@ namespace ScreenTask
         private System.Windows.Forms.TableLayoutPanel panelQualityRow;
         internal System.Windows.Forms.TrackBar qualitySlider;
         internal System.Windows.Forms.Label lblQuality;
+        private System.Windows.Forms.Label lblLanguageDesc;
+        internal System.Windows.Forms.ComboBox comboLanguage;
+        internal System.Windows.Forms.Label lblLanguageRestartHint;
         internal System.Windows.Forms.CheckBox cbAutoStart;
         internal System.Windows.Forms.CheckBox cbMiniStart;
         internal System.Windows.Forms.CheckBox cbCloseToTray;
@@ -2068,6 +2154,6 @@ namespace ScreenTask
         internal System.Windows.Forms.ToolStripStatusLabel statusLabelCopyright;
         private System.Windows.Forms.NotifyIcon appNotify;
         private System.Windows.Forms.ToolTip toolTipMain;
-        private System.Windows.Forms.ContextMenuStrip trayContextMenu;
+        internal System.Windows.Forms.ContextMenuStrip trayContextMenu;
     }
 }
