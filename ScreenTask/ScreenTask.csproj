@@ -26,8 +26,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="NAudio.Wasapi" Version="3.1.0" />
-    <PackageReference Include="QRCoder" Version="1.8.0" />
+    <PackageReference Include="NAudio.Wasapi" Version="3.4.0" />
+    <PackageReference Include="QRCoder" Version="1.10.0" />
   </ItemGroup>
 
   <ItemGroup>
