@@ -1,6 +1,6 @@
 # Project Overview
 
-ScreenTask 2.2 is a free, open-source, portable Windows desktop application built with modern
+ScreenTask 2.3 is a free, open-source, portable Windows desktop application built with modern
 .NET (targeting .NET 10.0 Windows desktop with C# 14) that provides instant, zero-configuration
 screen and audio sharing over local Wi-Fi, Ethernet LAN, or mobile hotspots without requiring
 internet access. It features low-latency (<50ms) dual-channel binary WebSocket streaming, NAudio 3
@@ -180,7 +180,7 @@ flowchart TD
    * Run `dotnet test` from repository root.
 5. **CI & Release Execution**:
    * Automated CI workflow (`.github/workflows/ci.yml`) targeting `windows-latest` on pushes and pull requests to `master`.
-   * Automated GitHub Release workflow (`.github/workflows/release.yml`) triggered on `v*` tags (`v2.2`), publishing `ScreenTask-<tag>-win-x64-standalone.exe`, `ScreenTask-<tag>-win-x64-portable.zip`, and `SHA256SUMS.txt`.
+   * Automated GitHub Release workflow (`.github/workflows/release.yml`) triggered on `v*` tags (`v2.3`), publishing `ScreenTask-<tag>-win-x64-standalone.exe`, `ScreenTask-<tag>-win-x64-portable.zip`, and `SHA256SUMS.txt`.
 
 ## Security & Compliance
 
