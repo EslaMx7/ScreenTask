@@ -1,7 +1,7 @@
 # ScreenTask 2.0 – Revamp State, Features & Progress Report
 
 > **Branch**: `v2-revamp`  
-> **Target Framework**: `.NET 9.0-windows10.0.19041.0` (C# 13)  
+> **Target Framework**: `.NET 10.0-windows10.0.19041.0` (C# 14)  
 > **License**: GNU General Public License v3.0 (GPLv3)  
 > **Last Updated**: September 2026  
 
@@ -19,7 +19,7 @@ The 2.0 revamp transitions the application from a legacy .NET Framework 4.8 / HT
 
 ```mermaid
 flowchart TD
-    subgraph Host["Host PC (ScreenTask.exe - .NET 9 WinForms)"]
+    subgraph Host["Host PC (ScreenTask.exe - .NET 10 WinForms)"]
         UI["frmMain (Native WinForms UI)"] -->|Configure| ENGINE["ScreenCaptureEngine"]
         UI -->|Configure| AUDIO["WasapiAudioCaptureService"]
         ENGINE -->|GDI BitBlt / PrintWindow| BROADCASTER["StreamBroadcaster (ArrayPool JPEG)"]
@@ -37,7 +37,7 @@ flowchart TD
 ```
 
 ### Key Technologies
-* **Runtime**: .NET 9.0 Windows Desktop SDK targeting Windows 10/11 (`net9.0-windows10.0.19041.0`) with C# 13 language features and global nullable reference types enabled.
+* **Runtime**: .NET 10.0 Windows Desktop SDK targeting Windows 10/11 (`net10.0-windows10.0.19041.0`) with C# 14 language features and global nullable reference types enabled.
 * **Web Server**: In-process ASP.NET Core Kestrel instance (`Microsoft.AspNetCore.App`) binding exclusively to the selected network interface or loopback (`127.0.0.1`).
 * **Audio Engine**: NAudio 3 using modern `WasapiRecorderBuilder` and `WasapiRecorder` for system output loopback and microphone capture.
 * **Capture Engine**: High-resolution multimedia timer loop driving Win32 GDI32 (`BitBlt`) and User32 (`PrintWindow`) capture with hardware mouse cursor rendering.

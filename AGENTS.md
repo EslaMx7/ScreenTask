@@ -1,7 +1,7 @@
 # Project Overview
 
 ScreenTask 2.2 is a free, open-source, portable Windows desktop application built with modern
-.NET (targeting .NET 9.0 Windows desktop with C# 13) that provides instant, zero-configuration
+.NET (targeting .NET 10.0 Windows desktop with C# 14) that provides instant, zero-configuration
 screen and audio sharing over local Wi-Fi, Ethernet LAN, or mobile hotspots without requiring
 internet access. It features low-latency (<50ms) dual-channel binary WebSocket streaming, NAudio 3
 WASAPI system audio capture, monitor and individual application window sharing, in-memory zero-disk
@@ -81,7 +81,7 @@ dotnet run --project ScreenTask/ScreenTask.csproj
 
 ### Publish & Deploy
 ```powershell
-# Publish standalone single-file executable for Windows x64 (self-contained .NET 9)
+# Publish standalone single-file executable for Windows x64 (self-contained .NET 10)
 dotnet publish ScreenTask/ScreenTask.csproj -c Release -r win-x64 --self-contained true `
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
 
@@ -92,7 +92,7 @@ dotnet publish ScreenTask/ScreenTask.csproj -c Release -r win-x64 --self-contain
 
 ## Code Style & Conventions
 
-* **Language Version**: C# 13 running on `.NET 9.0-windows10.0.19041.0`.
+* **Language Version**: C# 14 running on `.NET 10.0-windows10.0.19041.0`.
 * **Nullable Reference Types**: Enabled globally (`<Nullable>enable</Nullable>`). No nullable
   suppression (`!`) without documented justification.
 * **Naming Conventions**:
