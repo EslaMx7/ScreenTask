@@ -13,7 +13,7 @@ ScreenTask shares your Windows screen and sound over Wi-Fi or a network cable. P
 
 ## Download
 
-### [⬇ Download ScreenTask 2.1 for Windows](https://github.com/EslaMx7/ScreenTask/releases/download/v2.1/ScreenTask-v2.1-win-x64-standalone.exe)
+### [⬇ Download ScreenTask 2.2 for Windows](https://github.com/EslaMx7/ScreenTask/releases/download/v2.2/ScreenTask-v2.2-win-x64-standalone.exe)
 
 Free. Windows 10 and 11, 64-bit. No install: download the file and double-click it. Viewers do not download anything.
 
@@ -21,7 +21,7 @@ Free. Windows 10 and 11, 64-bit. No install: download the file and double-click 
 
 Other downloads:
 
-- **Small portable version** ([.zip, about 7 MB](https://github.com/EslaMx7/ScreenTask/releases/download/v2.1/ScreenTask-v2.1-win-x64-portable.zip)): for PCs that already have the Microsoft .NET 9 Desktop Runtime.
+- **Small portable version** ([.zip, about 7 MB](https://github.com/EslaMx7/ScreenTask/releases/download/v2.2/ScreenTask-v2.2-win-x64-portable.zip)): for PCs that already have the Microsoft .NET 9 Desktop Runtime.
 - **Windows Vista, 7, 8, or a 32-bit PC:** get the classic [ScreenTask v1.2](https://screentask.eslamx.com/v1).
 - **Linux and macOS:** try the [community-made Java version](https://github.com/ahmadomar/ScreenTask).
 
@@ -57,9 +57,9 @@ Other downloads:
 
 Still stuck? Read the [troubleshooting guide](https://screentask.eslamx.com/guides/screentask-troubleshooting-connection-ip-port) or [open an issue](https://github.com/EslaMx7/ScreenTask/issues).
 
-## What's new in 2.1
+## What's new in 2.2
 
-Viewers can now watch fullscreen on iPhone, iPad, Android, and computers. The buttons hide after 3 seconds and come back with one tap. Groups that help people with low vision use this to follow a room display on their own phone. Read the [2.1 release notes](docs/release-notes/v2.1.md) or [everything new in version 2](https://screentask.eslamx.com/v2).
+ScreenTask now speaks seven languages on the desktop app and the web viewer: English, Arabic (right to left), German, Spanish, French, Simplified Chinese, and Traditional Chinese. Pick a language in Settings or in the viewer header. Broadcasts now listen only on the network adapter you choose, with an All adapters option for multi-network PCs. Window sharing now shows the mouse cursor when it is on, and the window picker lists File Explorer windows. Read the [2.2 release notes](docs/release-notes/v2.2.md) or [everything new in version 2](https://screentask.eslamx.com/v2).
 
 ## Free since 2014
 
@@ -99,7 +99,7 @@ Output: `ScreenTask/bin/Release/net9.0-windows10.0.19041.0/win-x64/publish/Scree
 
 ### Verify a download
 
-Each release is built by GitHub Actions from a `v*` tag and ships a [`SHA256SUMS.txt`](https://github.com/EslaMx7/ScreenTask/releases/latest). Compare with `Get-FileHash .\ScreenTask-v2.1-win-x64-standalone.exe`.
+Each release is built by GitHub Actions from a `v*` tag and ships a [`SHA256SUMS.txt`](https://github.com/EslaMx7/ScreenTask/releases/latest). Compare with `Get-FileHash .\ScreenTask-v2.2-win-x64-standalone.exe`.
 
 ### Feedback and contributing
 
