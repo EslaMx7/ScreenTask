@@ -11,17 +11,17 @@ permissions:
 
 jobs:
   release:
-    name: Build, Verify & Publish Release (.NET 9.0)
+    name: Build, Verify & Publish Release (.NET 10.0)
     runs-on: windows-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup .NET 9.0 SDK
+      - name: Setup .NET 10.0 SDK
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "9.0.x"
+          dotnet-version: "10.0.x"
 
       - name: Restore dependencies
         run: dotnet restore
@@ -70,7 +70,7 @@ jobs:
             throw "Standalone EXE --verify-i18n failed (exit=$($proc.ExitCode)): $outText $errText"
           }
 
-          # 2. Lightweight Framework-Dependent Single-File ZIP (Requires .NET 9 Desktop Runtime)
+          # 2. Lightweight Framework-Dependent Single-File ZIP (Requires .NET 10 Desktop Runtime)
           dotnet publish ScreenTask/ScreenTask.csproj -c Release -r win-x64 --self-contained false `
             -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false `
             -o publish/fxdependent

@@ -9,17 +9,17 @@ on:
 
 jobs:
   build-and-test:
-    name: Windows Build & Test (.NET 9.0)
+    name: Windows Build & Test (.NET 10.0)
     runs-on: windows-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup .NET 9.0 SDK
+      - name: Setup .NET 10.0 SDK
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '9.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Restore dependencies
         run: dotnet restore

@@ -73,7 +73,7 @@ ScreenTask has no ads, no paid tier, and no sign-up. The code is public, so anyo
 
 | Part | Technology |
 | :--- | :--- |
-| App | C# 13, .NET 9 WinForms, single-file publish with embedded web viewer |
+| App | C# 14, .NET 10 WinForms, single-file publish with embedded web viewer |
 | Video | Dual-channel binary WebSockets from embedded Kestrel, 30 to 60 FPS, under 50 ms on a LAN |
 | Sound | NAudio WASAPI loopback (system sound) or microphone |
 | Viewer | Plain HTML, JS, and CSS with no build step. Fullscreen API, `webkitRequestFullscreen` on iPad, and a `captureStream()` video proxy on iPhone |
@@ -82,7 +82,7 @@ ScreenTask has no ads, no paid tier, and no sign-up. The code is public, so anyo
 
 ### Build from source
 
-Needs Windows 10 (1809+) or 11 and the [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0).
+Needs Windows 10 (1809+) or 11 and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```powershell
 git clone https://github.com/EslaMx7/ScreenTask.git
@@ -95,7 +95,7 @@ dotnet publish ScreenTask/ScreenTask.csproj -c Release -r win-x64 --self-contain
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
 ```
 
-Output: `ScreenTask/bin/Release/net9.0-windows10.0.19041.0/win-x64/publish/ScreenTask.exe`
+Output: `ScreenTask/bin/Release/net10.0-windows10.0.19041.0/win-x64/publish/ScreenTask.exe`
 
 ### Verify a download
 

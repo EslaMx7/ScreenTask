@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
@@ -15,7 +15,7 @@
     <Description>ScreenTask - Free Open Source Offline and Local Network Screen Sharing</Description>
     <Authors>Eslam Hamouda</Authors>
     <Copyright>Copyright © 2014-2026 Eslam Hamouda</Copyright>
-    <LangVersion>13.0</LangVersion>
+    <LangVersion>14.0</LangVersion>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <SatelliteResourceLanguages>en;ar;de;es;fr;zh-Hans;zh-Hant</SatelliteResourceLanguages>
     <NoWarn>$(NoWarn);CA1416;WFO1000</NoWarn>
@@ -26,8 +26,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="NAudio.Wasapi" Version="3.1.0" />
-    <PackageReference Include="QRCoder" Version="1.8.0" />
+    <PackageReference Include="NAudio.Wasapi" Version="3.4.0" />
+    <PackageReference Include="QRCoder" Version="1.10.0" />
   </ItemGroup>
 
   <ItemGroup>
