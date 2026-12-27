@@ -1059,6 +1059,7 @@ namespace ScreenTask
                 }
 
                 var adapter = _adapters[comboIPs.SelectedIndex];
+                string displayHostIp = NetworkHelper.ResolveDisplayHostIp(adapter.IpAddress, _adapters);
                 int port = (int)numPort.Value;
                 bool requirePin = cbPrivate.Checked;
                 string pin = txtPassword.Text.Trim();
@@ -1076,7 +1077,7 @@ namespace ScreenTask
                 btnStartServer.Text = "Starting...";
 
                 _webServer.UpdateSecurity(requirePin, pin);
-                await _webServer.StartAsync(adapter.IpAddress, port);
+                await _webServer.StartAsync(adapter.IpAddress, port, displayHostIp);
 
                 int targetFps = comboFps.SelectedIndex switch
                 {
@@ -1118,7 +1119,10 @@ namespace ScreenTask
                 statusLabelServer.Text = $"● Live: {txtURL.Text}";
                 statusLabelAudio.Text = cbAudio.Checked ? "Audio: On" : "Audio: Off";
 
-                Log($"Broadcast started on {txtURL.Text}");
+                string startLog = adapter.IsAllAdapters
+                    ? $"Broadcast started on all adapters (0.0.0.0:{port}), viewer URL {txtURL.Text}"
+                    : $"Broadcast started on {txtURL.Text}";
+                Log(startLog);
                 appNotify.ShowBalloonTip(1000, Constants.AppDisplayName, $"Broadcast live on {txtURL.Text}", ToolTipIcon.Info);
             }
             catch (Exception ex)
@@ -1412,9 +1416,10 @@ namespace ScreenTask
         {
             if (comboIPs.SelectedIndex >= 0 && comboIPs.SelectedIndex < _adapters.Count)
             {
-                var ip = _adapters[comboIPs.SelectedIndex].IpAddress;
+                string selectedIp = _adapters[comboIPs.SelectedIndex].IpAddress;
+                string displayIp = NetworkHelper.ResolveDisplayHostIp(selectedIp, _adapters);
                 int port = (int)numPort.Value;
-                txtURL.Text = $"http://{ip}:{port}";
+                txtURL.Text = $"http://{displayIp}:{port}";
             }
             else
             {
@@ -1582,6 +1587,7 @@ namespace ScreenTask
                     var serializer = new XmlSerializer(typeof(AppSettings));
                     using var file = File.OpenRead(filePath);
                     _currentSettings = (AppSettings)serializer.Deserialize(file)!;
+                    _currentSettings.MigrateLegacySettings();
 
                     cbPrivate.Checked = _currentSettings.IsPrivateSession;
                     cbCaptureMouse.Checked = _currentSettings.IsShowMouseEnabled;

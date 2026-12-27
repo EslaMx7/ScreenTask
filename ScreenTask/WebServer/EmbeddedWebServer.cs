@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Net.Sockets;
 using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
@@ -10,6 +12,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -26,9 +30,12 @@ namespace ScreenTask.WebServer
         private readonly ScreenCaptureEngine _captureEngine;
         private CancellationTokenSource? _cts;
 
+        public string BindIp { get; private set; } = "127.0.0.1";
         public string HostIp { get; private set; } = "127.0.0.1";
         public int Port { get; private set; } = 7070;
         public bool IsRunning { get; private set; }
+        public bool IsListeningOnAllAdapters { get; private set; }
+        public IReadOnlyList<string> BoundAddresses { get; private set; } = Array.Empty<string>();
         public bool RequirePin { get; set; }
         public string PinCode { get; set; } = "";
 
@@ -54,12 +61,58 @@ namespace ScreenTask.WebServer
             _captureEngine = captureEngine;
         }
 
-        public async Task StartAsync(string ip, int port)
+        internal static IReadOnlyList<IPAddress> ResolveListenAddresses(string ip)
         {
+            if (string.IsNullOrWhiteSpace(ip))
+            {
+                throw new ArgumentException("Bind IP address cannot be null or empty.", nameof(ip));
+            }
+
+            string trimmed = ip.Trim();
+            if (!IPAddress.TryParse(trimmed, out var parsed) || parsed.AddressFamily != AddressFamily.InterNetwork)
+            {
+                throw new ArgumentException($"Bind IP address '{ip}' must be a valid IPv4 address.", nameof(ip));
+            }
+
+            if (parsed.Equals(IPAddress.Any))
+            {
+                return new[] { IPAddress.Any };
+            }
+
+            if (parsed.Equals(IPAddress.Loopback))
+            {
+                return new[] { IPAddress.Loopback };
+            }
+
+            return new[] { parsed, IPAddress.Loopback };
+        }
+
+        public async Task StartAsync(string ip, int port, string? displayHostIp = null)
+        {
+            if (port < 0 || port > 65535)
+            {
+                throw new ArgumentOutOfRangeException(nameof(port), "Port must be between 0 and 65535.");
+            }
+
+            var listenAddresses = ResolveListenAddresses(ip);
+            var primaryBindAddress = listenAddresses[0];
+            bool allAdapters = primaryBindAddress.Equals(IPAddress.Any);
+            string resolvedHostIp = ResolveEffectiveDisplayHostIp(primaryBindAddress, allAdapters, displayHostIp);
+
             if (IsRunning) await StopAsync();
 
-            HostIp = ip;
-            Port = port;
+            int listenPort = port == 0 && listenAddresses.Count > 1
+                ? AllocateSharedEphemeralPort()
+                : port;
+
+            string previousBindIp = BindIp;
+            string previousHostIp = HostIp;
+            int previousPort = Port;
+
+            BindIp = primaryBindAddress.ToString();
+            HostIp = resolvedHostIp;
+            Port = listenPort;
+            IsListeningOnAllAdapters = allAdapters;
             _cts = new CancellationTokenSource();
 
             var builder = WebApplication.CreateEmptyBuilder(new WebApplicationOptions
@@ -69,7 +122,10 @@ namespace ScreenTask.WebServer
 
             builder.WebHost.UseKestrel(options =>
             {
-                options.Listen(IPAddress.Any, port);
+                foreach (var address in listenAddresses)
+                {
+                    options.Listen(address, listenPort);
+                }
             });
 
             builder.Services.AddRouting();
@@ -83,26 +139,108 @@ namespace ScreenTask.WebServer
 
             ConfigureRoutes(_app);
 
-            await _app.StartAsync(_cts.Token);
-            IsRunning = true;
+            try
+            {
+                await _app.StartAsync(_cts.Token);
+
+                var server = _app.Services.GetRequiredService<IServer>();
+                var addresses = server.Features.Get<IServerAddressesFeature>()?.Addresses;
+                BoundAddresses = addresses != null ? addresses.ToArray() : Array.Empty<string>();
+
+                if (listenPort == 0 && BoundAddresses.Count > 0 && Uri.TryCreate(BoundAddresses[0], UriKind.Absolute, out var boundUri))
+                {
+                    Port = boundUri.Port;
+                }
+
+                IsRunning = true;
+            }
+            catch
+            {
+                await CleanupFailedStartAsync(previousBindIp, previousHostIp, previousPort);
+                throw;
+            }
         }
 
-        public async Task StopAsync()
+        private static int AllocateSharedEphemeralPort()
         {
-            if (!IsRunning || _app == null) return;
+            using var listener = new TcpListener(IPAddress.Any, 0);
+            listener.Start();
+            return ((IPEndPoint)listener.LocalEndpoint).Port;
+        }
 
+        private static string ResolveEffectiveDisplayHostIp(IPAddress primaryBindAddress, bool allAdapters, string? displayHostIp)
+        {
+            if (allAdapters && !string.IsNullOrWhiteSpace(displayHostIp))
+            {
+                string trimmedDisplay = displayHostIp.Trim();
+                if (IPAddress.TryParse(trimmedDisplay, out var parsedDisplay) &&
+                    parsedDisplay.AddressFamily == AddressFamily.InterNetwork &&
+                    !parsedDisplay.Equals(IPAddress.Any))
+                {
+                    return parsedDisplay.ToString();
+                }
+            }
+
+            if (allAdapters)
+            {
+                return NetworkHelper.ResolveDisplayHostIp(NetworkHelper.AllAdaptersIp, NetworkHelper.GetAvailableAdapters());
+            }
+
+            return primaryBindAddress.ToString();
+        }
+
+        private async Task CleanupFailedStartAsync(string previousBindIp, string previousHostIp, int previousPort)
+        {
             try
             {
                 _cts?.Cancel();
-                await _app.StopAsync(TimeSpan.FromSeconds(2));
-                await _app.DisposeAsync();
+                if (_app != null)
+                {
+                    await _app.DisposeAsync();
+                }
             }
-            catch { }
+            catch (Exception)
+            {
+                // Ignore secondary cleanup failures while propagating the original bind exception
+            }
             finally
             {
                 _app = null;
                 _cts?.Dispose();
                 _cts = null;
+                BindIp = previousBindIp;
+                HostIp = previousHostIp;
+                Port = previousPort;
+                BoundAddresses = Array.Empty<string>();
+                IsListeningOnAllAdapters = false;
+                IsRunning = false;
+            }
+        }
+
+        public async Task StopAsync()
+        {
+            if (!IsRunning && _app == null) return;
+
+            try
+            {
+                _cts?.Cancel();
+                if (_app != null)
+                {
+                    await _app.StopAsync(TimeSpan.FromSeconds(2));
+                    await _app.DisposeAsync();
+                }
+            }
+            catch (Exception)
+            {
+                // Ignore Kestrel shutdown errors when stopping the embedded server
+            }
+            finally
+            {
+                _app = null;
+                _cts?.Dispose();
+                _cts = null;
+                BoundAddresses = Array.Empty<string>();
+                IsListeningOnAllAdapters = false;
                 IsRunning = false;
             }
         }

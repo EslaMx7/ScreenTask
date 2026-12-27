@@ -120,5 +120,58 @@ namespace ScreenTask.Tests.Core
             Assert.True(settings.IsCloseToTrayEnabled);
             Assert.True(settings.IsMinimizeToTrayEnabled);
         }
+
+        [Fact]
+        public void LegacyAllowPublicAccessTrue_MigratesToAllAdaptersAndOmitsLegacyElementOnSave()
+        {
+            string legacyXml = """
+                <?xml version="1.0" encoding="utf-8"?>
+                <AppSettings>
+                  <IP>192.168.1.50</IP>
+                  <Port>7070</Port>
+                  <AllowPublicAccess>true</AllowPublicAccess>
+                </AppSettings>
+                """;
+
+            var serializer = new XmlSerializer(typeof(AppSettings));
+            using var reader = new StringReader(legacyXml);
+            var settings = (AppSettings)serializer.Deserialize(reader)!;
+
+            settings.MigrateLegacySettings();
+
+            Assert.Equal("0.0.0.0", settings.IP);
+
+            using var writer = new StringWriter();
+            serializer.Serialize(writer, settings);
+            string savedXml = writer.ToString();
+            Assert.Contains("<IP>0.0.0.0</IP>", savedXml);
+            Assert.DoesNotContain("AllowPublicAccess", savedXml);
+        }
+
+        [Theory]
+        [InlineData("<AllowPublicAccess>false</AllowPublicAccess>")]
+        [InlineData("")]
+        public void LegacyAllowPublicAccessFalseOrMissing_PreservesConfiguredIp(string legacyElement)
+        {
+            string xml = $"""
+                <?xml version="1.0" encoding="utf-8"?>
+                <AppSettings>
+                  <IP>192.168.1.50</IP>
+                  {legacyElement}
+                </AppSettings>
+                """;
+
+            var serializer = new XmlSerializer(typeof(AppSettings));
+            using var reader = new StringReader(xml);
+            var settings = (AppSettings)serializer.Deserialize(reader)!;
+
+            settings.MigrateLegacySettings();
+
+            Assert.Equal("192.168.1.50", settings.IP);
+
+            using var writer = new StringWriter();
+            serializer.Serialize(writer, settings);
+            Assert.DoesNotContain("AllowPublicAccess", writer.ToString());
+        }
     }
 }

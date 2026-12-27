@@ -8,14 +8,20 @@ namespace ScreenTask.Core.Network
 {
     public record NetworkAdapterInfo(string InterfaceName, string IpAddress, NetworkInterfaceType Type, bool IsRecommended)
     {
-        public string DisplayName => Type == NetworkInterfaceType.Loopback
-            ? $"{InterfaceName} - {IpAddress} (Loopback)"
-            : $"{InterfaceName} - {IpAddress}{(IsRecommended ? " (Recommended)" : "")}";
+        public bool IsAllAdapters => string.Equals(IpAddress, NetworkHelper.AllAdaptersIp, StringComparison.Ordinal);
+
+        public string DisplayName => IsAllAdapters
+            ? $"{InterfaceName} - {IpAddress}"
+            : Type == NetworkInterfaceType.Loopback
+                ? $"{InterfaceName} - {IpAddress} (Loopback)"
+                : $"{InterfaceName} - {IpAddress}{(IsRecommended ? " (Recommended)" : "")}";
         public override string ToString() => DisplayName;
     }
 
     public static class NetworkHelper
     {
+        public const string AllAdaptersIp = "0.0.0.0";
+        public const string AllAdaptersName = "All adapters";
         private static readonly string[] DeprioritizedAdapterTokens =
         {
             "Virtual",
@@ -131,12 +137,42 @@ namespace ScreenTask.Core.Network
                 ordered.Add((new NetworkAdapterInfo("Localhost", "127.0.0.1", NetworkInterfaceType.Loopback, isFallbackRecommended), loopbackTier));
             }
 
+            // Explicit opt-in option to listen on all interfaces (0.0.0.0)
+            ordered.Add((new NetworkAdapterInfo(AllAdaptersName, AllAdaptersIp, NetworkInterfaceType.Unknown, false), 5));
+
             return ordered
                 .OrderBy(item => item.PriorityTier)
                 .ThenBy(item => item.Adapter.InterfaceName, StringComparer.OrdinalIgnoreCase)
                 .ThenBy(item => item.Adapter.IpAddress, StringComparer.Ordinal)
                 .Select(item => item.Adapter)
                 .ToList();
+        }
+
+        public static string ResolveDisplayHostIp(string? selectedIp, IEnumerable<NetworkAdapterInfo> adapters)
+        {
+            if (!string.IsNullOrWhiteSpace(selectedIp))
+            {
+                string trimmed = selectedIp.Trim();
+                if (!string.Equals(trimmed, AllAdaptersIp, StringComparison.Ordinal))
+                {
+                    return trimmed;
+                }
+            }
+
+            var adapterList = adapters as IList<NetworkAdapterInfo> ?? adapters.ToList();
+            var recommendedLan = adapterList.FirstOrDefault(a =>
+                !a.IsAllAdapters &&
+                a.IsRecommended &&
+                a.Type != NetworkInterfaceType.Loopback);
+            if (recommendedLan != null)
+            {
+                return recommendedLan.IpAddress;
+            }
+
+            var anyLan = adapterList.FirstOrDefault(a =>
+                !a.IsAllAdapters &&
+                a.Type != NetworkInterfaceType.Loopback);
+            return anyLan?.IpAddress ?? "127.0.0.1";
         }
 
         private static string NormalizeInterfaceName(string? name, string? description)

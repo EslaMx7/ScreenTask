@@ -107,8 +107,11 @@ namespace ScreenTask.Tests.Core
             // Bluetooth PAN remains hidden
             Assert.DoesNotContain(adapters, a => a.InterfaceName == "Bluetooth Network Connection");
 
-            // Loopback fallback is preserved at the end
-            Assert.Equal("127.0.0.1", adapters[^1].IpAddress);
+            // Loopback fallback is preserved before All adapters
+            Assert.Equal("127.0.0.1", adapters[^2].IpAddress);
+            Assert.False(adapters[^2].IsRecommended);
+            Assert.Equal(NetworkHelper.AllAdaptersIp, adapters[^1].IpAddress);
+            Assert.Equal("All adapters", adapters[^1].InterfaceName);
             Assert.False(adapters[^1].IsRecommended);
         }
 
@@ -149,11 +152,16 @@ namespace ScreenTask.Tests.Core
         {
             var adapters = NetworkHelper.BuildAvailableAdapters(System.Array.Empty<NetworkHelper.InterfaceCandidate>());
 
-            var loopback = Assert.Single(adapters);
+            Assert.Equal(2, adapters.Count);
+            var loopback = adapters[0];
             Assert.Equal("Localhost", loopback.InterfaceName);
             Assert.Equal("127.0.0.1", loopback.IpAddress);
             Assert.Equal(NetworkInterfaceType.Loopback, loopback.Type);
             Assert.True(loopback.IsRecommended);
+
+            Assert.Equal(NetworkHelper.AllAdaptersIp, adapters[1].IpAddress);
+            Assert.Equal("All adapters", adapters[1].InterfaceName);
+            Assert.False(adapters[1].IsRecommended);
         }
 
         [Fact]
@@ -179,9 +187,10 @@ namespace ScreenTask.Tests.Core
 
             var adapters = NetworkHelper.BuildAvailableAdapters(candidates);
 
-            var loopback = Assert.Single(adapters);
-            Assert.Equal("127.0.0.1", loopback.IpAddress);
-            Assert.True(loopback.IsRecommended);
+            Assert.Equal(2, adapters.Count);
+            Assert.Equal("127.0.0.1", adapters[0].IpAddress);
+            Assert.True(adapters[0].IsRecommended);
+            Assert.Equal(NetworkHelper.AllAdaptersIp, adapters[1].IpAddress);
         }
 
         [Fact]
@@ -230,11 +239,12 @@ namespace ScreenTask.Tests.Core
 
             var adapters = NetworkHelper.BuildAvailableAdapters(candidates);
 
-            Assert.Equal(2, adapters.Count);
+            Assert.Equal(3, adapters.Count);
             Assert.Equal("vEthernet (External)", adapters[0].InterfaceName);
             Assert.False(adapters[0].IsRecommended);
             Assert.Equal("127.0.0.1", adapters[1].IpAddress);
             Assert.False(adapters[1].IsRecommended);
+            Assert.Equal(NetworkHelper.AllAdaptersIp, adapters[2].IpAddress);
         }
 
         [Fact]
@@ -281,7 +291,7 @@ namespace ScreenTask.Tests.Core
 
             var adapters = NetworkHelper.BuildAvailableAdapters(candidates);
 
-            Assert.DoesNotContain(adapters, a => a.IpAddress == "0.0.0.0");
+            Assert.DoesNotContain(adapters, a => a.IpAddress == "0.0.0.0" && a.InterfaceName == "Ethernet");
             Assert.Equal("Ethernet", adapters[0].InterfaceName);
             Assert.Equal("192.168.1.10", adapters[0].IpAddress);
             Assert.Equal("Ethernet", adapters[1].InterfaceName);
@@ -289,6 +299,23 @@ namespace ScreenTask.Tests.Core
             Assert.Equal("Network Adapter", adapters[2].InterfaceName);
             Assert.Equal("192.168.1.30", adapters[2].IpAddress);
             Assert.Single(adapters, a => a.IpAddress == "192.168.1.10");
+            Assert.Single(adapters, a => a.IpAddress == NetworkHelper.AllAdaptersIp);
+        }
+
+        [Fact]
+        public void ResolveDisplayHostIp_UsesBestLanAdapterWhenAllAdaptersSelected()
+        {
+            var adapters = new[]
+            {
+                new NetworkAdapterInfo("Wi-Fi", "192.168.1.42", NetworkInterfaceType.Wireless80211, true),
+                new NetworkAdapterInfo("Localhost", "127.0.0.1", NetworkInterfaceType.Loopback, false),
+                new NetworkAdapterInfo("All adapters", NetworkHelper.AllAdaptersIp, NetworkInterfaceType.Unknown, false)
+            };
+
+            Assert.Equal("192.168.1.42", NetworkHelper.ResolveDisplayHostIp(NetworkHelper.AllAdaptersIp, adapters));
+            Assert.Equal("192.168.1.42", NetworkHelper.ResolveDisplayHostIp("192.168.1.42", adapters));
+            Assert.Equal("127.0.0.1", NetworkHelper.ResolveDisplayHostIp("127.0.0.1", adapters));
+            Assert.Equal("127.0.0.1", NetworkHelper.ResolveDisplayHostIp(NetworkHelper.AllAdaptersIp, System.Array.Empty<NetworkAdapterInfo>()));
         }
     }
 }

@@ -81,15 +81,57 @@ namespace ScreenTask.Tests.UI
                 btnRefreshAudio.PerformClick();
 
                 var hasLoopback = false;
+                var hasAllAdapters = false;
                 foreach (var item in comboIPs.Items)
                 {
                     if (item.ToString()?.Contains("127.0.0.1") == true || item.ToString()?.Contains("Loopback") == true)
                     {
                         hasLoopback = true;
-                        break;
+                    }
+                    if (item.ToString()?.Contains("All adapters") == true && item.ToString()?.Contains("0.0.0.0") == true)
+                    {
+                        hasAllAdapters = true;
                     }
                 }
                 Assert.True(hasLoopback, "comboIPs must include loopback adapter");
+                Assert.True(hasAllAdapters, "comboIPs must include All adapters option");
+            });
+        }
+
+        [Fact]
+        public void MainForm_LegacyAllowPublicAccessSettings_MigratesToAllAdaptersAndValidPreviewUrl()
+        {
+            RunInSta(() =>
+            {
+                string tempSettingsFile = Path.Combine(Path.GetTempPath(), $"screentask_legacy_public_{Guid.NewGuid():N}.xml");
+                try
+                {
+                    File.WriteAllText(tempSettingsFile, """
+                        <?xml version="1.0" encoding="utf-8"?>
+                        <AppSettings>
+                          <IP>127.0.0.1</IP>
+                          <Port>7070</Port>
+                          <AllowPublicAccess>true</AllowPublicAccess>
+                        </AppSettings>
+                        """);
+
+                    using var form = new frmMain();
+                    form.CustomSettingsFilePath = tempSettingsFile;
+                    form.Show();
+
+                    Assert.NotNull(form.comboIPs.SelectedItem);
+                    Assert.Contains("All adapters", form.comboIPs.SelectedItem!.ToString());
+                    Assert.Contains("0.0.0.0", form.comboIPs.SelectedItem.ToString());
+                    Assert.StartsWith("http://", form.txtURL.Text);
+                    Assert.DoesNotContain("0.0.0.0", form.txtURL.Text);
+                }
+                finally
+                {
+                    if (File.Exists(tempSettingsFile))
+                    {
+                        try { File.Delete(tempSettingsFile); } catch { }
+                    }
+                }
             });
         }
 
