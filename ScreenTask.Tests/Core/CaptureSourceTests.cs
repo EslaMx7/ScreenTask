@@ -1,4 +1,7 @@
+using System;
 using System.Drawing;
+using System.Runtime.ExceptionServices;
+using System.Threading;
 using System.Windows.Forms;
 using ScreenTask.Core.Capture;
 using Xunit;
@@ -33,6 +36,34 @@ namespace ScreenTask.Tests.Core
         }
 
         [Fact]
+        public void WindowEnumerator_GetShareableWindows_ExcludesCurrentProcess()
+        {
+            RunInSta(() =>
+            {
+                using var form = new Form { Text = "ScreenTask self exclusion test", ShowInTaskbar = false };
+                form.Show();
+                IntPtr handle = form.Handle;
+
+                Assert.DoesNotContain(WindowEnumerator.GetShareableWindows(), w => w.Handle == handle);
+            });
+        }
+
+        [Theory]
+        [InlineData("explorer", "CabinetWClass", false)]
+        [InlineData("explorer", "ExploreWClass", false)]
+        [InlineData("explorer", "Progman", true)]
+        [InlineData("explorer", "WorkerW", true)]
+        [InlineData("explorer", "Shell_TrayWnd", true)]
+        [InlineData("SearchHost", "Windows.UI.Core.CoreWindow", true)]
+        [InlineData("ShellExperienceHost", "Windows.UI.Core.CoreWindow", true)]
+        [InlineData("ScreenTask", "AnyClass", true)]
+        [InlineData("notepad", "Notepad", false)]
+        public void WindowEnumerator_IsExcludedWindow_FiltersSelfAndShellWindows(string processName, string className, bool expected)
+        {
+            Assert.Equal(expected, WindowEnumerator.IsExcludedWindow(processName, className));
+        }
+
+        [Fact]
         public void WindowEnumerator_GetShareableWindows_ExcludesSystemAndSelf()
         {
             var windows = WindowEnumerator.GetShareableWindows();
@@ -56,6 +87,20 @@ namespace ScreenTask.Tests.Core
             Assert.True(engine.IsFrozen);
             engine.IsFrozen = false;
             Assert.False(engine.IsFrozen);
+        }
+
+        private static void RunInSta(Action action)
+        {
+            ExceptionDispatchInfo? error = null;
+            var thread = new Thread(() =>
+            {
+                try { action(); }
+                catch (Exception ex) { error = ExceptionDispatchInfo.Capture(ex); }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            error?.Throw();
         }
     }
 }
