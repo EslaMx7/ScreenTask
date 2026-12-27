@@ -41,6 +41,7 @@ Use a valid BCP-47 culture tag such as `pt-BR`, `ja`, or `tr`.
 
 - Keep brand names (`ScreenTask`, `GitHub`, `Windows`, `WASAPI`) and technical tokens (`FPS`, `PIN`, `QR`, `TCP`) consistent.
 - Keep format placeholders unchanged (`{0}` in `.resx`, `{{name}}` in `viewer-i18n.js`).
+- Do not insert Unicode bidi control characters such as U+2066 (LRI) or U+2069 (PDI) into `.resx` values. WinForms renders them as visible boxes. Write Latin names and numbers directly in the translated string.
 - Keep menu mnemonics valid. In WinForms menu items, write a literal ampersand as `&&`.
 - Keep feedback templates and diagnostic reports in English so maintainers can read issue reports.
 - For right-to-left (RTL) languages, set `IsRtl = true` in `LocalizationService` and `dir: 'rtl'` in `viewer-i18n.js`. Video previews, QR codes, URLs, IP addresses, and logs stay left-to-right.

@@ -64,16 +64,16 @@
     <value>تحديث محولات الشبكة</value>
   </data>
   <data name="MenuNetworkFirewallRule" xml:space="preserve">
-    <value>السماح بالمنفذ في جدار حماية ⁦Windows⁩...</value>
+    <value>السماح بالمنفذ في جدار حماية Windows...</value>
   </data>
   <data name="MenuNetworkPinProtection" xml:space="preserve">
-    <value>طلب رمز ⁦PIN⁩</value>
+    <value>طلب رمز PIN</value>
   </data>
   <data name="MenuNetworkGenPin" xml:space="preserve">
-    <value>إنشاء رمز ⁦PIN⁩ جديد</value>
+    <value>إنشاء رمز PIN جديد</value>
   </data>
   <data name="MenuNetworkCopyPin" xml:space="preserve">
-    <value>نسخ رمز ⁦PIN⁩</value>
+    <value>نسخ رمز PIN</value>
   </data>
   <data name="MenuHelp" xml:space="preserve">
     <value>مساعدة</value>
@@ -88,10 +88,10 @@
     <value>التحقق من التحديثات...</value>
   </data>
   <data name="MenuHelpWebsite" xml:space="preserve">
-    <value>موقع ⁦ScreenTask⁩</value>
+    <value>موقع ScreenTask</value>
   </data>
   <data name="MenuHelpGitHub" xml:space="preserve">
-    <value>مستودع ⁦GitHub⁩</value>
+    <value>مستودع GitHub</value>
   </data>
   <data name="MenuHelpBuyMeCoffee" xml:space="preserve">
     <value>ادعمني بقهوة</value>
@@ -103,7 +103,7 @@
     <value>إبلاغ عن خطأ / اقتراح ميزة</value>
   </data>
   <data name="MenuFeedbackQuickTooltip" xml:space="preserve">
-    <value>فتح نافذة الملاحظات والبلاغات (⁦GitHub Issues⁩ أو {0})</value>
+    <value>فتح نافذة الملاحظات والبلاغات (GitHub Issues أو {0})</value>
   </data>
   <data name="TrayHeaderLive" xml:space="preserve">
     <value>{0} – مباشر</value>
@@ -115,10 +115,10 @@
     <value>إبلاغ عن خطأ / اقتراح ميزة...</value>
   </data>
   <data name="TrayOpenApp" xml:space="preserve">
-    <value>فتح ⁦ScreenTask⁩</value>
+    <value>فتح ScreenTask</value>
   </data>
   <data name="TrayExitApp" xml:space="preserve">
-    <value>إنهاء ⁦ScreenTask⁩</value>
+    <value>إنهاء ScreenTask</value>
   </data>
   <data name="TrayBalloonLive" xml:space="preserve">
     <value>البث مباشر على {0}</value>
@@ -199,10 +199,10 @@
     <value>مستوى الصوت: صامت</value>
   </data>
   <data name="LblVolumeDbFormat" xml:space="preserve">
-    <value>مستوى الصوت: {0} ⁦dB⁩</value>
+    <value>مستوى الصوت: {0} dB</value>
   </data>
   <data name="GrpConnection" xml:space="preserve">
-    <value>عنوان الشبكة ورمز ⁦PIN⁩ والاقتران بالهاتف</value>
+    <value>عنوان الشبكة ورمز PIN والاقتران بالهاتف</value>
   </data>
   <data name="LblAdapter" xml:space="preserve">
     <value>واجهة الشبكة والمنفذ:</value>
@@ -220,17 +220,17 @@
     <value>فتح</value>
   </data>
   <data name="CbPrivate" xml:space="preserve">
-    <value>طلب رمز ⁦PIN⁩</value>
+    <value>طلب رمز PIN</value>
   </data>
   <data name="BtnGenPin" xml:space="preserve">
     <value>جديد</value>
   </data>
   <data name="LblQrHint" xml:space="preserve">
-    <value>امسح رمز ⁦QR⁩ بكاميرا الهاتف
+    <value>امسح رمز QR بكاميرا الهاتف
 (انقر على الرمز لتكبيره)</value>
   </data>
   <data name="TooltipQrEnlarge" xml:space="preserve">
-    <value>انقر لتكبير رمز ⁦QR⁩ لتسهيل المسح في القاعة أو على جهاز العرض</value>
+    <value>انقر لتكبير رمز QR لتسهيل المسح في القاعة أو على جهاز العرض</value>
   </data>
   <data name="SourcePrefixDisplay" xml:space="preserve">
     <value>شاشة: {0}</value>
@@ -257,7 +257,7 @@
     <value>الجهاز</value>
   </data>
   <data name="ColIp" xml:space="preserve">
-    <value>عنوان ⁦IP⁩</value>
+    <value>عنوان IP</value>
   </data>
   <data name="ColBrowser" xml:space="preserve">
     <value>المتصفح</value>
@@ -305,13 +305,13 @@
     <value>معدل الإطارات:</value>
   </data>
   <data name="FpsOption15" xml:space="preserve">
-    <value>⁦15 FPS⁩ (استهلاك بيانات أقل)</value>
+    <value>15 FPS (استهلاك بيانات أقل)</value>
   </data>
   <data name="FpsOption30" xml:space="preserve">
-    <value>⁦30 FPS⁩ (قياسي)</value>
+    <value>30 FPS (قياسي)</value>
   </data>
   <data name="FpsOption60" xml:space="preserve">
-    <value>⁦60 FPS⁩ (سلس)</value>
+    <value>60 FPS (سلس)</value>
   </data>
   <data name="LblQualityDesc" xml:space="preserve">
     <value>جودة الصورة:</value>
@@ -323,10 +323,10 @@
     <value>تلقائي (لغة النظام)</value>
   </data>
   <data name="LanguageRestartHint" xml:space="preserve">
-    <value>أعد تشغيل ⁦ScreenTask⁩ لتطبيق اللغة الجديدة.</value>
+    <value>أعد تشغيل ScreenTask لتطبيق اللغة الجديدة.</value>
   </data>
   <data name="CbAutoStart" xml:space="preserve">
-    <value>بدء البث تلقائياً عند فتح ⁦ScreenTask⁩</value>
+    <value>بدء البث تلقائياً عند فتح ScreenTask</value>
   </data>
   <data name="CbMiniStart" xml:space="preserve">
     <value>البدء مصغّراً في شريط المهام</value>
@@ -335,14 +335,14 @@
     <value>التصغير إلى شريط المهام عند إغلاق النافذة</value>
   </data>
   <data name="GrpDiagnosticsFirewall" xml:space="preserve">
-    <value>فحص الصوت وجدار حماية ⁦Windows⁩</value>
+    <value>فحص الصوت وجدار حماية Windows</value>
   </data>
   <data name="AudioDiagReady" xml:space="preserve">
-    <value>محرك الصوت ⁦WASAPI⁩ جاهز (بث منخفض التأخير ⁦48 kHz⁩)</value>
+    <value>محرك الصوت WASAPI جاهز (بث منخفض التأخير 48 kHz)</value>
   </data>
   <data name="AudioDiagActive" xml:space="preserve">
     <value>نشط: {0}
-{1} • {2} ⁦Hz⁩ • {3} ⁦ch⁩ • {4}-⁦bit⁩</value>
+{1} • {2} Hz • {3} ch • {4}-bit</value>
   </data>
   <data name="AudioDiagSelected" xml:space="preserve">
     <value>المحدد: {0} ({1})</value>
@@ -369,10 +369,10 @@
     <value>جارٍ التشغيل...</value>
   </data>
   <data name="LblFirewallDesc" xml:space="preserve">
-    <value>إذا تعذر اتصال الأجهزة الأخرى عبر ⁦Wi-Fi⁩، اسمح بمنفذ ⁦ScreenTask⁩ في جدار حماية ⁦Windows Defender⁩:</value>
+    <value>إذا تعذر اتصال الأجهزة الأخرى عبر Wi-Fi، اسمح بمنفذ ScreenTask في جدار حماية Windows Defender:</value>
   </data>
   <data name="BtnFirewallRule" xml:space="preserve">
-    <value>السماح بالمنفذ في جدار حماية ⁦Windows⁩ (مسؤول)</value>
+    <value>السماح بالمنفذ في جدار حماية Windows (مسؤول)</value>
   </data>
   <data name="GrpLogs" xml:space="preserve">
     <value>سجل النشاط والاتصالات</value>
@@ -408,7 +408,7 @@
     <value>الصوت: متوقف</value>
   </data>
   <data name="StatusCopyrightTooltip" xml:space="preserve">
-    <value>{0} • مجاني ومفتوح المصدر برخصة ⁦GPLv3⁩ • ⁦screentask.eslamx.com⁩</value>
+    <value>{0} • مجاني ومفتوح المصدر برخصة GPLv3 • screentask.eslamx.com</value>
   </data>
   <data name="PreviewLive" xml:space="preserve">
     <value>● مباشر</value>
@@ -432,22 +432,22 @@
     <value>يرجى اختيار محول شبكة صالح.</value>
   </data>
   <data name="DialogPinRequiredTitle" xml:space="preserve">
-    <value>رمز ⁦PIN⁩ مطلوب</value>
+    <value>رمز PIN مطلوب</value>
   </data>
   <data name="DialogPinRequiredMsg" xml:space="preserve">
-    <value>يرجى إدخال رمز ⁦PIN⁩ أو إلغاء تحديد خيار طلب رمز ⁦PIN⁩.</value>
+    <value>يرجى إدخال رمز PIN أو إلغاء تحديد خيار طلب رمز PIN.</value>
   </data>
   <data name="DialogServerStartFailed" xml:space="preserve">
     <value>فشل بدء الخادم: {0}</value>
   </data>
   <data name="DialogQrTitle" xml:space="preserve">
-    <value>امسح رمز ⁦QR⁩ للانضمام إلى البث – {0}</value>
+    <value>امسح رمز QR للانضمام إلى البث – {0}</value>
   </data>
   <data name="DialogQrPin" xml:space="preserve">
-    <value>🔒 رمز ⁦PIN⁩ للجلسة: {0}</value>
+    <value>🔒 رمز PIN للجلسة: {0}</value>
   </data>
   <data name="DialogQrHint" xml:space="preserve">
-    <value>وجّه كاميرا هاتفك أو جهازك اللوحي نحو رمز ⁦QR⁩ أعلاه</value>
+    <value>وجّه كاميرا هاتفك أو جهازك اللوحي نحو رمز QR أعلاه</value>
   </data>
   <data name="DialogClose" xml:space="preserve">
     <value>إغلاق</value>
@@ -456,53 +456,53 @@
     <value>قاعدة جدار الحماية مفعّلة</value>
   </data>
   <data name="DialogFirewallActiveMsg" xml:space="preserve">
-    <value>يسمح جدار حماية ⁦Windows Defender⁩ بالفعل بالاتصالات الواردة عبر منفذ ⁦TCP⁩ {0}.</value>
+    <value>يسمح جدار حماية Windows Defender بالفعل بالاتصالات الواردة عبر منفذ TCP {0}.</value>
   </data>
   <data name="DialogFirewallAddedTitle" xml:space="preserve">
     <value>تمت إضافة قاعدة جدار الحماية</value>
   </data>
   <data name="DialogFirewallAddedMsg" xml:space="preserve">
-    <value>تمت إضافة قاعدة جدار حماية ⁦Windows Defender⁩ لمنفذ ⁦TCP⁩ {0} بنجاح.</value>
+    <value>تمت إضافة قاعدة جدار حماية Windows Defender لمنفذ TCP {0} بنجاح.</value>
   </data>
   <data name="DialogAboutTitle" xml:space="preserve">
     <value>حول {0}</value>
   </data>
   <data name="DialogAboutBody" xml:space="preserve">
-    <value>{0}  (⁦v⁩{1})
+    <value>{0}  (v{1})
 
 مشاركة شاشة محلية فورية دون إعداد
-عبر ⁦Wi-Fi⁩ أو الشبكة السلكية أو نقطة الاتصال.
+عبر Wi-Fi أو الشبكة السلكية أو نقطة الاتصال.
 
-المؤلف:  ⁦Eslam Hamouda⁩
-الرخصة:  ⁦GNU General Public License v3.0⁩
-الموقع:  ⁦screentask.eslamx.com⁩
+المؤلف:  Eslam Hamouda
+الرخصة:  GNU General Public License v3.0
+الموقع:  screentask.eslamx.com
 الدعم:   {2}
-⁦GitHub⁩:  ⁦github.com/EslaMx7/ScreenTask⁩</value>
+GitHub:  github.com/EslaMx7/ScreenTask</value>
   </data>
   <data name="DialogUpdateTitle" xml:space="preserve">
     <value>تحديث متوفر</value>
   </data>
   <data name="DialogUpdateMsg" xml:space="preserve">
-    <value>يتوفر إصدار أحدث من ⁦ScreenTask⁩ ({0})!
+    <value>يتوفر إصدار أحدث من ScreenTask ({0})!
 هل تريد فتح صفحة التنزيل؟</value>
   </data>
   <data name="DialogUpToDateTitle" xml:space="preserve">
     <value>التطبيق محدّث</value>
   </data>
   <data name="DialogUpToDateMsg" xml:space="preserve">
-    <value>أنت تستخدم أحدث إصدار من ⁦ScreenTask⁩ (⁦v⁩{0}).</value>
+    <value>أنت تستخدم أحدث إصدار من ScreenTask (v{0}).</value>
   </data>
   <data name="DialogUpdateCheckTitle" xml:space="preserve">
     <value>التحقق من التحديثات</value>
   </data>
   <data name="DialogUpdateCheckFail" xml:space="preserve">
-    <value>تعذر التحقق من التحديثات الآن. يرجى التحقق من اتصال الإنترنت أو زيارة ⁦github.com/EslaMx7/ScreenTask/releases⁩.</value>
+    <value>تعذر التحقق من التحديثات الآن. يرجى التحقق من اتصال الإنترنت أو زيارة github.com/EslaMx7/ScreenTask/releases.</value>
   </data>
   <data name="DialogExitConfirmTitle" xml:space="preserve">
     <value>بث نشط – تأكيد الخروج</value>
   </data>
   <data name="DialogExitConfirmMsg" xml:space="preserve">
-    <value>⁦ScreenTask⁩ يبث حالياً بشكل مباشر.
+    <value>ScreenTask يبث حالياً بشكل مباشر.
 
 هل تريد إيقاف البث والخروج؟</value>
   </data>
@@ -510,10 +510,10 @@
     <value>مطلوب إعادة التشغيل</value>
   </data>
   <data name="DialogLanguageRestartIdleMsg" xml:space="preserve">
-    <value>تم حفظ اللغة. هل تريد إعادة تشغيل ⁦ScreenTask⁩ الآن لتطبيق اللغة الجديدة؟</value>
+    <value>تم حفظ اللغة. هل تريد إعادة تشغيل ScreenTask الآن لتطبيق اللغة الجديدة؟</value>
   </data>
   <data name="DialogLanguageRestartLiveMsg" xml:space="preserve">
-    <value>تم حفظ اللغة. أعد تشغيل ⁦ScreenTask⁩ بعد إيقاف البث لتطبيق اللغة الجديدة.</value>
+    <value>تم حفظ اللغة. أعد تشغيل ScreenTask بعد إيقاف البث لتطبيق اللغة الجديدة.</value>
   </data>
   <data name="DialogCrashFallbackTitle" xml:space="preserve">
     <value>{0} – خطأ</value>
@@ -562,7 +562,7 @@
     <value>الشاشة {0} (الأساسية)</value>
   </data>
   <data name="SourceCardPhysicalDisplay" xml:space="preserve">
-    <value>⁦{0}x{1}⁩ شاشة فعلية</value>
+    <value>{0}x{1} شاشة فعلية</value>
   </data>
   <data name="SourceCardVideoSource" xml:space="preserve">
     <value>مصدر التقاط فيديو</value>
@@ -574,7 +574,7 @@
     <value>خطأ غير متوقع – الإبلاغ عن تعطل ({0})</value>
   </data>
   <data name="FeedbackIntro" xml:space="preserve">
-    <value>ساعدنا في تحسين {0}! أرسل بلاغاً على ⁦GitHub⁩ (موصى به للتتبع المفتوح) أو أرسل بريداً إلى {1}.</value>
+    <value>ساعدنا في تحسين {0}! أرسل بلاغاً على GitHub (موصى به للتتبع المفتوح) أو أرسل بريداً إلى {1}.</value>
   </data>
   <data name="FeedbackGrpHeader" xml:space="preserve">
     <value>1. نوع الملاحظة والملخص</value>
@@ -607,10 +607,10 @@
     <value>تضمين معلومات النظام وسجل الجلسة الأخيرة في التقرير</value>
   </data>
   <data name="FeedbackTip" xml:space="preserve">
-    <value>ملاحظة: النقر على إرسال عبر ⁦GitHub⁩ أو البريد ينسخ التقرير الكامل إلى الحافظة أيضاً.</value>
+    <value>ملاحظة: النقر على إرسال عبر GitHub أو البريد ينسخ التقرير الكامل إلى الحافظة أيضاً.</value>
   </data>
   <data name="FeedbackBtnGitHub" xml:space="preserve">
-    <value>إرسال بلاغ على ⁦GitHub⁩</value>
+    <value>إرسال بلاغ على GitHub</value>
   </data>
   <data name="FeedbackBtnEmail" xml:space="preserve">
     <value>إرسال بريد إلكتروني</value>
@@ -619,7 +619,7 @@
     <value>نسخ التقرير</value>
   </data>
   <data name="FeedbackStatusGitHubOk" xml:space="preserve">
-    <value>✓ تم فتح ⁦GitHub Issues⁩ في المتصفح (وتم نسخ التقرير الكامل إلى الحافظة).</value>
+    <value>✓ تم فتح GitHub Issues في المتصفح (وتم نسخ التقرير الكامل إلى الحافظة).</value>
   </data>
   <data name="FeedbackStatusGitHubFail" xml:space="preserve">
     <value>تعذر فتح المتصفح تلقائياً. تم نسخ التقرير إلى الحافظة — زر {0}</value>

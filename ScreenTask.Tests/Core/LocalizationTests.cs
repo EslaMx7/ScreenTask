@@ -14,6 +14,7 @@ namespace ScreenTask.Tests.Core
     public class LocalizationTests
     {
         private static readonly Regex FormatPlaceholderRegex = new(@"\{(\d+)(?:[:][^}]*)?\}", RegexOptions.Compiled);
+        private static readonly Regex BidiControlRegex = new(@"[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]", RegexOptions.Compiled);
 
         [Fact]
         public void SupportedLanguages_IncludesAllSevenTargetLocales()
@@ -156,6 +157,7 @@ namespace ScreenTask.Tests.Core
             foreach (var entry in baseEntries)
             {
                 Assert.False(string.IsNullOrWhiteSpace(entry.Value), $"Empty English value for key '{entry.Key}'");
+                AssertNoBidiControlCharacters("en", entry.Key, entry.Value);
             }
 
             foreach (var lang in LocalizationService.SupportedLanguages.Where(l => l.Code != "en"))
@@ -174,6 +176,7 @@ namespace ScreenTask.Tests.Core
                 {
                     string translated = localeEntries[kv.Key];
                     Assert.False(string.IsNullOrWhiteSpace(translated), $"Locale '{lang.Code}' has empty value for '{kv.Key}'");
+                    AssertNoBidiControlCharacters(lang.Code, kv.Key, translated);
 
                     var expectedPlaceholders = ExtractPlaceholderIndices(kv.Value);
                     var actualPlaceholders = ExtractPlaceholderIndices(translated);
@@ -181,6 +184,15 @@ namespace ScreenTask.Tests.Core
                         expectedPlaceholders.SequenceEqual(actualPlaceholders),
                         $"Placeholder mismatch in '{lang.Code}' for key '{kv.Key}': expected [{string.Join(",", expectedPlaceholders)}], got [{string.Join(",", actualPlaceholders)}]");
                 }
+            }
+        }
+
+        private static void AssertNoBidiControlCharacters(string localeCode, string key, string value)
+        {
+            var match = BidiControlRegex.Match(value);
+            if (match.Success)
+            {
+                Assert.Fail($"Locale '{localeCode}' key '{key}' contains Unicode bidi control character U+{(int)match.Value[0]:X4}, which WinForms renders as a visible box.");
             }
         }
 

@@ -25,6 +25,7 @@ const enKeys = Object.keys(enStrings).sort();
 assert.ok(enKeys.length > 0, 'English viewer catalog must not be empty');
 
 const placeholderRegex = /\{\{(\w+)\}\}/g;
+const bidiControlRegex = /[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/;
 function extractPlaceholders(text) {
   const matches = [...text.matchAll(placeholderRegex)].map((m) => m[1]);
   return [...new Set(matches)].sort();
@@ -34,6 +35,7 @@ for (const code of expectedLocales) {
   const locale = i18n.LOCALES[code];
   assert.ok(locale, `Missing locale entry: ${code}`);
   assert.ok(typeof locale.name === 'string' && locale.name.trim().length > 0, `Empty native name for ${code}`);
+  assert.ok(!bidiControlRegex.test(locale.name), `Native name for ${code} contains a Unicode bidi control character`);
   assert.equal(locale.dir, code === 'ar' ? 'rtl' : 'ltr', `Unexpected text direction for ${code}`);
 
   const keys = Object.keys(locale.strings).sort();
@@ -46,6 +48,7 @@ for (const code of expectedLocales) {
   for (const key of enKeys) {
     const val = locale.strings[key];
     assert.ok(typeof val === 'string' && val.trim().length > 0, `Empty string for ${code}.${key}`);
+    assert.ok(!bidiControlRegex.test(val), `Locale '${code}.${key}' contains a Unicode bidi control character`);
     const enPh = extractPlaceholders(enStrings[key]);
     const locPh = extractPlaceholders(val);
     assert.deepEqual(
