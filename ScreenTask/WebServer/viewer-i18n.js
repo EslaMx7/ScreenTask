@@ -4,7 +4,7 @@
       name: 'English',
       dir: 'ltr',
       strings: {
-        pageTitle: 'ScreenTask 2.1 – Live Screen Viewer',
+        pageTitle: 'ScreenTask 2.2 – Live Screen Viewer',
         brandTitle: 'ScreenTask Website',
         sourceLiveStream: 'Live Stream',
         langSelectLabel: 'Language',
@@ -70,7 +70,7 @@
       name: 'العربية',
       dir: 'rtl',
       strings: {
-        pageTitle: 'ScreenTask 2.1 – عارض الشاشة المباشر',
+        pageTitle: 'ScreenTask 2.2 – عارض الشاشة المباشر',
         brandTitle: 'موقع ScreenTask',
         sourceLiveStream: 'بث مباشر',
         langSelectLabel: 'اللغة',
@@ -136,7 +136,7 @@
       name: 'Deutsch',
       dir: 'ltr',
       strings: {
-        pageTitle: 'ScreenTask 2.1 – Live-Bildschirmbetrachter',
+        pageTitle: 'ScreenTask 2.2 – Live-Bildschirmbetrachter',
         brandTitle: 'ScreenTask-Website',
         sourceLiveStream: 'Live-Stream',
         langSelectLabel: 'Sprache',
@@ -202,7 +202,7 @@
       name: 'Español',
       dir: 'ltr',
       strings: {
-        pageTitle: 'ScreenTask 2.1 – Visor de pantalla en vivo',
+        pageTitle: 'ScreenTask 2.2 – Visor de pantalla en vivo',
         brandTitle: 'Sitio web de ScreenTask',
         sourceLiveStream: 'Transmisión en vivo',
         langSelectLabel: 'Idioma',
@@ -268,7 +268,7 @@
       name: 'Français',
       dir: 'ltr',
       strings: {
-        pageTitle: 'ScreenTask 2.1 – Visionneuse en direct',
+        pageTitle: 'ScreenTask 2.2 – Visionneuse en direct',
         brandTitle: 'Site Web de ScreenTask',
         sourceLiveStream: 'Flux en direct',
         langSelectLabel: 'Langue',
@@ -334,7 +334,7 @@
       name: '简体中文',
       dir: 'ltr',
       strings: {
-        pageTitle: 'ScreenTask 2.1 – 实时屏幕观看器',
+        pageTitle: 'ScreenTask 2.2 – 实时屏幕观看器',
         brandTitle: 'ScreenTask 官网',
         sourceLiveStream: '实时广播',
         langSelectLabel: '语言',
@@ -400,7 +400,7 @@
       name: '繁體中文',
       dir: 'ltr',
       strings: {
-        pageTitle: 'ScreenTask 2.1 – 即時螢幕檢視器',
+        pageTitle: 'ScreenTask 2.2 – 即時螢幕檢視器',
         brandTitle: 'ScreenTask 官方網站',
         sourceLiveStream: '即時廣播',
         langSelectLabel: '語言',

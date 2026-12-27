@@ -449,7 +449,7 @@ namespace ScreenTask
             menuHelpAbout.Name = "menuHelpAbout";
             menuHelpAbout.ShortcutKeys = Keys.F1;
             menuHelpAbout.Size = new Size(326, 34);
-            menuHelpAbout.Text = "About ScreenTask 2.1...";
+            menuHelpAbout.Text = "About ScreenTask 2.2...";
             // 
             // menuFeedbackQuick
             // 
@@ -1892,13 +1892,13 @@ namespace ScreenTask
             statusLabelCopyright.Name = "statusLabelCopyright";
             statusLabelCopyright.Size = new Size(259, 29);
             statusLabelCopyright.Text = "© 2014-2026 Eslam Hamouda";
-            statusLabelCopyright.ToolTipText = "ScreenTask 2.1 • Free & Open Source under GPLv3 • screentask.eslamx.com";
+            statusLabelCopyright.ToolTipText = "ScreenTask 2.2 • Free & Open Source under GPLv3 • screentask.eslamx.com";
             // 
             // appNotify
             // 
             appNotify.ContextMenuStrip = trayContextMenu;
             appNotify.Icon = (Icon)resources.GetObject("appNotify.Icon");
-            appNotify.Text = "ScreenTask 2.1";
+            appNotify.Text = "ScreenTask 2.2";
             appNotify.Visible = true;
             // 
             // trayContextMenu
@@ -1922,7 +1922,7 @@ namespace ScreenTask
             MinimumSize = new Size(1240, 860);
             Name = "frmMain";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "ScreenTask 2.1";
+            Text = "ScreenTask 2.2";
             menuStripMain.ResumeLayout(false);
             menuStripMain.PerformLayout();
             tabControlMain.ResumeLayout(false);
