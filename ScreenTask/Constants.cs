@@ -2,8 +2,8 @@ namespace ScreenTask
 {
     internal static class Constants
     {
-        public const string AppVersion = "2.2.0";
-        public const string AppDisplayName = "ScreenTask 2.2";
+        public const string AppVersion = "2.3.0";
+        public const string AppDisplayName = "ScreenTask 2.3";
         public const string AppSettingsFileName = "appsettings.xml";
         public const string GitHubApiLatestReleaseUrl = "https://api.github.com/repos/EslaMx7/ScreenTask/releases/latest";
         public const string GitHubReleasesUrl = "https://github.com/EslaMx7/ScreenTask/releases/latest";
