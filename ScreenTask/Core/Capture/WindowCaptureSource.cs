@@ -10,6 +10,7 @@ namespace ScreenTask.Core.Capture
         private readonly string _title;
         private readonly string _processName;
         private readonly Icon? _icon;
+        private readonly Func<Graphics, Rectangle, Point, bool> _drawCursor;
 
         public IntPtr WindowHandle => _hWnd;
         public string Title => _title;
@@ -17,11 +18,24 @@ namespace ScreenTask.Core.Capture
         public Icon? Icon => _icon;
 
         public WindowCaptureSource(IntPtr hWnd, string title, string processName = "", Icon? icon = null)
+            : this(hWnd, title, processName, icon, CursorOverlay.DrawCursor)
         {
+        }
+
+        internal WindowCaptureSource(
+            IntPtr hWnd,
+            string title,
+            string processName,
+            Icon? icon,
+            Func<Graphics, Rectangle, Point, bool> drawCursor)
+        {
+            ArgumentNullException.ThrowIfNull(drawCursor);
+
             _hWnd = hWnd;
             _title = title;
             _processName = processName;
             _icon = icon;
+            _drawCursor = drawCursor;
         }
 
         [StructLayout(LayoutKind.Sequential)]
@@ -58,25 +72,9 @@ namespace ScreenTask.Core.Capture
 
         public string DisplayName => $"App Window: {_title}";
 
-        public Rectangle Bounds
-        {
-            get
-            {
-                if (!IsWindow(_hWnd)) return Rectangle.Empty;
-
-                if (DwmGetWindowAttribute(_hWnd, DWMWA_EXTENDED_FRAME_BOUNDS, out RECT frame, Marshal.SizeOf<RECT>()) == 0)
-                {
-                    return new Rectangle(frame.Left, frame.Top, Math.Max(1, frame.Width), Math.Max(1, frame.Height));
-                }
-
-                if (GetWindowRect(_hWnd, out RECT rect))
-                {
-                    return new Rectangle(rect.Left, rect.Top, Math.Max(1, rect.Width), Math.Max(1, rect.Height));
-                }
-
-                return Rectangle.Empty;
-            }
-        }
+        public Rectangle Bounds => TryGetCaptureGeometry(out Rectangle visibleBounds, out _)
+            ? visibleBounds
+            : Rectangle.Empty;
 
         public bool IsValid => IsWindow(_hWnd) && !IsIconic(_hWnd);
 
@@ -84,29 +82,74 @@ namespace ScreenTask.Core.Capture
         {
             if (!IsValid) return null;
 
-            var bounds = Bounds;
-            if (bounds.Width <= 0 || bounds.Height <= 0) return null;
-
-            var bmp = new Bitmap(bounds.Width, bounds.Height);
-            using (var g = Graphics.FromImage(bmp))
+            if (!TryGetCaptureGeometry(out Rectangle bounds, out Point captureOrigin))
             {
-                var hdc = g.GetHdc();
-                try
-                {
-                    bool printed = PrintWindow(_hWnd, hdc, PW_RENDERFULLCONTENT);
-                    if (!printed)
-                    {
-                        // Fallback to standard PrintWindow
-                        PrintWindow(_hWnd, hdc, 0);
-                    }
-                }
-                finally
-                {
-                    g.ReleaseHdc(hdc);
-                }
+                return null;
             }
 
-            return bmp;
+            var bmp = new Bitmap(bounds.Width, bounds.Height);
+            try
+            {
+                using (var g = Graphics.FromImage(bmp))
+                {
+                    var hdc = g.GetHdc();
+                    try
+                    {
+                        bool printed = PrintWindow(_hWnd, hdc, PW_RENDERFULLCONTENT);
+                        if (!printed)
+                        {
+                            // Fallback to standard PrintWindow
+                            PrintWindow(_hWnd, hdc, 0);
+                        }
+                    }
+                    finally
+                    {
+                        g.ReleaseHdc(hdc);
+                    }
+
+                    if (captureCursor)
+                    {
+                        _drawCursor(g, bounds, captureOrigin);
+                    }
+                }
+
+                return bmp;
+            }
+            catch
+            {
+                bmp.Dispose();
+                throw;
+            }
+        }
+
+        private bool TryGetCaptureGeometry(out Rectangle visibleBounds, out Point captureOrigin)
+        {
+            visibleBounds = Rectangle.Empty;
+            captureOrigin = Point.Empty;
+
+            if (!IsWindow(_hWnd)) return false;
+
+            bool hasWindowRect = GetWindowRect(_hWnd, out RECT windowRect);
+            if (DwmGetWindowAttribute(_hWnd, DWMWA_EXTENDED_FRAME_BOUNDS, out RECT frame, Marshal.SizeOf<RECT>()) == 0 &&
+                frame.Width > 0 &&
+                frame.Height > 0)
+            {
+                visibleBounds = new Rectangle(frame.Left, frame.Top, frame.Width, frame.Height);
+            }
+            else if (hasWindowRect && windowRect.Width > 0 && windowRect.Height > 0)
+            {
+                visibleBounds = new Rectangle(windowRect.Left, windowRect.Top, windowRect.Width, windowRect.Height);
+            }
+
+            if (visibleBounds.Width <= 0 || visibleBounds.Height <= 0)
+            {
+                return false;
+            }
+
+            captureOrigin = hasWindowRect
+                ? new Point(windowRect.Left, windowRect.Top)
+                : visibleBounds.Location;
+            return true;
         }
 
         public void Dispose()
