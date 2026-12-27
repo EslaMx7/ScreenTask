@@ -1,0 +1,639 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MenuFile" xml:space="preserve">
+    <value>ملف</value>
+  </data>
+  <data name="MenuFileStartBroadcast" xml:space="preserve">
+    <value>بدء البث</value>
+  </data>
+  <data name="MenuFileStopBroadcast" xml:space="preserve">
+    <value>إيقاف البث</value>
+  </data>
+  <data name="MenuFileCopyLink" xml:space="preserve">
+    <value>نسخ رابط البث</value>
+  </data>
+  <data name="MenuFileOpenBrowser" xml:space="preserve">
+    <value>فتح في المتصفح</value>
+  </data>
+  <data name="MenuFileExit" xml:space="preserve">
+    <value>خروج</value>
+  </data>
+  <data name="MenuView" xml:space="preserve">
+    <value>عرض</value>
+  </data>
+  <data name="MenuViewBroadcast" xml:space="preserve">
+    <value>لوحة البث</value>
+  </data>
+  <data name="MenuViewViewers" xml:space="preserve">
+    <value>المشاهدون المتصلون</value>
+  </data>
+  <data name="MenuViewSettings" xml:space="preserve">
+    <value>الإعدادات والسجلات</value>
+  </data>
+  <data name="MenuCapture" xml:space="preserve">
+    <value>الالتقاط</value>
+  </data>
+  <data name="MenuCapturePickSource" xml:space="preserve">
+    <value>اختيار المصدر بصرياً...</value>
+  </data>
+  <data name="MenuCaptureRefreshSources" xml:space="preserve">
+    <value>تحديث المصادر</value>
+  </data>
+  <data name="MenuCaptureShowMouse" xml:space="preserve">
+    <value>التقاط مؤشر الفأرة</value>
+  </data>
+  <data name="MenuCaptureEnableAudio" xml:space="preserve">
+    <value>بث الصوت</value>
+  </data>
+  <data name="MenuNetwork" xml:space="preserve">
+    <value>الشبكة</value>
+  </data>
+  <data name="MenuNetworkRefreshAdapters" xml:space="preserve">
+    <value>تحديث محولات الشبكة</value>
+  </data>
+  <data name="MenuNetworkFirewallRule" xml:space="preserve">
+    <value>السماح بالمنفذ في جدار حماية ⁦Windows⁩...</value>
+  </data>
+  <data name="MenuNetworkPinProtection" xml:space="preserve">
+    <value>طلب رمز ⁦PIN⁩</value>
+  </data>
+  <data name="MenuNetworkGenPin" xml:space="preserve">
+    <value>إنشاء رمز ⁦PIN⁩ جديد</value>
+  </data>
+  <data name="MenuNetworkCopyPin" xml:space="preserve">
+    <value>نسخ رمز ⁦PIN⁩</value>
+  </data>
+  <data name="MenuHelp" xml:space="preserve">
+    <value>مساعدة</value>
+  </data>
+  <data name="MenuHelpReportBug" xml:space="preserve">
+    <value>الإبلاغ عن خطأ...</value>
+  </data>
+  <data name="MenuHelpRequestFeature" xml:space="preserve">
+    <value>اقتراح ميزة...</value>
+  </data>
+  <data name="MenuHelpCheckUpdates" xml:space="preserve">
+    <value>التحقق من التحديثات...</value>
+  </data>
+  <data name="MenuHelpWebsite" xml:space="preserve">
+    <value>موقع ⁦ScreenTask⁩</value>
+  </data>
+  <data name="MenuHelpGitHub" xml:space="preserve">
+    <value>مستودع ⁦GitHub⁩</value>
+  </data>
+  <data name="MenuHelpBuyMeCoffee" xml:space="preserve">
+    <value>ادعمني بقهوة</value>
+  </data>
+  <data name="MenuHelpAbout" xml:space="preserve">
+    <value>حول {0}...</value>
+  </data>
+  <data name="MenuFeedbackQuick" xml:space="preserve">
+    <value>إبلاغ عن خطأ / اقتراح ميزة</value>
+  </data>
+  <data name="MenuFeedbackQuickTooltip" xml:space="preserve">
+    <value>فتح نافذة الملاحظات والبلاغات (⁦GitHub Issues⁩ أو {0})</value>
+  </data>
+  <data name="TrayHeaderLive" xml:space="preserve">
+    <value>{0} – مباشر</value>
+  </data>
+  <data name="TrayHeaderReady" xml:space="preserve">
+    <value>{0} – جاهز</value>
+  </data>
+  <data name="TrayFeedback" xml:space="preserve">
+    <value>إبلاغ عن خطأ / اقتراح ميزة...</value>
+  </data>
+  <data name="TrayOpenApp" xml:space="preserve">
+    <value>فتح ⁦ScreenTask⁩</value>
+  </data>
+  <data name="TrayExitApp" xml:space="preserve">
+    <value>إنهاء ⁦ScreenTask⁩</value>
+  </data>
+  <data name="TrayBalloonLive" xml:space="preserve">
+    <value>البث مباشر على {0}</value>
+  </data>
+  <data name="TrayBalloonStopped" xml:space="preserve">
+    <value>تم إيقاف البث.</value>
+  </data>
+  <data name="TrayBalloonMinimizedLive" xml:space="preserve">
+    <value>يستمر البث في شريط المهام. انقر مرتين على الأيقونة للاستعادة.</value>
+  </data>
+  <data name="TrayBalloonMinimizedIdle" xml:space="preserve">
+    <value>تم التصغير إلى شريط المهام. انقر مرتين على الأيقونة للاستعادة.</value>
+  </data>
+  <data name="TabBroadcast" xml:space="preserve">
+    <value>البث</value>
+  </data>
+  <data name="TabViewersFormat" xml:space="preserve">
+    <value>المشاهدون المتصلون ({0})</value>
+  </data>
+  <data name="TabSettings" xml:space="preserve">
+    <value>الإعدادات والسجلات</value>
+  </data>
+  <data name="GrpPreview" xml:space="preserve">
+    <value>مصدر الالتقاط والمعاينة المباشرة</value>
+  </data>
+  <data name="LblSource" xml:space="preserve">
+    <value>مشاركة:</value>
+  </data>
+  <data name="BtnSwitchSource" xml:space="preserve">
+    <value>اختيار بصري...</value>
+  </data>
+  <data name="CbCaptureMouse" xml:space="preserve">
+    <value>إظهار مؤشر الفأرة</value>
+  </data>
+  <data name="CbAudio" xml:space="preserve">
+    <value>بث الصوت</value>
+  </data>
+  <data name="BtnExpandPreview" xml:space="preserve">
+    <value>توسيع المعاينة</value>
+  </data>
+  <data name="BtnNormalView" xml:space="preserve">
+    <value>العرض العادي</value>
+  </data>
+  <data name="GrpSessionControl" xml:space="preserve">
+    <value>التحكم بالبث والصوت</value>
+  </data>
+  <data name="BtnStartBroadcast" xml:space="preserve">
+    <value>▶  بدء البث</value>
+  </data>
+  <data name="BtnStarting" xml:space="preserve">
+    <value>جارٍ البدء...</value>
+  </data>
+  <data name="BtnStopBroadcast" xml:space="preserve">
+    <value>⏹  إيقاف البث</value>
+  </data>
+  <data name="BtnStopping" xml:space="preserve">
+    <value>جارٍ الإيقاف...</value>
+  </data>
+  <data name="BtnFreezeScreen" xml:space="preserve">
+    <value>تجميد الشاشة</value>
+  </data>
+  <data name="BtnResumeScreen" xml:space="preserve">
+    <value>استئناف الشاشة</value>
+  </data>
+  <data name="BtnUnmuteAudio" xml:space="preserve">
+    <value>إلغاء كتم الصوت</value>
+  </data>
+  <data name="BtnMuteAudio" xml:space="preserve">
+    <value>كتم الصوت</value>
+  </data>
+  <data name="LblAudioDevice" xml:space="preserve">
+    <value>مصدر الصوت (صوت النظام / الميكروفون):</value>
+  </data>
+  <data name="LblVolumeMuted" xml:space="preserve">
+    <value>مستوى الصوت: مكتوم</value>
+  </data>
+  <data name="LblVolumeSilent" xml:space="preserve">
+    <value>مستوى الصوت: صامت</value>
+  </data>
+  <data name="LblVolumeDbFormat" xml:space="preserve">
+    <value>مستوى الصوت: {0} ⁦dB⁩</value>
+  </data>
+  <data name="GrpConnection" xml:space="preserve">
+    <value>عنوان الشبكة ورمز ⁦PIN⁩ والاقتران بالهاتف</value>
+  </data>
+  <data name="LblAdapter" xml:space="preserve">
+    <value>واجهة الشبكة والمنفذ:</value>
+  </data>
+  <data name="LblUrl" xml:space="preserve">
+    <value>رابط البث (افتحه من متصفح أي جهاز):</value>
+  </data>
+  <data name="BtnCopy" xml:space="preserve">
+    <value>نسخ</value>
+  </data>
+  <data name="BtnCopied" xml:space="preserve">
+    <value>تم النسخ</value>
+  </data>
+  <data name="BtnOpen" xml:space="preserve">
+    <value>فتح</value>
+  </data>
+  <data name="CbPrivate" xml:space="preserve">
+    <value>طلب رمز ⁦PIN⁩</value>
+  </data>
+  <data name="BtnGenPin" xml:space="preserve">
+    <value>جديد</value>
+  </data>
+  <data name="LblQrHint" xml:space="preserve">
+    <value>امسح رمز ⁦QR⁩ بكاميرا الهاتف
+(انقر على الرمز لتكبيره)</value>
+  </data>
+  <data name="TooltipQrEnlarge" xml:space="preserve">
+    <value>انقر لتكبير رمز ⁦QR⁩ لتسهيل المسح في القاعة أو على جهاز العرض</value>
+  </data>
+  <data name="SourcePrefixDisplay" xml:space="preserve">
+    <value>شاشة: {0}</value>
+  </data>
+  <data name="SourcePrefixWindow" xml:space="preserve">
+    <value>نافذة: {0}</value>
+  </data>
+  <data name="GrpViewerFleet" xml:space="preserve">
+    <value>جلسات المشاهدين النشطة</value>
+  </data>
+  <data name="FleetSummarySingular" xml:space="preserve">
+    <value>{0} مشاهد نشط • متوسط التأخير: {1} • فقدان الإطارات: {2}%</value>
+  </data>
+  <data name="FleetSummaryPlural" xml:space="preserve">
+    <value>{0} مشاهدين نشطين • متوسط التأخير: {1} • فقدان الإطارات: {2}%</value>
+  </data>
+  <data name="BtnMuteUnmute" xml:space="preserve">
+    <value>كتم / إلغاء الكتم</value>
+  </data>
+  <data name="BtnKickViewer" xml:space="preserve">
+    <value>فصل المشاهد</value>
+  </data>
+  <data name="ColDevice" xml:space="preserve">
+    <value>الجهاز</value>
+  </data>
+  <data name="ColIp" xml:space="preserve">
+    <value>عنوان ⁦IP⁩</value>
+  </data>
+  <data name="ColBrowser" xml:space="preserve">
+    <value>المتصفح</value>
+  </data>
+  <data name="ColMode" xml:space="preserve">
+    <value>وضع العرض</value>
+  </data>
+  <data name="ColLatency" xml:space="preserve">
+    <value>التأخير</value>
+  </data>
+  <data name="ColConnected" xml:space="preserve">
+    <value>مدة الاتصال</value>
+  </data>
+  <data name="ColAudio" xml:space="preserve">
+    <value>الصوت</value>
+  </data>
+  <data name="ViewerAudioActive" xml:space="preserve">
+    <value>نشط</value>
+  </data>
+  <data name="ViewerAudioMuted" xml:space="preserve">
+    <value>مكتوم</value>
+  </data>
+  <data name="GrpAnnouncement" xml:space="preserve">
+    <value>إرسال إعلان على الشاشة لجميع المشاهدين</value>
+  </data>
+  <data name="BtnSendAnnouncement" xml:space="preserve">
+    <value>إرسال الإعلان</value>
+  </data>
+  <data name="AnnouncementPlaceholder" xml:space="preserve">
+    <value>اكتب رسالة لعرضها على شاشات المشاهدين المتصلين...</value>
+  </data>
+  <data name="AnnouncementHint" xml:space="preserve">
+    <value>تظهر الإعلانات كإشعارات مؤقتة على جميع المتصفحات المتصلة.</value>
+  </data>
+  <data name="AnnouncementDispatched" xml:space="preserve">
+    <value>✓ تم الإرسال إلى {0} مشاهد متصل في {1}</value>
+  </data>
+  <data name="AnnouncementNoViewers" xml:space="preserve">
+    <value>لا يوجد مشاهدون متصلون لاستلام الإعلان.</value>
+  </data>
+  <data name="GrpQualityStartup" xml:space="preserve">
+    <value>جودة البث وسلوك بدء التشغيل</value>
+  </data>
+  <data name="LblFpsDesc" xml:space="preserve">
+    <value>معدل الإطارات:</value>
+  </data>
+  <data name="FpsOption15" xml:space="preserve">
+    <value>⁦15 FPS⁩ (استهلاك بيانات أقل)</value>
+  </data>
+  <data name="FpsOption30" xml:space="preserve">
+    <value>⁦30 FPS⁩ (قياسي)</value>
+  </data>
+  <data name="FpsOption60" xml:space="preserve">
+    <value>⁦60 FPS⁩ (سلس)</value>
+  </data>
+  <data name="LblQualityDesc" xml:space="preserve">
+    <value>جودة الصورة:</value>
+  </data>
+  <data name="LblLanguageDesc" xml:space="preserve">
+    <value>اللغة:</value>
+  </data>
+  <data name="LanguageAutoSystem" xml:space="preserve">
+    <value>تلقائي (لغة النظام)</value>
+  </data>
+  <data name="LanguageRestartHint" xml:space="preserve">
+    <value>أعد تشغيل ⁦ScreenTask⁩ لتطبيق اللغة الجديدة.</value>
+  </data>
+  <data name="CbAutoStart" xml:space="preserve">
+    <value>بدء البث تلقائياً عند فتح ⁦ScreenTask⁩</value>
+  </data>
+  <data name="CbMiniStart" xml:space="preserve">
+    <value>البدء مصغّراً في شريط المهام</value>
+  </data>
+  <data name="CbCloseToTray" xml:space="preserve">
+    <value>التصغير إلى شريط المهام عند إغلاق النافذة</value>
+  </data>
+  <data name="GrpDiagnosticsFirewall" xml:space="preserve">
+    <value>فحص الصوت وجدار حماية ⁦Windows⁩</value>
+  </data>
+  <data name="AudioDiagReady" xml:space="preserve">
+    <value>محرك الصوت ⁦WASAPI⁩ جاهز (بث منخفض التأخير ⁦48 kHz⁩)</value>
+  </data>
+  <data name="AudioDiagActive" xml:space="preserve">
+    <value>نشط: {0}
+{1} • {2} ⁦Hz⁩ • {3} ⁦ch⁩ • {4}-⁦bit⁩</value>
+  </data>
+  <data name="AudioDiagSelected" xml:space="preserve">
+    <value>المحدد: {0} ({1})</value>
+  </data>
+  <data name="AudioTypeMic" xml:space="preserve">
+    <value>ميكروفون</value>
+  </data>
+  <data name="AudioTypeLoopback" xml:space="preserve">
+    <value>صوت السماعات (النظام)</value>
+  </data>
+  <data name="AudioTypeSystemLoopback" xml:space="preserve">
+    <value>صوت النظام</value>
+  </data>
+  <data name="BtnTestSpeaker" xml:space="preserve">
+    <value>اختبار صوت السماعة</value>
+  </data>
+  <data name="BtnTestMic" xml:space="preserve">
+    <value>اختبار الميكروفون (3 ث)</value>
+  </data>
+  <data name="BtnTestMicSpeak" xml:space="preserve">
+    <value>تحدث ({0} ث)...</value>
+  </data>
+  <data name="BtnTestMicPlaying" xml:space="preserve">
+    <value>جارٍ التشغيل...</value>
+  </data>
+  <data name="LblFirewallDesc" xml:space="preserve">
+    <value>إذا تعذر اتصال الأجهزة الأخرى عبر ⁦Wi-Fi⁩، اسمح بمنفذ ⁦ScreenTask⁩ في جدار حماية ⁦Windows Defender⁩:</value>
+  </data>
+  <data name="BtnFirewallRule" xml:space="preserve">
+    <value>السماح بالمنفذ في جدار حماية ⁦Windows⁩ (مسؤول)</value>
+  </data>
+  <data name="GrpLogs" xml:space="preserve">
+    <value>سجل النشاط والاتصالات</value>
+  </data>
+  <data name="BtnCopyLog" xml:space="preserve">
+    <value>نسخ السجل</value>
+  </data>
+  <data name="BtnClearLog" xml:space="preserve">
+    <value>مسح السجل</value>
+  </data>
+  <data name="BtnReportIssue" xml:space="preserve">
+    <value>الإبلاغ عن خطأ...</value>
+  </data>
+  <data name="StatusReady" xml:space="preserve">
+    <value>● جاهز للبث</value>
+  </data>
+  <data name="StatusLiveFormat" xml:space="preserve">
+    <value>● مباشر: {0}</value>
+  </data>
+  <data name="StatusViewersSingular" xml:space="preserve">
+    <value>{0} مشاهد</value>
+  </data>
+  <data name="StatusViewersPlural" xml:space="preserve">
+    <value>{0} مشاهدين</value>
+  </data>
+  <data name="StatusViewersTooltip" xml:space="preserve">
+    <value>انقر لفتح تبويب المشاهدين المتصلين</value>
+  </data>
+  <data name="StatusAudioOn" xml:space="preserve">
+    <value>الصوت: يعمل</value>
+  </data>
+  <data name="StatusAudioOff" xml:space="preserve">
+    <value>الصوت: متوقف</value>
+  </data>
+  <data name="StatusCopyrightTooltip" xml:space="preserve">
+    <value>{0} • مجاني ومفتوح المصدر برخصة ⁦GPLv3⁩ • ⁦screentask.eslamx.com⁩</value>
+  </data>
+  <data name="PreviewLive" xml:space="preserve">
+    <value>● مباشر</value>
+  </data>
+  <data name="PreviewIdle" xml:space="preserve">
+    <value>● متوقف</value>
+  </data>
+  <data name="PreviewAudioActive" xml:space="preserve">
+    <value>الصوت: نشط</value>
+  </data>
+  <data name="PreviewAudioMuted" xml:space="preserve">
+    <value>الصوت: مكتوم</value>
+  </data>
+  <data name="CaptureSessionLocked" xml:space="preserve">
+    <value>🔒 شاشة المضيف مقفلة (البث متوقف مؤقتاً)</value>
+  </data>
+  <data name="DialogErrorTitle" xml:space="preserve">
+    <value>خطأ</value>
+  </data>
+  <data name="DialogInvalidAdapter" xml:space="preserve">
+    <value>يرجى اختيار محول شبكة صالح.</value>
+  </data>
+  <data name="DialogPinRequiredTitle" xml:space="preserve">
+    <value>رمز ⁦PIN⁩ مطلوب</value>
+  </data>
+  <data name="DialogPinRequiredMsg" xml:space="preserve">
+    <value>يرجى إدخال رمز ⁦PIN⁩ أو إلغاء تحديد خيار طلب رمز ⁦PIN⁩.</value>
+  </data>
+  <data name="DialogServerStartFailed" xml:space="preserve">
+    <value>فشل بدء الخادم: {0}</value>
+  </data>
+  <data name="DialogQrTitle" xml:space="preserve">
+    <value>امسح رمز ⁦QR⁩ للانضمام إلى البث – {0}</value>
+  </data>
+  <data name="DialogQrPin" xml:space="preserve">
+    <value>🔒 رمز ⁦PIN⁩ للجلسة: {0}</value>
+  </data>
+  <data name="DialogQrHint" xml:space="preserve">
+    <value>وجّه كاميرا هاتفك أو جهازك اللوحي نحو رمز ⁦QR⁩ أعلاه</value>
+  </data>
+  <data name="DialogClose" xml:space="preserve">
+    <value>إغلاق</value>
+  </data>
+  <data name="DialogFirewallActiveTitle" xml:space="preserve">
+    <value>قاعدة جدار الحماية مفعّلة</value>
+  </data>
+  <data name="DialogFirewallActiveMsg" xml:space="preserve">
+    <value>يسمح جدار حماية ⁦Windows Defender⁩ بالفعل بالاتصالات الواردة عبر منفذ ⁦TCP⁩ {0}.</value>
+  </data>
+  <data name="DialogFirewallAddedTitle" xml:space="preserve">
+    <value>تمت إضافة قاعدة جدار الحماية</value>
+  </data>
+  <data name="DialogFirewallAddedMsg" xml:space="preserve">
+    <value>تمت إضافة قاعدة جدار حماية ⁦Windows Defender⁩ لمنفذ ⁦TCP⁩ {0} بنجاح.</value>
+  </data>
+  <data name="DialogAboutTitle" xml:space="preserve">
+    <value>حول {0}</value>
+  </data>
+  <data name="DialogAboutBody" xml:space="preserve">
+    <value>{0}  (⁦v⁩{1})
+
+مشاركة شاشة محلية فورية دون إعداد
+عبر ⁦Wi-Fi⁩ أو الشبكة السلكية أو نقطة الاتصال.
+
+المؤلف:  ⁦Eslam Hamouda⁩
+الرخصة:  ⁦GNU General Public License v3.0⁩
+الموقع:  ⁦screentask.eslamx.com⁩
+الدعم:   {2}
+⁦GitHub⁩:  ⁦github.com/EslaMx7/ScreenTask⁩</value>
+  </data>
+  <data name="DialogUpdateTitle" xml:space="preserve">
+    <value>تحديث متوفر</value>
+  </data>
+  <data name="DialogUpdateMsg" xml:space="preserve">
+    <value>يتوفر إصدار أحدث من ⁦ScreenTask⁩ ({0})!
+هل تريد فتح صفحة التنزيل؟</value>
+  </data>
+  <data name="DialogUpToDateTitle" xml:space="preserve">
+    <value>التطبيق محدّث</value>
+  </data>
+  <data name="DialogUpToDateMsg" xml:space="preserve">
+    <value>أنت تستخدم أحدث إصدار من ⁦ScreenTask⁩ (⁦v⁩{0}).</value>
+  </data>
+  <data name="DialogUpdateCheckTitle" xml:space="preserve">
+    <value>التحقق من التحديثات</value>
+  </data>
+  <data name="DialogUpdateCheckFail" xml:space="preserve">
+    <value>تعذر التحقق من التحديثات الآن. يرجى التحقق من اتصال الإنترنت أو زيارة ⁦github.com/EslaMx7/ScreenTask/releases⁩.</value>
+  </data>
+  <data name="DialogExitConfirmTitle" xml:space="preserve">
+    <value>بث نشط – تأكيد الخروج</value>
+  </data>
+  <data name="DialogExitConfirmMsg" xml:space="preserve">
+    <value>⁦ScreenTask⁩ يبث حالياً بشكل مباشر.
+
+هل تريد إيقاف البث والخروج؟</value>
+  </data>
+  <data name="DialogLanguageRestartTitle" xml:space="preserve">
+    <value>مطلوب إعادة التشغيل</value>
+  </data>
+  <data name="DialogLanguageRestartIdleMsg" xml:space="preserve">
+    <value>تم حفظ اللغة. هل تريد إعادة تشغيل ⁦ScreenTask⁩ الآن لتطبيق اللغة الجديدة؟</value>
+  </data>
+  <data name="DialogLanguageRestartLiveMsg" xml:space="preserve">
+    <value>تم حفظ اللغة. أعد تشغيل ⁦ScreenTask⁩ بعد إيقاف البث لتطبيق اللغة الجديدة.</value>
+  </data>
+  <data name="DialogCrashFallbackTitle" xml:space="preserve">
+    <value>{0} – خطأ</value>
+  </data>
+  <data name="DialogCrashFallbackMsg" xml:space="preserve">
+    <value>حدث خطأ غير متوقع في {0}:
+
+{1}
+
+يرجى الإبلاغ عن المشكلة عبر {2} أو {3}.</value>
+  </data>
+  <data name="SourcePickerTitle" xml:space="preserve">
+    <value>اختيار مصدر الفيديو – {0}</value>
+  </data>
+  <data name="SourcePickerHeading" xml:space="preserve">
+    <value>اختر شاشة أو نافذة تطبيق لمشاركتها</value>
+  </data>
+  <data name="SourcePickerRefresh" xml:space="preserve">
+    <value>تحديث القائمة</value>
+  </data>
+  <data name="SourcePickerTabDisplays" xml:space="preserve">
+    <value>الشاشات</value>
+  </data>
+  <data name="SourcePickerTabWindows" xml:space="preserve">
+    <value>نوافذ التطبيقات</value>
+  </data>
+  <data name="SourcePickerSelectedNone" xml:space="preserve">
+    <value>المحدد: لا شيء</value>
+  </data>
+  <data name="SourcePickerSelectedFormat" xml:space="preserve">
+    <value>المحدد: {0}</value>
+  </data>
+  <data name="SourcePickerCancel" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="SourcePickerShare" xml:space="preserve">
+    <value>مشاركة المحدد</value>
+  </data>
+  <data name="SourceCardSelectedBadge" xml:space="preserve">
+    <value>✓ محدد</value>
+  </data>
+  <data name="SourceCardDisplayTitle" xml:space="preserve">
+    <value>الشاشة {0}</value>
+  </data>
+  <data name="SourceCardDisplayTitlePrimary" xml:space="preserve">
+    <value>الشاشة {0} (الأساسية)</value>
+  </data>
+  <data name="SourceCardPhysicalDisplay" xml:space="preserve">
+    <value>⁦{0}x{1}⁩ شاشة فعلية</value>
+  </data>
+  <data name="SourceCardVideoSource" xml:space="preserve">
+    <value>مصدر التقاط فيديو</value>
+  </data>
+  <data name="FeedbackTitle" xml:space="preserve">
+    <value>الإبلاغ عن خطأ أو اقتراح ميزة – {0}</value>
+  </data>
+  <data name="FeedbackCrashTitle" xml:space="preserve">
+    <value>خطأ غير متوقع – الإبلاغ عن تعطل ({0})</value>
+  </data>
+  <data name="FeedbackIntro" xml:space="preserve">
+    <value>ساعدنا في تحسين {0}! أرسل بلاغاً على ⁦GitHub⁩ (موصى به للتتبع المفتوح) أو أرسل بريداً إلى {1}.</value>
+  </data>
+  <data name="FeedbackGrpHeader" xml:space="preserve">
+    <value>1. نوع الملاحظة والملخص</value>
+  </data>
+  <data name="FeedbackLblType" xml:space="preserve">
+    <value>النوع:</value>
+  </data>
+  <data name="FeedbackRbBug" xml:space="preserve">
+    <value>الإبلاغ عن خطأ / مشكلة</value>
+  </data>
+  <data name="FeedbackRbFeature" xml:space="preserve">
+    <value>اقتراح ميزة / فكرة</value>
+  </data>
+  <data name="FeedbackLblTitle" xml:space="preserve">
+    <value>العنوان:</value>
+  </data>
+  <data name="FeedbackPlaceholderBug" xml:space="preserve">
+    <value>ملخص قصير للمشكلة (مثال: تقطع الصوت عند تبديل الشاشة)</value>
+  </data>
+  <data name="FeedbackPlaceholderFeature" xml:space="preserve">
+    <value>فكرة مختصرة للميزة (مثال: إضافة اختصار لتجميد أو استئناف البث)</value>
+  </data>
+  <data name="FeedbackGrpDetails" xml:space="preserve">
+    <value>2. الوصف والتفاصيل (قالب جاهز – قابل للتعديل)</value>
+  </data>
+  <data name="FeedbackGrpDiagnostics" xml:space="preserve">
+    <value>3. معلومات التشخيص (قابلة للتعديل – راجعها قبل الإرسال)</value>
+  </data>
+  <data name="FeedbackCbDiagnostics" xml:space="preserve">
+    <value>تضمين معلومات النظام وسجل الجلسة الأخيرة في التقرير</value>
+  </data>
+  <data name="FeedbackTip" xml:space="preserve">
+    <value>ملاحظة: النقر على إرسال عبر ⁦GitHub⁩ أو البريد ينسخ التقرير الكامل إلى الحافظة أيضاً.</value>
+  </data>
+  <data name="FeedbackBtnGitHub" xml:space="preserve">
+    <value>إرسال بلاغ على ⁦GitHub⁩</value>
+  </data>
+  <data name="FeedbackBtnEmail" xml:space="preserve">
+    <value>إرسال بريد إلكتروني</value>
+  </data>
+  <data name="FeedbackBtnCopy" xml:space="preserve">
+    <value>نسخ التقرير</value>
+  </data>
+  <data name="FeedbackStatusGitHubOk" xml:space="preserve">
+    <value>✓ تم فتح ⁦GitHub Issues⁩ في المتصفح (وتم نسخ التقرير الكامل إلى الحافظة).</value>
+  </data>
+  <data name="FeedbackStatusGitHubFail" xml:space="preserve">
+    <value>تعذر فتح المتصفح تلقائياً. تم نسخ التقرير إلى الحافظة — زر {0}</value>
+  </data>
+  <data name="FeedbackStatusEmailOk" xml:space="preserve">
+    <value>✓ تم فتح تطبيق البريد الافتراضي إلى {0} (وتم النسخ إلى الحافظة لبريد الويب).</value>
+  </data>
+  <data name="FeedbackStatusEmailFail" xml:space="preserve">
+    <value>لم يتم العثور على تطبيق بريد افتراضي. تم نسخ التقرير — ألصقه وأرسله إلى {0}.</value>
+  </data>
+  <data name="FeedbackStatusCopyOk" xml:space="preserve">
+    <value>✓ تم نسخ التقرير الكامل والتشخيص وعنوان {0} إلى الحافظة!</value>
+  </data>
+  <data name="FeedbackStatusCopyFail" xml:space="preserve">
+    <value>تعذر الوصول إلى حافظة النظام. يمكنك تحديد النص أعلاه ونسخه يدوياً.</value>
+  </data>
+</root>

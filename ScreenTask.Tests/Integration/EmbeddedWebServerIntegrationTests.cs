@@ -118,6 +118,23 @@ namespace ScreenTask.Tests.Integration
         }
 
         [Fact]
+        public async Task GetViewerI18nJs_ReturnsHttp200AndIncludesAllSevenLocales()
+        {
+            var res = await _http.GetAsync($"http://127.0.0.1:{_testPort}/viewer-i18n.js");
+
+            Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+            Assert.True(
+                res.Content.Headers.ContentType?.ToString().Contains("javascript") == true,
+                $"Expected javascript Content-Type, got: {res.Content.Headers.ContentType}");
+
+            var js = await res.Content.ReadAsStringAsync();
+            Assert.Contains("ScreenTaskI18n", js);
+            Assert.Contains("'zh-Hans'", js);
+            Assert.Contains("'zh-Hant'", js);
+            Assert.Contains("dir: 'rtl'", js);
+        }
+
+        [Fact]
         public async Task GetStatusApi_ReturnsValidJsonMetrics()
         {
             var res = await _http.GetAsync($"http://127.0.0.1:{_testPort}/api/status");
@@ -132,6 +149,8 @@ namespace ScreenTask.Tests.Integration
             Assert.Equal("2.1.0", root.GetProperty("version").GetString());
             Assert.True(root.TryGetProperty("viewers", out _));
             Assert.True(root.TryGetProperty("fps", out _));
+            Assert.True(root.TryGetProperty("language", out var langProp));
+            Assert.False(string.IsNullOrWhiteSpace(langProp.GetString()));
         }
 
         [Fact]
@@ -203,6 +222,7 @@ namespace ScreenTask.Tests.Integration
             var badJson = await badRes.Content.ReadAsStringAsync();
             using var badDoc = JsonDocument.Parse(badJson);
             Assert.False(badDoc.RootElement.GetProperty("success").GetBoolean());
+            Assert.Equal("invalid_pin", badDoc.RootElement.GetProperty("errorCode").GetString());
 
             // Test correct PIN
             var goodContent = new StringContent("{\"pin\":\"4321\"}", Encoding.UTF8, "application/json");
@@ -353,6 +373,7 @@ namespace ScreenTask.Tests.Integration
             var assembly = typeof(EmbeddedWebServer).Assembly;
             var resources = assembly.GetManifestResourceNames();
             Assert.Contains(resources, r => r.EndsWith(".WebServer.index.html", StringComparison.OrdinalIgnoreCase));
+            Assert.Contains(resources, r => r.EndsWith(".WebServer.viewer-i18n.js", StringComparison.OrdinalIgnoreCase));
             Assert.Contains(resources, r => r.EndsWith(".WebServer.viewer.js", StringComparison.OrdinalIgnoreCase));
             Assert.Contains(resources, r => r.EndsWith(".WebServer.viewer.css", StringComparison.OrdinalIgnoreCase));
         }

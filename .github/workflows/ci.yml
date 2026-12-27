@@ -24,8 +24,11 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore
 
-      - name: Verify JavaScript syntax (Web Viewer)
-        run: node -c ScreenTask/WebServer/viewer.js
+      - name: Verify Web Viewer syntax and i18n catalogs
+        run: |
+          node -c ScreenTask/WebServer/viewer-i18n.js
+          node -c ScreenTask/WebServer/viewer.js
+          node scripts/check-viewer-i18n.mjs
 
       - name: Build Release (Zero Warnings/Errors)
         run: dotnet build -c Release --no-restore
@@ -37,6 +40,29 @@ jobs:
         run: |
           dotnet publish ScreenTask/ScreenTask.csproj -c Release -r win-x64 --self-contained true `
             -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish/win-x64
+
+      - name: Verify Bundled Locales in Isolated Single-File Executable
+        shell: pwsh
+        run: |
+          $isolatedDir = Join-Path $env:RUNNER_TEMP "isolated-i18n-check"
+          if (Test-Path $isolatedDir) { Remove-Item -Recurse -Force $isolatedDir }
+          New-Item -ItemType Directory -Path $isolatedDir | Out-Null
+          Copy-Item "publish/win-x64/ScreenTask.exe" $isolatedDir
+          $stdout = Join-Path $isolatedDir "stdout.txt"
+          $stderr = Join-Path $isolatedDir "stderr.txt"
+          $proc = Start-Process -FilePath (Join-Path $isolatedDir "ScreenTask.exe") `
+            -ArgumentList "--verify-i18n" -Wait -PassThru `
+            -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          $outText = if (Test-Path $stdout) { Get-Content $stdout -Raw } else { "" }
+          $errText = if (Test-Path $stderr) { Get-Content $stderr -Raw } else { "" }
+          Write-Host "stdout: $outText"
+          if ($errText) { Write-Host "stderr: $errText" }
+          if ($proc.ExitCode -ne 0) {
+            throw "Single-file --verify-i18n failed with exit code $($proc.ExitCode)"
+          }
+          if ($outText -notmatch "i18n-ok:en,ar,de,es,fr,zh-Hans,zh-Hant") {
+            throw "Unexpected --verify-i18n output: $outText"
+          }
 
       - name: Upload ScreenTask Portable Binary Artifact
         uses: actions/upload-artifact@v4

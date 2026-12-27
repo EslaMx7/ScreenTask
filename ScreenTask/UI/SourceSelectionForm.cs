@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using ScreenTask.Core.Capture;
+using ScreenTask.Localization;
 
 namespace ScreenTask.UI
 {
@@ -66,36 +67,45 @@ namespace ScreenTask.UI
 
         private void InitializeCustomComponents()
         {
-            Text = $"Select Video Source – {Constants.AppDisplayName}";
-            Size = new Size(720, 520);
-            MinimumSize = new Size(520, 400);
+            Text = LocalizationService.Format(StringKeys.SourcePickerTitle, Constants.AppDisplayName);
+            Size = new Size(760, 520);
+            MinimumSize = new Size(560, 400);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.SizableToolWindow;
             MaximizeBox = true;
             MinimizeBox = false;
             Font = new Font("Segoe UI", 9F, FontStyle.Regular);
 
-            var panelTop = new Panel
+            var panelTop = new TableLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = 48,
+                AutoSize = true,
+                ColumnCount = 3,
+                RowCount = 1,
                 Padding = new Padding(12, 8, 12, 8)
             };
+            panelTop.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            panelTop.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            panelTop.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            panelTop.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
             var lblTitle = new Label
             {
-                Text = "Select a Screen or Application Window to Share",
+                Text = LocalizationService.Get(StringKeys.SourcePickerHeading),
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),
-                Location = new Point(12, 13),
-                AutoSize = true
+                Anchor = AnchorStyles.Left,
+                AutoSize = true,
+                Margin = new Padding(0, 4, 12, 4)
             };
 
             btnRefresh = new Button
             {
-                Text = "Refresh List",
-                Size = new Size(95, 28),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Location = new Point(ClientSize.Width - 260, 10),
+                Text = LocalizationService.Get(StringKeys.SourcePickerRefresh),
+                AutoSize = true,
+                MinimumSize = new Size(95, 28),
+                Padding = new Padding(8, 2, 8, 2),
+                Anchor = AnchorStyles.Right,
+                Margin = new Padding(0, 0, 10, 0),
                 UseVisualStyleBackColor = true
             };
             btnRefresh.Click += (s, e) =>
@@ -113,51 +123,63 @@ namespace ScreenTask.UI
 
             cbCaptureMouse = new CheckBox
             {
-                Text = "Show Mouse Cursor",
-                Size = new Size(145, 24),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Location = new Point(ClientSize.Width - 155, 12),
+                Text = LocalizationService.Get(StringKeys.CbCaptureMouse),
+                AutoSize = true,
+                Anchor = AnchorStyles.Right,
+                Margin = new Padding(0, 4, 0, 2),
                 Checked = true
             };
 
-            panelTop.Controls.Add(lblTitle);
-            panelTop.Controls.Add(btnRefresh);
-            panelTop.Controls.Add(cbCaptureMouse);
+            panelTop.Controls.Add(lblTitle, 0, 0);
+            panelTop.Controls.Add(btnRefresh, 1, 0);
+            panelTop.Controls.Add(cbCaptureMouse, 2, 0);
             Controls.Add(panelTop);
 
-            var panelBottom = new Panel
+            var panelBottom = new TableLayoutPanel
             {
                 Dock = DockStyle.Bottom,
-                Height = 48,
+                AutoSize = true,
+                ColumnCount = 3,
+                RowCount = 1,
                 Padding = new Padding(12, 8, 12, 8)
             };
+            panelBottom.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            panelBottom.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            panelBottom.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            panelBottom.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
             lblSelectedSource = new Label
             {
-                Text = "Selected: None",
+                Text = LocalizationService.Get(StringKeys.SourcePickerSelectedNone),
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-                Location = new Point(12, 15),
-                AutoSize = true
-            };
-
-            btnCancel = new Button
-            {
-                Text = "Cancel",
-                DialogResult = DialogResult.Cancel,
-                Size = new Size(88, 30),
-                Anchor = AnchorStyles.Bottom | AnchorStyles.Right,
-                Location = new Point(ClientSize.Width - 100, 9),
-                UseVisualStyleBackColor = true
+                Anchor = AnchorStyles.Left,
+                AutoEllipsis = true,
+                AutoSize = true,
+                Margin = new Padding(0, 6, 12, 4)
             };
 
             btnSelect = new Button
             {
-                Text = "Share Selected",
+                Text = LocalizationService.Get(StringKeys.SourcePickerShare),
                 DialogResult = DialogResult.OK,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-                Size = new Size(120, 30),
-                Anchor = AnchorStyles.Bottom | AnchorStyles.Right,
-                Location = new Point(ClientSize.Width - 228, 9),
+                AutoSize = true,
+                MinimumSize = new Size(120, 30),
+                Padding = new Padding(10, 2, 10, 2),
+                Anchor = AnchorStyles.Right,
+                Margin = new Padding(0, 0, 8, 0),
+                UseVisualStyleBackColor = true
+            };
+
+            btnCancel = new Button
+            {
+                Text = LocalizationService.Get(StringKeys.SourcePickerCancel),
+                DialogResult = DialogResult.Cancel,
+                AutoSize = true,
+                MinimumSize = new Size(88, 30),
+                Padding = new Padding(8, 2, 8, 2),
+                Anchor = AnchorStyles.Right,
+                Margin = new Padding(0),
                 UseVisualStyleBackColor = true
             };
 
@@ -177,9 +199,9 @@ namespace ScreenTask.UI
                 Close();
             };
 
-            panelBottom.Controls.Add(lblSelectedSource);
-            panelBottom.Controls.Add(btnSelect);
-            panelBottom.Controls.Add(btnCancel);
+            panelBottom.Controls.Add(lblSelectedSource, 0, 0);
+            panelBottom.Controls.Add(btnSelect, 1, 0);
+            panelBottom.Controls.Add(btnCancel, 2, 0);
             Controls.Add(panelBottom);
 
             tabControlSources = new TabControl
@@ -191,7 +213,7 @@ namespace ScreenTask.UI
 
             tabDisplays = new TabPage
             {
-                Text = "Monitors / Displays",
+                Text = LocalizationService.Get(StringKeys.SourcePickerTabDisplays),
                 Padding = new Padding(6),
                 UseVisualStyleBackColor = true
             };
@@ -206,7 +228,7 @@ namespace ScreenTask.UI
 
             tabWindows = new TabPage
             {
-                Text = "Application Windows",
+                Text = LocalizationService.Get(StringKeys.SourcePickerTabWindows),
                 Padding = new Padding(6),
                 UseVisualStyleBackColor = true
             };
@@ -226,6 +248,7 @@ namespace ScreenTask.UI
 
             AcceptButton = btnSelect;
             CancelButton = btnCancel;
+            LocalizationService.ApplyFormDirection(this);
         }
 
         public void PopulateSources(IReadOnlyList<ICaptureSource> sources, ICaptureSource? selectedSource = null)
@@ -321,8 +344,8 @@ namespace ScreenTask.UI
             }
 
             lblSelectedSource.Text = _selectedCard?.Source != null
-                ? $"Selected: {_selectedCard.Source.DisplayName}"
-                : "Selected: None";
+                ? LocalizationService.Format(StringKeys.SourcePickerSelectedFormat, _selectedCard.Source.DisplayName)
+                : LocalizationService.Get(StringKeys.SourcePickerSelectedNone);
         }
 
         private void TriggerThumbnailUpdate()

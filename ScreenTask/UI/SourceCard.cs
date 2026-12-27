@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 using ScreenTask.Core.Capture;
+using ScreenTask.Localization;
 
 namespace ScreenTask.UI
 {
@@ -97,6 +98,7 @@ namespace ScreenTask.UI
             {
                 BackColor = Color.FromArgb(24, 24, 28),
                 Location = new Point(4, 4),
+                RightToLeft = RightToLeft.No,
                 Size = new Size(200, 106),
                 SizeMode = PictureBoxSizeMode.Zoom,
                 TabStop = false
@@ -111,7 +113,7 @@ namespace ScreenTask.UI
                 ForeColor = SystemColors.HighlightText,
                 Location = new Point(4, 4),
                 Padding = new Padding(3, 1, 3, 1),
-                Text = "✓ Selected",
+                Text = LocalizationService.Get(StringKeys.SourceCardSelectedBadge),
                 Visible = false
             };
             pnlInner.Controls.Add(lblSelectedBadge);
@@ -172,18 +174,19 @@ namespace ScreenTask.UI
             }
             else if (source is ScreenCaptureSource scrSrc)
             {
-                int idx = scrSrc.ScreenIndex;
-                string primaryStr = scrSrc.IsPrimary ? "(Primary)" : "";
-                lblTitle.Text = $"Display {idx + 1} {primaryStr}".Trim();
+                int idx = scrSrc.ScreenIndex + 1;
+                lblTitle.Text = scrSrc.IsPrimary
+                    ? LocalizationService.Format(StringKeys.SourceCardDisplayTitlePrimary, idx)
+                    : LocalizationService.Format(StringKeys.SourceCardDisplayTitle, idx);
 
                 var bounds = scrSrc.Bounds;
-                lblSub.Text = $"{bounds.Width}x{bounds.Height} Physical Display";
+                lblSub.Text = LocalizationService.Format(StringKeys.SourceCardPhysicalDisplay, bounds.Width, bounds.Height);
                 picIcon.Image = CreateDisplayIconBitmap();
             }
             else
             {
                 lblTitle.Text = source.DisplayName;
-                lblSub.Text = "Video Capture Source";
+                lblSub.Text = LocalizationService.Get(StringKeys.SourceCardVideoSource);
                 picIcon.Image = CreateDisplayIconBitmap();
             }
         }

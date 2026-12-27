@@ -33,6 +33,62 @@
   const btnSubmitPin = document.getElementById('btnSubmitPin');
   const audioBanner = document.getElementById('audioBanner');
   const themeToggle = document.getElementById('themeToggle');
+  const langSelect = document.getElementById('langSelect');
+
+  // i18n helper (powered by /viewer-i18n.js)
+  const i18n = window.ScreenTaskI18n;
+  const t = (key, params) => (i18n ? i18n.t(key, params) : key);
+  let langSource = 'default';
+  let overlayState = 'connecting'; // 'connecting' | 'disconnected'
+  let audioStreamState = 'waiting'; // 'waiting' | 'streaming' | 'idle'
+  let hasReceivedVideoFrame = false;
+  let lastSourceName = '';
+  let lastAudioEnabled = false;
+  let pinErrorKey = 'pinErrorInvalid';
+  let isSubmittingPin = false;
+
+  function applyLanguageToPage(code, source) {
+    if (!i18n) return;
+    i18n.setLanguage(code);
+    if (source) langSource = source;
+    i18n.applyTranslations(document);
+    refreshDynamicTranslations();
+  }
+
+  function refreshDynamicTranslations() {
+    if (lastSourceName) {
+      const sourceLabel = document.getElementById('sourceLabel');
+      if (sourceLabel) sourceLabel.textContent = lastSourceName;
+    }
+    if (!hasReceivedVideoFrame && resolutionDisplay) {
+      resolutionDisplay.textContent = t('connecting');
+    }
+    if (overlayState === 'disconnected') {
+      overlayTitle.textContent = t('disconnectedTitle');
+      overlayDesc.textContent = t('disconnectedDesc');
+    } else {
+      overlayTitle.textContent = t('connectingTitle');
+      overlayDesc.textContent = t('connectingDesc');
+    }
+    if (audioStreamStatus) {
+      if (audioStreamState === 'streaming') {
+        audioStreamStatus.textContent = t('audioStatusStreaming');
+      } else if (audioStreamState === 'idle') {
+        audioStreamStatus.textContent = t('audioStatusIdle');
+      } else {
+        audioStreamStatus.textContent = t('audioStatusWaiting');
+      }
+    }
+    if (btnSubmitPin) {
+      btnSubmitPin.textContent = isSubmittingPin ? t('pinVerifying') : t('pinSubmit');
+    }
+    if (pinError && pinError.style.display !== 'none' && pinErrorKey) {
+      pinError.textContent = t(pinErrorKey);
+    }
+    updateAudioBtn();
+    updateAudioInfoUi();
+    updateFullscreenBtn(isFullscreenActive());
+  }
 
   // State
   let wsVideo = null;
@@ -169,19 +225,21 @@
     if (isAudioMuted) {
       if (btnAudio) {
         btnAudio.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"></line><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>`;
-        btnAudio.title = "Unmute Audio";
+        btnAudio.title = t('unmuteAudio');
+        btnAudio.setAttribute('aria-label', t('unmuteAudio'));
       }
       if (btnToggleAudioModal) {
-        btnToggleAudioModal.textContent = "🔊 Unmute Audio";
+        btnToggleAudioModal.textContent = t('unmuteAudioBtn');
         btnToggleAudioModal.classList.remove('btn-primary');
       }
     } else {
       if (btnAudio) {
         btnAudio.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>`;
-        btnAudio.title = "Mute Audio";
+        btnAudio.title = t('muteAudio');
+        btnAudio.setAttribute('aria-label', t('muteAudio'));
       }
       if (btnToggleAudioModal) {
-        btnToggleAudioModal.textContent = "🔇 Mute Audio";
+        btnToggleAudioModal.textContent = t('muteAudioBtn');
         btnToggleAudioModal.classList.add('btn-primary');
       }
     }
@@ -189,8 +247,12 @@
 
   function updateAudioInfoUi() {
     if (audioFormatInfo) {
-      const ch = audioChannels === 1 ? 'Mono' : audioChannels === 2 ? 'Stereo' : `${audioChannels} ch`;
-      const fmtName = audioBitsPerSample === 32 ? '32-bit Float' : '16-bit PCM';
+      const ch = audioChannels === 1
+        ? t('audioFormatMono')
+        : audioChannels === 2
+          ? t('audioFormatStereo')
+          : t('audioFormatChannels', { count: audioChannels });
+      const fmtName = audioBitsPerSample === 32 ? t('audioFormatFloat') : t('audioFormatPcm');
       audioFormatInfo.textContent = `${audioSampleRate} Hz, ${fmtName} (${ch})`;
     }
   }
@@ -200,7 +262,8 @@
     if (audioMeterBar) audioMeterBar.style.width = `${pct}%`;
     if (audioLevelPct) audioLevelPct.textContent = `${pct}%`;
     if (audioStreamStatus) {
-      audioStreamStatus.textContent = "🟢 Streaming Audio";
+      audioStreamState = 'streaming';
+      audioStreamStatus.textContent = t('audioStatusStreaming');
       audioStreamStatus.style.color = "var(--success)";
     }
 
@@ -209,7 +272,8 @@
       if (audioMeterBar) audioMeterBar.style.width = '0%';
       if (audioLevelPct) audioLevelPct.textContent = '0%';
       if (audioStreamStatus && (performance.now() - lastAudioPacketTime > 1500)) {
-        audioStreamStatus.textContent = "⚪ Idle / Silent";
+        audioStreamState = 'idle';
+        audioStreamStatus.textContent = t('audioStatusIdle');
         audioStreamStatus.style.color = "var(--text-muted)";
       }
     }, 250);
@@ -437,6 +501,7 @@
         const blob = new Blob([frameBytes], { type: 'image/jpeg' });
         try {
           const bitmap = await createImageBitmap(blob);
+          hasReceivedVideoFrame = true;
           if (canvas.width !== bitmap.width || canvas.height !== bitmap.height) {
             canvas.width = bitmap.width;
             canvas.height = bitmap.height;
@@ -490,9 +555,10 @@
       if (e.code === 1008 || e.code === 4001) {
         showPinModal();
       } else {
+        overlayState = 'disconnected';
         overlay.classList.remove('hidden');
-        overlayTitle.textContent = "Host Disconnected";
-        overlayDesc.textContent = "ScreenTask server was stopped or connection was lost. Reconnecting...";
+        overlayTitle.textContent = t('disconnectedTitle');
+        overlayDesc.textContent = t('disconnectedDesc');
         wakeControls();
         setTimeout(async () => {
           const ok = await checkServerStatus();
@@ -654,13 +720,13 @@
     if (!btnFullscreen) return;
     if (isFullscreen) {
       btnFullscreen.innerHTML = EXIT_FS_ICON;
-      btnFullscreen.title = 'Exit Fullscreen';
-      btnFullscreen.setAttribute('aria-label', 'Exit Fullscreen');
+      btnFullscreen.title = t('exitFullscreen');
+      btnFullscreen.setAttribute('aria-label', t('exitFullscreen'));
       btnFullscreen.setAttribute('aria-pressed', 'true');
     } else {
       btnFullscreen.innerHTML = ENTER_FS_ICON;
-      btnFullscreen.title = 'Enter Fullscreen';
-      btnFullscreen.setAttribute('aria-label', 'Enter Fullscreen');
+      btnFullscreen.title = t('enterFullscreen');
+      btnFullscreen.setAttribute('aria-label', t('enterFullscreen'));
       btnFullscreen.setAttribute('aria-pressed', 'false');
     }
     sendTelemetry();
@@ -839,7 +905,7 @@
       // Not ready yet: start priming and ask for a second tap. Calling
       // webkitEnterFullscreen() later from an event would lose the gesture.
       primeVideoProxy();
-      showToast('⏳ Getting fullscreen ready. Tap fullscreen again.');
+      showToast(t('toastFullscreenReady'));
       return;
     }
 
@@ -1116,7 +1182,7 @@
         panY = 0;
       }
       applyTransform();
-      showToast(scale > 1 ? "🔍 Zoom 200%" : "🔍 Zoom Reset (100%)");
+      showToast(scale > 1 ? t('toastZoomPercent', { percent: 200 }) : t('toastZoomReset'));
     }
     lastTapTime = currentTime;
   });
@@ -1132,8 +1198,9 @@
     if (!enteredPin) return;
 
     if (pinError) pinError.style.display = 'none';
+    isSubmittingPin = true;
     btnSubmitPin.disabled = true;
-    btnSubmitPin.textContent = 'Verifying...';
+    btnSubmitPin.textContent = t('pinVerifying');
 
     try {
       const res = await fetch('/api/auth', {
@@ -1147,26 +1214,31 @@
         localStorage.setItem('st_pin', pin);
         pinModal.classList.add('hidden');
         scheduleIdleHide();
+        isSubmittingPin = false;
         btnSubmitPin.disabled = false;
-        btnSubmitPin.textContent = 'Connect to Stream';
+        btnSubmitPin.textContent = t('pinSubmit');
         connect();
       } else {
         if (pinError) {
-          pinError.textContent = data.message || 'Incorrect PIN code. Please try again.';
+          pinErrorKey = data.errorCode === 'invalid_pin' || !data.message ? 'pinErrorInvalid' : '';
+          pinError.textContent = pinErrorKey ? t(pinErrorKey) : data.message;
           pinError.style.display = 'block';
         }
         pinInput.focus();
         pinInput.select();
+        isSubmittingPin = false;
         btnSubmitPin.disabled = false;
-        btnSubmitPin.textContent = 'Connect to Stream';
+        btnSubmitPin.textContent = t('pinSubmit');
       }
     } catch (e) {
       if (pinError) {
-        pinError.textContent = 'Connection error. Please try again.';
+        pinErrorKey = 'pinErrorConnection';
+        pinError.textContent = t('pinErrorConnection');
         pinError.style.display = 'block';
       }
+      isSubmittingPin = false;
       btnSubmitPin.disabled = false;
-      btnSubmitPin.textContent = 'Connect to Stream';
+      btnSubmitPin.textContent = t('pinSubmit');
     }
   }
 
@@ -1191,6 +1263,12 @@
       const res = await fetch('/api/status');
       if (!res.ok) return true;
       const status = await res.json();
+      if (i18n && langSource === 'default' && status.language) {
+        const matchedHost = i18n.matchSingleTag(status.language);
+        if (matchedHost) {
+          applyLanguageToPage(matchedHost, 'host');
+        }
+      }
       if (status.audioEnabled && isAudioMuted) {
         if (audioBanner) audioBanner.style.display = 'flex';
       }
@@ -1236,9 +1314,6 @@
     }, 3000);
   }
 
-  let lastSourceName = '';
-  let lastAudioEnabled = false;
-
   async function pollStatus() {
     if (!isConnected) return;
     try {
@@ -1247,7 +1322,7 @@
         const data = await res.json();
         if (data.sourceName && data.sourceName !== lastSourceName) {
           if (lastSourceName !== '') {
-            showToast(`🖥️ Host switched to: ${data.sourceName}`);
+            showToast(t('toastHostSwitched', { source: data.sourceName }));
           }
           lastSourceName = data.sourceName;
           const sourceLabel = document.getElementById('sourceLabel');
@@ -1257,7 +1332,7 @@
         if (data.audioEnabled !== undefined && data.audioEnabled !== lastAudioEnabled) {
           if (data.audioEnabled && isAudioMuted) {
             if (audioBanner) audioBanner.style.display = 'flex';
-            showToast("🔊 Stream has audio. Tap banner to listen.");
+            showToast(t('toastAudioAvailable'));
           }
           lastAudioEnabled = data.audioEnabled;
         }
@@ -1270,7 +1345,7 @@
   // One-click Screenshot Capture
   function takeScreenshot() {
     if (!canvas || canvas.width === 0 || canvas.height === 0) {
-      showToast('⚠️ No video frame to capture');
+      showToast(t('toastNoVideoFrame'));
       return;
     }
     try {
@@ -1281,7 +1356,7 @@
 
       canvas.toBlob((blob) => {
         if (!blob) {
-          showToast('⚠️ Failed to export screenshot');
+          showToast(t('toastScreenshotFailed'));
           return;
         }
         const url = URL.createObjectURL(blob);
@@ -1292,10 +1367,10 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast(`📸 Screenshot saved: ${filename}`);
+        showToast(t('toastScreenshotSaved', { filename }));
       }, 'image/png');
     } catch (e) {
-      showToast('⚠️ Screenshot error: ' + (e.message || 'unknown'));
+      showToast(t('toastScreenshotError', { error: e.message || 'unknown' }));
     }
   }
 
@@ -1304,7 +1379,7 @@
   // Keyboard Shortcuts (F = Fullscreen, M = Mute, Esc = Exit Immersive / Zoom Reset, 0 = Zoom Reset, +/- = Zoom, S = Screenshot)
   window.addEventListener('keydown', (e) => {
     const activeEl = document.activeElement;
-    if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA')) {
+    if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT')) {
       return;
     }
 
@@ -1319,7 +1394,7 @@
       isAudioMuted = !isAudioMuted;
       updateAudioBtn();
       if (!isAudioMuted && audioBanner) audioBanner.style.display = 'none';
-      showToast(isAudioMuted ? "🔇 Audio Muted" : "🔊 Audio Unmuted");
+      showToast(isAudioMuted ? t('toastAudioMuted') : t('toastAudioUnmuted'));
     } else if (!hasModifier && (e.key === 's' || e.key === 'S')) {
       e.preventDefault();
       takeScreenshot();
@@ -1333,7 +1408,7 @@
         panX = 0;
         panY = 0;
         applyTransform();
-        showToast("🔍 Zoom Reset (100%)");
+        showToast(t('toastZoomReset'));
       }
     } else if (!hasModifier && e.key === '0') {
       if (scale > 1) {
@@ -1342,13 +1417,13 @@
         panX = 0;
         panY = 0;
         applyTransform();
-        showToast("🔍 Zoom Reset (100%)");
+        showToast(t('toastZoomReset'));
       }
     } else if (e.key === '+' || e.key === '=') {
       e.preventDefault();
       scale = Math.min(5, scale + 0.25);
       applyTransform();
-      showToast(`🔍 Zoom ${Math.round(scale * 100)}%`);
+      showToast(t('toastZoomPercent', { percent: Math.round(scale * 100) }));
     } else if (e.key === '-' || e.key === '_') {
       e.preventDefault();
       scale = Math.max(1, scale - 0.25);
@@ -1357,8 +1432,22 @@
         panY = 0;
       }
       applyTransform();
-      showToast(`🔍 Zoom ${Math.round(scale * 100)}%`);
+      showToast(t('toastZoomPercent', { percent: Math.round(scale * 100) }));
     }
+  });
+
+  // Language Initializer (runs after all constants and state bindings are initialized)
+  if (i18n) {
+    const savedLang = localStorage.getItem('st-lang');
+    const browserLangs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+    const resolved = i18n.resolvePreferredLanguage(savedLang, browserLangs, null);
+    applyLanguageToPage(resolved.code, resolved.source);
+  }
+
+  langSelect?.addEventListener('change', (e) => {
+    const chosen = e.target.value;
+    localStorage.setItem('st-lang', chosen);
+    applyLanguageToPage(chosen, 'saved');
   });
 
   btnSubmitPin?.addEventListener('click', submitPin);

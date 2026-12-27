@@ -116,6 +116,26 @@ header {
   gap: 0.75rem;
 }
 
+.lang-select {
+  min-height: 38px;
+  padding: 0.35rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--surface-border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.lang-select:hover,
+.lang-select:focus {
+  border-color: var(--accent);
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -269,6 +289,11 @@ header {
   display: none;
   z-index: 5;
   transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+[dir="rtl"] .zoom-hud {
+  right: auto;
+  left: calc(1rem + env(safe-area-inset-left, 0px));
 }
 
 /* Toast Notifications */
@@ -517,6 +542,12 @@ body.fs-active.fs-idle .floating-toolbar {
     min-height: 42px;
     min-width: 42px;
     padding: 0.45rem 0.65rem;
+  }
+  .lang-select {
+    min-height: 42px;
+    padding: 0.3rem 0.45rem;
+    font-size: 0.8rem;
+    max-width: 96px;
   }
   .floating-toolbar {
     bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));

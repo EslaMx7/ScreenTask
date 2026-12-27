@@ -24,6 +24,7 @@ namespace ScreenTask.Tests.Core
             Assert.Equal("", settings.SelectedAudioDeviceId);
             Assert.False(settings.IsAutoStartServerEnabled);
             Assert.False(settings.IsStartMinimizedEnabled);
+            Assert.Equal("auto", settings.Language);
         }
 
         [Fact]
@@ -43,7 +44,8 @@ namespace ScreenTask.Tests.Core
                 IsCloseToTrayEnabled = false,
                 SelectedAudioDeviceId = "audio-dev-loopback-01",
                 IsAutoStartServerEnabled = true,
-                IsStartMinimizedEnabled = true
+                IsStartMinimizedEnabled = true,
+                Language = "zh-Hans"
             };
 
             var serializer = new XmlSerializer(typeof(AppSettings));
@@ -68,6 +70,7 @@ namespace ScreenTask.Tests.Core
             Assert.Equal(original.SelectedAudioDeviceId, deserialized.SelectedAudioDeviceId);
             Assert.True(deserialized.IsAutoStartServerEnabled);
             Assert.True(deserialized.IsStartMinimizedEnabled);
+            Assert.Equal("zh-Hans", deserialized.Language);
         }
 
         [Fact]
@@ -103,6 +106,7 @@ namespace ScreenTask.Tests.Core
             Assert.True(deserialized.IsCloseToTrayEnabled);
             Assert.True(deserialized.IsMinimizeToTrayEnabled);
             Assert.Equal("", deserialized.SelectedAudioDeviceId);
+            Assert.Equal("auto", deserialized.Language);
         }
 
         [Fact]
@@ -172,6 +176,34 @@ namespace ScreenTask.Tests.Core
             using var writer = new StringWriter();
             serializer.Serialize(writer, settings);
             Assert.DoesNotContain("AllowPublicAccess", writer.ToString());
+        }
+
+        [Fact]
+        public void LoadStartupLanguage_ReadsSavedLanguageAndFallsBackToAutoWhenMissingOrInvalid()
+        {
+            string tempFile = Path.Combine(Path.GetTempPath(), $"screentask_lang_{System.Guid.NewGuid():N}.xml");
+            try
+            {
+                Assert.Equal("auto", AppSettings.LoadStartupLanguage(tempFile));
+
+                File.WriteAllText(tempFile, """
+                    <?xml version="1.0" encoding="utf-8"?>
+                    <AppSettings>
+                      <Language>ar</Language>
+                    </AppSettings>
+                    """);
+                Assert.Equal("ar", AppSettings.LoadStartupLanguage(tempFile));
+
+                File.WriteAllText(tempFile, "<not valid xml");
+                Assert.Equal("auto", AppSettings.LoadStartupLanguage(tempFile));
+            }
+            finally
+            {
+                if (File.Exists(tempFile))
+                {
+                    File.Delete(tempFile);
+                }
+            }
         }
     }
 }

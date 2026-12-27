@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
+using ScreenTask.Localization;
 
 namespace ScreenTask.UI
 {
@@ -52,7 +53,9 @@ namespace ScreenTask.UI
                 _isLive = value;
                 if (lblLiveBadge != null)
                 {
-                    lblLiveBadge.Text = value ? "● LIVE" : "● IDLE";
+                    lblLiveBadge.Text = value
+                        ? LocalizationService.Get(StringKeys.PreviewLive)
+                        : LocalizationService.Get(StringKeys.PreviewIdle);
                     lblLiveBadge.ForeColor = value ? Color.Red : Color.Silver;
                 }
             }
@@ -88,6 +91,7 @@ namespace ScreenTask.UI
             this.BackColor = Color.Black;
             this.Font = new Font("Segoe UI", 8.5F);
             this.Name = "monitorPreview";
+            this.RightToLeft = RightToLeft.No;
 
             picPreview = new PictureBox
             {
@@ -121,7 +125,7 @@ namespace ScreenTask.UI
                 Location = new Point(Math.Max(10, Width - 60), 8),
                 Padding = new Padding(4, 2, 4, 2),
                 Parent = picPreview,
-                Text = "● IDLE"
+                Text = LocalizationService.Get(StringKeys.PreviewIdle)
             };
 
             lblAudioInfo = new Label
@@ -135,7 +139,7 @@ namespace ScreenTask.UI
                 Location = new Point(8, Math.Max(10, Height - 24)),
                 Padding = new Padding(4, 2, 4, 2),
                 Parent = picPreview,
-                Text = "Audio: Muted"
+                Text = LocalizationService.Get(StringKeys.PreviewAudioMuted)
             };
 
             lblFps = new Label

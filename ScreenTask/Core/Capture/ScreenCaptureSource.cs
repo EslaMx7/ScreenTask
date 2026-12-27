@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using ScreenTask.Localization;
 
 namespace ScreenTask.Core.Capture
 {
@@ -91,9 +92,16 @@ namespace ScreenTask.Core.Capture
                 g.Clear(Color.FromArgb(20, 24, 39)); // Slate dark background
                 using var brush = new SolidBrush(Color.White);
                 using var font = new Font("Segoe UI", 18, FontStyle.Bold);
-                var text = "🔒 Host Screen Locked (Stream Paused)";
-                var size = g.MeasureString(text, font);
-                g.DrawString(text, font, brush, (width - size.Width) / 2, (height - size.Height) / 2);
+                var text = LocalizationService.Get(StringKeys.CaptureSessionLocked);
+                using var format = new StringFormat
+                {
+                    Alignment = StringAlignment.Center,
+                    LineAlignment = StringAlignment.Center,
+                    FormatFlags = LocalizationService.IsRightToLeft()
+                        ? StringFormatFlags.DirectionRightToLeft
+                        : 0
+                };
+                g.DrawString(text, font, brush, new RectangleF(0, 0, width, height), format);
             }
             return bmp;
         }
