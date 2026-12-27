@@ -1,6 +1,5 @@
 using System;
 using System.Drawing;
-using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace ScreenTask.Core.Capture
@@ -8,31 +7,6 @@ namespace ScreenTask.Core.Capture
     public class ScreenCaptureSource : ICaptureSource
     {
         private readonly int _screenIndex;
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct CURSORINFO
-        {
-            public int cbSize;
-            public int flags;
-            public IntPtr hCursor;
-            public POINTAPI ptScreenPos;
-        }
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct POINTAPI
-        {
-            public int x;
-            public int y;
-        }
-
-        [DllImport("user32.dll")]
-        private static extern bool GetCursorInfo(out CURSORINFO pci);
-
-        [DllImport("user32.dll", SetLastError = true)]
-        private static extern bool DrawIconEx(IntPtr hdc, int xLeft, int yTop, IntPtr hIcon, int cxWidth, int cyHeight, int istepIfAniCur, IntPtr hbrFlickerFreeDraw, int diFlags);
-
-        private const int CURSOR_SHOWING = 0x0001;
-        private const int DI_NORMAL = 0x0003;
 
         public ScreenCaptureSource(int screenIndex = 0)
         {
@@ -86,48 +60,26 @@ namespace ScreenTask.Core.Capture
             if (bounds.Width <= 0 || bounds.Height <= 0)
                 return null;
 
+            Bitmap? bitmap = null;
             try
             {
-                var bitmap = new Bitmap(bounds.Width, bounds.Height);
+                bitmap = new Bitmap(bounds.Width, bounds.Height);
                 using (var g = Graphics.FromImage(bitmap))
                 {
                     g.CopyFromScreen(bounds.Location, Point.Empty, bounds.Size);
 
                     if (captureCursor)
                     {
-                        DrawCursor(g, bounds);
+                        CursorOverlay.DrawCursor(g, bounds);
                     }
                 }
                 return bitmap;
             }
             catch (Exception)
             {
+                bitmap?.Dispose();
                 // Happens when desktop session is locked (Win+L) or screen saver / UAC desktop
                 return CreateSessionLockedBitmap(bounds.Width, bounds.Height);
-            }
-        }
-
-        private static void DrawCursor(Graphics g, Rectangle bounds)
-        {
-            try
-            {
-                var pci = new CURSORINFO { cbSize = Marshal.SizeOf<CURSORINFO>() };
-                if (GetCursorInfo(out pci) && pci.flags == CURSOR_SHOWING && pci.hCursor != IntPtr.Zero)
-                {
-                    var hdc = g.GetHdc();
-                    try
-                    {
-                        DrawIconEx(hdc, pci.ptScreenPos.x - bounds.X, pci.ptScreenPos.y - bounds.Y, pci.hCursor, 0, 0, 0, IntPtr.Zero, DI_NORMAL);
-                    }
-                    finally
-                    {
-                        g.ReleaseHdc();
-                    }
-                }
-            }
-            catch
-            {
-                // Silently ignore cursor render errors
             }
         }
 
