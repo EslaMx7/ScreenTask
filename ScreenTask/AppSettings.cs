@@ -49,6 +49,20 @@ namespace ScreenTask
             set => PinCode = value;
         }
 
-        public bool AllowPublicAccess { get; set; } = true;
+        // Legacy v2.0/v2.1 property migrated to IP = "0.0.0.0" ("All adapters") on load and omitted on new saves.
+        [XmlElement("AllowPublicAccess")]
+        public bool? LegacyAllowPublicAccess { get; set; }
+
+        public bool ShouldSerializeLegacyAllowPublicAccess() => false;
+
+        public void MigrateLegacySettings()
+        {
+            if (LegacyAllowPublicAccess == true)
+            {
+                IP = Core.Network.NetworkHelper.AllAdaptersIp;
+            }
+
+            LegacyAllowPublicAccess = null;
+        }
     }
 }

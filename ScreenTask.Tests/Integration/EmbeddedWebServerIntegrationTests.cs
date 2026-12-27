@@ -1,14 +1,18 @@
 using System;
 using System.Diagnostics;
 using System.Drawing;
+using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Net.Sockets;
 using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using ScreenTask.Core.Capture;
+using ScreenTask.Core.Network;
 using ScreenTask.Core.Streaming;
 using ScreenTask.WebServer;
 using Xunit;
@@ -351,6 +355,149 @@ namespace ScreenTask.Tests.Integration
             Assert.Contains(resources, r => r.EndsWith(".WebServer.index.html", StringComparison.OrdinalIgnoreCase));
             Assert.Contains(resources, r => r.EndsWith(".WebServer.viewer.js", StringComparison.OrdinalIgnoreCase));
             Assert.Contains(resources, r => r.EndsWith(".WebServer.viewer.css", StringComparison.OrdinalIgnoreCase));
+        }
+
+        [Fact]
+        public void ResolveListenAddresses_ReturnsExpectedEndpointsForSelectedLoopbackAndAllAdapters()
+        {
+            var specific = EmbeddedWebServer.ResolveListenAddresses("192.168.1.50");
+            Assert.Equal(2, specific.Count);
+            Assert.Equal(IPAddress.Parse("192.168.1.50"), specific[0]);
+            Assert.Equal(IPAddress.Loopback, specific[1]);
+
+            var loopback = EmbeddedWebServer.ResolveListenAddresses("127.0.0.1");
+            Assert.Equal(new[] { IPAddress.Loopback }, loopback);
+
+            var allAdapters = EmbeddedWebServer.ResolveListenAddresses(NetworkHelper.AllAdaptersIp);
+            Assert.Equal(new[] { IPAddress.Any }, allAdapters);
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("   ")]
+        [InlineData("not-an-ip")]
+        [InlineData("::1")]
+        [InlineData("fe80::1")]
+        public async Task StartAsync_InvalidOrIpv6Address_ThrowsArgumentExceptionAndLeavesStopped(string invalidIp)
+        {
+            using var broadcaster = new StreamBroadcaster(75);
+            using var engine = new ScreenCaptureEngine(broadcaster);
+            await using var server = new EmbeddedWebServer(broadcaster, engine);
+
+            await Assert.ThrowsAsync<ArgumentException>(() => server.StartAsync(invalidIp, 0));
+            Assert.False(server.IsRunning);
+            Assert.Empty(server.BoundAddresses);
+        }
+
+        [Fact]
+        public async Task StartAsync_LoopbackOnlyMode_BindsLoopbackAndRejectsOtherAdapters()
+        {
+            using var broadcaster = new StreamBroadcaster(75);
+            using var engine = new ScreenCaptureEngine(broadcaster);
+            await using var server = new EmbeddedWebServer(broadcaster, engine);
+
+            await server.StartAsync("127.0.0.1", 0);
+
+            Assert.True(server.IsRunning);
+            Assert.False(server.IsListeningOnAllAdapters);
+            Assert.Equal("127.0.0.1", server.BindIp);
+            Assert.Equal("127.0.0.1", server.HostIp);
+            Assert.True(server.Port > 0);
+            Assert.Single(server.BoundAddresses);
+            Assert.Equal($"http://127.0.0.1:{server.Port}", server.BoundAddresses[0]);
+
+            var okResponse = await _http.GetAsync($"http://127.0.0.1:{server.Port}/api/status");
+            Assert.Equal(HttpStatusCode.OK, okResponse.StatusCode);
+
+            var otherLanIp = NetworkHelper.GetAvailableAdapters()
+                .FirstOrDefault(a => a.IpAddress != "127.0.0.1" && a.IpAddress != NetworkHelper.AllAdaptersIp)?.IpAddress;
+            if (otherLanIp != null)
+            {
+                using var shortTimeoutClient = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
+                await Assert.ThrowsAnyAsync<Exception>(() =>
+                    shortTimeoutClient.GetAsync($"http://{otherLanIp}:{server.Port}/api/status"));
+            }
+        }
+
+        [Fact]
+        public async Task StartAsync_SelectedLanAdapter_BindsChosenIpAndLoopbackNotAny()
+        {
+            var lanAdapter = NetworkHelper.GetAvailableAdapters()
+                .FirstOrDefault(a => a.IpAddress != "127.0.0.1" && a.IpAddress != NetworkHelper.AllAdaptersIp);
+            if (lanAdapter == null)
+            {
+                return;
+            }
+
+            using var broadcaster = new StreamBroadcaster(75);
+            using var engine = new ScreenCaptureEngine(broadcaster);
+            await using var server = new EmbeddedWebServer(broadcaster, engine);
+
+            await server.StartAsync(lanAdapter.IpAddress, 0);
+
+            Assert.True(server.IsRunning);
+            Assert.False(server.IsListeningOnAllAdapters);
+            Assert.Equal(lanAdapter.IpAddress, server.BindIp);
+            Assert.Equal(lanAdapter.IpAddress, server.HostIp);
+            Assert.True(server.Port > 0);
+            Assert.Equal(2, server.BoundAddresses.Count);
+            Assert.Contains($"http://{lanAdapter.IpAddress}:{server.Port}", server.BoundAddresses);
+            Assert.Contains($"http://127.0.0.1:{server.Port}", server.BoundAddresses);
+            Assert.DoesNotContain(server.BoundAddresses, addr => addr.Contains("0.0.0.0", StringComparison.Ordinal));
+
+            var lanRes = await _http.GetAsync($"http://{lanAdapter.IpAddress}:{server.Port}/api/status");
+            var loopbackRes = await _http.GetAsync($"http://127.0.0.1:{server.Port}/api/status");
+            Assert.Equal(HttpStatusCode.OK, lanRes.StatusCode);
+            Assert.Equal(HttpStatusCode.OK, loopbackRes.StatusCode);
+        }
+
+        [Fact]
+        public async Task StartAsync_AllAdaptersMode_BindsAnyAndUsesReachableDisplayHostIp()
+        {
+            using var broadcaster = new StreamBroadcaster(75);
+            using var engine = new ScreenCaptureEngine(broadcaster);
+            await using var server = new EmbeddedWebServer(broadcaster, engine);
+
+            await server.StartAsync(NetworkHelper.AllAdaptersIp, 0, "192.168.1.50");
+
+            Assert.True(server.IsRunning);
+            Assert.True(server.IsListeningOnAllAdapters);
+            Assert.Equal(NetworkHelper.AllAdaptersIp, server.BindIp);
+            Assert.Equal("192.168.1.50", server.HostIp);
+            Assert.Equal($"http://192.168.1.50:{server.Port}", server.ServerUrl);
+            Assert.Single(server.BoundAddresses);
+            Assert.Contains("0.0.0.0", server.BoundAddresses[0]);
+
+            var loopbackRes = await _http.GetAsync($"http://127.0.0.1:{server.Port}/api/status");
+            Assert.Equal(HttpStatusCode.OK, loopbackRes.StatusCode);
+
+            var otherLanIp = NetworkHelper.GetAvailableAdapters()
+                .FirstOrDefault(a => a.IpAddress != "127.0.0.1" && a.IpAddress != NetworkHelper.AllAdaptersIp)?.IpAddress;
+            if (otherLanIp != null)
+            {
+                var lanRes = await _http.GetAsync($"http://{otherLanIp}:{server.Port}/api/status");
+                Assert.Equal(HttpStatusCode.OK, lanRes.StatusCode);
+            }
+        }
+
+        [Fact]
+        public async Task StartAsync_PortAlreadyInUse_CleansUpAndAllowsSubsequentStart()
+        {
+            using var blocker = new TcpListener(IPAddress.Loopback, 0);
+            blocker.Start();
+            int occupiedPort = ((IPEndPoint)blocker.LocalEndpoint).Port;
+
+            using var broadcaster = new StreamBroadcaster(75);
+            using var engine = new ScreenCaptureEngine(broadcaster);
+            await using var server = new EmbeddedWebServer(broadcaster, engine);
+
+            await Assert.ThrowsAnyAsync<IOException>(() => server.StartAsync("127.0.0.1", occupiedPort));
+            Assert.False(server.IsRunning);
+            Assert.Empty(server.BoundAddresses);
+
+            await server.StartAsync("127.0.0.1", 0);
+            Assert.True(server.IsRunning);
+            Assert.Single(server.BoundAddresses);
         }
     }
 }

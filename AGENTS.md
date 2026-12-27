@@ -188,7 +188,7 @@ flowchart TD
   * No secrets, tokens, or external API keys are required or stored in the codebase.
   * PIN authentication uses in-memory comparison over `/api/auth` without database persistence.
 * **Network Exposure**:
-  * Server binds strictly to the user-selected local network adapter or loopback (`127.0.0.1`).
+  * Server binds strictly to the selected adapter IPv4 address plus loopback (`127.0.0.1`), or to `0.0.0.0` only when the user explicitly selects **All adapters**.
   * Unauthenticated WebSocket attempts are terminated with `PolicyViolation` (1008) when PIN
     protection is enabled.
 * **Native Interop & Memory**:
