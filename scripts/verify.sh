@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deterministic verification gate for ScreenTask (WinForms, net9.0-windows).
+# Deterministic verification gate for ScreenTask (WinForms, net10.0-windows).
 # Mirrors .github/workflows/ci.yml. Runs on Windows (Git Bash), macOS, and Linux.
 set -euo pipefail
 cd "$(dirname "$0")/.."
