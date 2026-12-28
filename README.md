@@ -27,10 +27,17 @@ Other downloads:
 
 ## How it works
 
-1. **Pick a screen or one window.** Share a whole monitor, or one app and keep the rest of your desktop private.
-2. **Press Start Broadcast.** Tick **Stream Audio** if viewers should hear your PC. Sound stays off until you turn it on.
-3. **Viewers scan the QR code.** Phones open the stream from the camera. Laptops and TVs type the address, for example `http://192.168.1.100:7070`.
-4. **See who is watching.** The **Connected Viewers** tab lists every device. Mute or remove a viewer, or send a message to all screens.
+1. Select **Change** to share a monitor or an app window.
+2. Open **Broadcast settings** to choose a network, port or audio device. Turn on the PIN for a private session.
+3. Select **Start sharing**. Audio stays off until you enable it.
+4. Ask viewers on the same network to scan the QR code or open the copied link.
+5. Select the viewer count to mute a viewer, disconnect a device or send an announcement.
+
+Use **Freeze** to pause the picture. Audio has a separate switch.
+The gear opens settings and logs. The menu button shows the Windows menu and status bar.
+
+In the browser, move the pointer, tap the screen or press Tab to restore the floating controls.
+Open **Stream details** for resolution, frame rate, latency, volume and audio diagnostics.
 
 ## What you get
 

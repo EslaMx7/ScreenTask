@@ -636,4 +636,23 @@ Please report this issue at {2} or {3}.</value>
   <data name="FeedbackStatusCopyFail" xml:space="preserve">
     <value>Could not access system clipboard. You can select and copy the text above manually.</value>
   </data>
+  <data name="ShareStart" xml:space="preserve"><value>Start sharing</value></data>
+  <data name="ShareStop" xml:space="preserve"><value>Stop sharing</value></data>
+  <data name="ShareReady" xml:space="preserve"><value>Ready</value></data>
+  <data name="ShareLive" xml:space="preserve"><value>Live</value></data>
+  <data name="ShareFrozen" xml:space="preserve"><value>Frozen</value></data>
+  <data name="ShareInvite" xml:space="preserve"><value>Invite viewers</value></data>
+  <data name="ShareSetup" xml:space="preserve"><value>Before sharing</value></data>
+  <data name="ShareJoin" xml:space="preserve"><value>Join on the same network</value></data>
+  <data name="ShareChange" xml:space="preserve"><value>Change</value></data>
+  <data name="ShareOptions" xml:space="preserve"><value>Broadcast settings</value></data>
+  <data name="ShareTheme" xml:space="preserve"><value>Switch theme</value></data>
+  <data name="ShareMenu" xml:space="preserve"><value>Menu and status</value></data>
+  <data name="ShareCopy" xml:space="preserve"><value>Copy link</value></data>
+  <data name="ShareFreeze" xml:space="preserve"><value>Freeze</value></data>
+  <data name="ShareResume" xml:space="preserve"><value>Resume</value></data>
+  <data name="ShareAudioOn" xml:space="preserve"><value>Audio on</value></data>
+  <data name="ShareAudioOff" xml:space="preserve"><value>Audio off</value></data>
+  <data name="SharePinOff" xml:space="preserve"><value>PIN off</value></data>
+  <data name="SharePinOn" xml:space="preserve"><value>PIN on</value></data>
 </root>

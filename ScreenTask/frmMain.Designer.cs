@@ -69,54 +69,35 @@ namespace ScreenTask
             menuFeedbackQuick = new ToolStripMenuItem();
             tabControlMain = new TabControl();
             tabBroadcast = new TabPage();
-            tableBroadcast = new TableLayoutPanel();
-            grpPreview = new GroupBox();
-            tablePreviewInner = new TableLayoutPanel();
             monitorPreview = new ScreenTask.UI.MonitorPreview();
-            panelSourceBar = new TableLayoutPanel();
             lblSource = new Label();
             comboScreens = new ComboBox();
             btnRefreshScreens = new Button();
-            btnSwitchSource = new Button();
-            panelCaptureFlags = new FlowLayoutPanel();
+            btnSwitchSource = new ScreenTask.UI.Tile();
             cbCaptureMouse = new CheckBox();
             cbAudio = new CheckBox();
-            btnPopout = new Button();
-            tableBroadcastRight = new TableLayoutPanel();
-            grpSessionControl = new GroupBox();
-            tableSessionControl = new TableLayoutPanel();
-            btnStartServer = new Button();
-            panelSessionSubActions = new TableLayoutPanel();
-            btnFreeze = new Button();
-            btnQuickMute = new Button();
+            btnPopout = new ScreenTask.UI.Tile();
+            btnStartServer = new ScreenTask.UI.Tile();
+            btnFreeze = new ScreenTask.UI.Tile();
+            btnQuickMute = new ScreenTask.UI.Tile();
             lblAudioDevice = new Label();
-            panelAudioSelector = new TableLayoutPanel();
             comboAudioDevices = new ComboBox();
             btnRefreshAudio = new Button();
-            panelAudioMeterRow = new TableLayoutPanel();
             lblAudioMeterText = new Label();
             pbAudioMeter = new ProgressBar();
-            grpConnection = new GroupBox();
-            tableConnection = new TableLayoutPanel();
             lblAdapter = new Label();
-            panelAdapterRow = new TableLayoutPanel();
             comboIPs = new ComboBox();
             numPort = new NumericUpDown();
             btnRefreshIPs = new Button();
             lblUrl = new Label();
-            panelUrlRow = new TableLayoutPanel();
             txtURL = new TextBox();
-            btnCopyUrl = new Button();
+            btnCopyUrl = new ScreenTask.UI.Tile();
             btnLaunch = new Button();
-            panelPinQrRow = new TableLayoutPanel();
-            panelPinControls = new FlowLayoutPanel();
             cbPrivate = new CheckBox();
-            panelPinInputRow = new FlowLayoutPanel();
             txtPassword = new TextBox();
             btnGenPin = new Button();
             btnCopyPin = new Button();
-            lblQrHint = new Label();
-            picPairingQr = new PictureBox();
+            picPairingQr = new ScreenTask.UI.PairingCode();
             tabViewers = new TabPage();
             tableViewers = new TableLayoutPanel();
             grpViewerFleet = new GroupBox();
@@ -184,25 +165,7 @@ namespace ScreenTask
             menuStripMain.SuspendLayout();
             tabControlMain.SuspendLayout();
             tabBroadcast.SuspendLayout();
-            tableBroadcast.SuspendLayout();
-            grpPreview.SuspendLayout();
-            tablePreviewInner.SuspendLayout();
-            panelSourceBar.SuspendLayout();
-            panelCaptureFlags.SuspendLayout();
-            tableBroadcastRight.SuspendLayout();
-            grpSessionControl.SuspendLayout();
-            tableSessionControl.SuspendLayout();
-            panelSessionSubActions.SuspendLayout();
-            panelAudioSelector.SuspendLayout();
-            panelAudioMeterRow.SuspendLayout();
-            grpConnection.SuspendLayout();
-            tableConnection.SuspendLayout();
-            panelAdapterRow.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numPort).BeginInit();
-            panelUrlRow.SuspendLayout();
-            panelPinQrRow.SuspendLayout();
-            panelPinControls.SuspendLayout();
-            panelPinInputRow.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)picPairingQr).BeginInit();
             tabViewers.SuspendLayout();
             tableViewers.SuspendLayout();
@@ -478,63 +441,15 @@ namespace ScreenTask
             // 
             // tabBroadcast
             // 
-            tabBroadcast.Controls.Add(tableBroadcast);
             tabBroadcast.Location = new Point(4, 36);
             tabBroadcast.Margin = new Padding(4, 5, 4, 5);
             tabBroadcast.Name = "tabBroadcast";
-            tabBroadcast.Padding = new Padding(9, 10, 9, 10);
+            tabBroadcast.Padding = Padding.Empty;
             tabBroadcast.Size = new Size(1106, 822);
             tabBroadcast.TabIndex = 0;
             tabBroadcast.Text = "Broadcast";
             tabBroadcast.UseVisualStyleBackColor = true;
-            // 
-            // tableBroadcast
-            // 
-            tableBroadcast.ColumnCount = 2;
-            tableBroadcast.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 64F));
-            tableBroadcast.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 36F));
-            tableBroadcast.Controls.Add(grpPreview, 0, 0);
-            tableBroadcast.Controls.Add(tableBroadcastRight, 1, 0);
-            tableBroadcast.Dock = DockStyle.Fill;
-            tableBroadcast.Location = new Point(9, 10);
-            tableBroadcast.Margin = new Padding(4, 5, 4, 5);
-            tableBroadcast.Name = "tableBroadcast";
-            tableBroadcast.RowCount = 1;
-            tableBroadcast.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            tableBroadcast.Size = new Size(1088, 802);
-            tableBroadcast.TabIndex = 0;
-            // 
-            // grpPreview
-            // 
-            grpPreview.Controls.Add(tablePreviewInner);
-            grpPreview.Dock = DockStyle.Fill;
-            grpPreview.Location = new Point(4, 5);
-            grpPreview.Margin = new Padding(4, 5, 9, 5);
-            grpPreview.Name = "grpPreview";
-            grpPreview.Padding = new Padding(11, 13, 11, 13);
-            grpPreview.Size = new Size(585, 792);
-            grpPreview.TabIndex = 0;
-            grpPreview.TabStop = false;
-            grpPreview.Text = "Capture Source & Live Preview";
-            // 
-            // tablePreviewInner
-            // 
-            tablePreviewInner.ColumnCount = 1;
-            tablePreviewInner.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            tablePreviewInner.Controls.Add(monitorPreview, 0, 0);
-            tablePreviewInner.Controls.Add(panelSourceBar, 0, 1);
-            tablePreviewInner.Controls.Add(panelCaptureFlags, 0, 2);
-            tablePreviewInner.Dock = DockStyle.Fill;
-            tablePreviewInner.Location = new Point(11, 37);
-            tablePreviewInner.Margin = new Padding(4, 5, 4, 5);
-            tablePreviewInner.Name = "tablePreviewInner";
-            tablePreviewInner.RowCount = 3;
-            tablePreviewInner.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            tablePreviewInner.RowStyles.Add(new RowStyle(SizeType.Absolute, 57F));
-            tablePreviewInner.RowStyles.Add(new RowStyle(SizeType.Absolute, 53F));
-            tablePreviewInner.Size = new Size(563, 742);
-            tablePreviewInner.TabIndex = 0;
-            // 
+            //
             // monitorPreview
             // 
             monitorPreview.AudioInfoText = "Audio: Muted";
@@ -550,27 +465,7 @@ namespace ScreenTask
             monitorPreview.Size = new Size(563, 619);
             monitorPreview.SourceTitle = "Display 1 (Primary)";
             monitorPreview.TabIndex = 0;
-            // 
-            // panelSourceBar
-            // 
-            panelSourceBar.ColumnCount = 4;
-            panelSourceBar.ColumnStyles.Add(new ColumnStyle());
-            panelSourceBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            panelSourceBar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 49F));
-            panelSourceBar.ColumnStyles.Add(new ColumnStyle());
-            panelSourceBar.Controls.Add(lblSource, 0, 0);
-            panelSourceBar.Controls.Add(comboScreens, 1, 0);
-            panelSourceBar.Controls.Add(btnRefreshScreens, 2, 0);
-            panelSourceBar.Controls.Add(btnSwitchSource, 3, 0);
-            panelSourceBar.Dock = DockStyle.Fill;
-            panelSourceBar.Location = new Point(0, 632);
-            panelSourceBar.Margin = new Padding(0);
-            panelSourceBar.Name = "panelSourceBar";
-            panelSourceBar.RowCount = 1;
-            panelSourceBar.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            panelSourceBar.Size = new Size(563, 57);
-            panelSourceBar.TabIndex = 1;
-            // 
+            //
             // lblSource
             // 
             lblSource.Anchor = AnchorStyles.Left;
@@ -616,20 +511,7 @@ namespace ScreenTask
             btnSwitchSource.TabIndex = 3;
             btnSwitchSource.Text = "Pick Visually...";
             btnSwitchSource.UseVisualStyleBackColor = true;
-            // 
-            // panelCaptureFlags
-            // 
-            panelCaptureFlags.Controls.Add(cbCaptureMouse);
-            panelCaptureFlags.Controls.Add(cbAudio);
-            panelCaptureFlags.Controls.Add(btnPopout);
-            panelCaptureFlags.Dock = DockStyle.Fill;
-            panelCaptureFlags.Location = new Point(0, 689);
-            panelCaptureFlags.Margin = new Padding(0);
-            panelCaptureFlags.Name = "panelCaptureFlags";
-            panelCaptureFlags.Size = new Size(563, 53);
-            panelCaptureFlags.TabIndex = 2;
-            panelCaptureFlags.WrapContents = false;
-            // 
+            //
             // cbCaptureMouse
             // 
             cbCaptureMouse.AutoSize = true;
@@ -666,58 +548,7 @@ namespace ScreenTask
             btnPopout.TabIndex = 2;
             btnPopout.Text = "Expand Preview";
             btnPopout.UseVisualStyleBackColor = true;
-            // 
-            // tableBroadcastRight
-            // 
-            tableBroadcastRight.ColumnCount = 1;
-            tableBroadcastRight.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            tableBroadcastRight.Controls.Add(grpSessionControl, 0, 0);
-            tableBroadcastRight.Controls.Add(grpConnection, 0, 1);
-            tableBroadcastRight.Dock = DockStyle.Fill;
-            tableBroadcastRight.Location = new Point(598, 0);
-            tableBroadcastRight.Margin = new Padding(0);
-            tableBroadcastRight.Name = "tableBroadcastRight";
-            tableBroadcastRight.RowCount = 2;
-            tableBroadcastRight.RowStyles.Add(new RowStyle(SizeType.Absolute, 308F));
-            tableBroadcastRight.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            tableBroadcastRight.Size = new Size(490, 802);
-            tableBroadcastRight.TabIndex = 1;
-            // 
-            // grpSessionControl
-            // 
-            grpSessionControl.Controls.Add(tableSessionControl);
-            grpSessionControl.Dock = DockStyle.Fill;
-            grpSessionControl.Location = new Point(4, 5);
-            grpSessionControl.Margin = new Padding(4, 5, 4, 10);
-            grpSessionControl.Name = "grpSessionControl";
-            grpSessionControl.Padding = new Padding(11, 10, 11, 10);
-            grpSessionControl.Size = new Size(482, 293);
-            grpSessionControl.TabIndex = 0;
-            grpSessionControl.TabStop = false;
-            grpSessionControl.Text = "Broadcast & Audio Control";
-            // 
-            // tableSessionControl
-            // 
-            tableSessionControl.ColumnCount = 1;
-            tableSessionControl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            tableSessionControl.Controls.Add(btnStartServer, 0, 0);
-            tableSessionControl.Controls.Add(panelSessionSubActions, 0, 1);
-            tableSessionControl.Controls.Add(lblAudioDevice, 0, 2);
-            tableSessionControl.Controls.Add(panelAudioSelector, 0, 3);
-            tableSessionControl.Controls.Add(panelAudioMeterRow, 0, 4);
-            tableSessionControl.Dock = DockStyle.Fill;
-            tableSessionControl.Location = new Point(11, 34);
-            tableSessionControl.Margin = new Padding(4, 5, 4, 5);
-            tableSessionControl.Name = "tableSessionControl";
-            tableSessionControl.RowCount = 5;
-            tableSessionControl.RowStyles.Add(new RowStyle(SizeType.Absolute, 67F));
-            tableSessionControl.RowStyles.Add(new RowStyle(SizeType.Absolute, 53F));
-            tableSessionControl.RowStyles.Add(new RowStyle(SizeType.Absolute, 30F));
-            tableSessionControl.RowStyles.Add(new RowStyle(SizeType.Absolute, 50F));
-            tableSessionControl.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            tableSessionControl.Size = new Size(460, 249);
-            tableSessionControl.TabIndex = 0;
-            // 
+            //
             // btnStartServer
             // 
             btnStartServer.BackColor = Color.FromArgb(16, 124, 65);
@@ -734,23 +565,7 @@ namespace ScreenTask
             btnStartServer.TabIndex = 0;
             btnStartServer.Text = "▶  START BROADCAST";
             btnStartServer.UseVisualStyleBackColor = false;
-            // 
-            // panelSessionSubActions
-            // 
-            panelSessionSubActions.ColumnCount = 2;
-            panelSessionSubActions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            panelSessionSubActions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            panelSessionSubActions.Controls.Add(btnFreeze, 0, 0);
-            panelSessionSubActions.Controls.Add(btnQuickMute, 1, 0);
-            panelSessionSubActions.Dock = DockStyle.Fill;
-            panelSessionSubActions.Location = new Point(0, 67);
-            panelSessionSubActions.Margin = new Padding(0);
-            panelSessionSubActions.Name = "panelSessionSubActions";
-            panelSessionSubActions.RowCount = 1;
-            panelSessionSubActions.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            panelSessionSubActions.Size = new Size(460, 53);
-            panelSessionSubActions.TabIndex = 1;
-            // 
+            //
             // btnFreeze
             // 
             btnFreeze.Dock = DockStyle.Fill;
@@ -785,23 +600,7 @@ namespace ScreenTask
             lblAudioDevice.Size = new Size(313, 23);
             lblAudioDevice.TabIndex = 2;
             lblAudioDevice.Text = "Audio Source (Loopback / Microphone):";
-            // 
-            // panelAudioSelector
-            // 
-            panelAudioSelector.ColumnCount = 2;
-            panelAudioSelector.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            panelAudioSelector.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 49F));
-            panelAudioSelector.Controls.Add(comboAudioDevices, 0, 0);
-            panelAudioSelector.Controls.Add(btnRefreshAudio, 1, 0);
-            panelAudioSelector.Dock = DockStyle.Fill;
-            panelAudioSelector.Location = new Point(0, 150);
-            panelAudioSelector.Margin = new Padding(0);
-            panelAudioSelector.Name = "panelAudioSelector";
-            panelAudioSelector.RowCount = 1;
-            panelAudioSelector.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            panelAudioSelector.Size = new Size(460, 50);
-            panelAudioSelector.TabIndex = 3;
-            // 
+            //
             // comboAudioDevices
             // 
             comboAudioDevices.Dock = DockStyle.Fill;
@@ -825,23 +624,7 @@ namespace ScreenTask
             btnRefreshAudio.TabIndex = 1;
             btnRefreshAudio.Text = "↻";
             btnRefreshAudio.UseVisualStyleBackColor = true;
-            // 
-            // panelAudioMeterRow
-            // 
-            panelAudioMeterRow.ColumnCount = 2;
-            panelAudioMeterRow.ColumnStyles.Add(new ColumnStyle());
-            panelAudioMeterRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            panelAudioMeterRow.Controls.Add(lblAudioMeterText, 0, 0);
-            panelAudioMeterRow.Controls.Add(pbAudioMeter, 1, 0);
-            panelAudioMeterRow.Dock = DockStyle.Fill;
-            panelAudioMeterRow.Location = new Point(0, 200);
-            panelAudioMeterRow.Margin = new Padding(0);
-            panelAudioMeterRow.Name = "panelAudioMeterRow";
-            panelAudioMeterRow.RowCount = 1;
-            panelAudioMeterRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            panelAudioMeterRow.Size = new Size(460, 49);
-            panelAudioMeterRow.TabIndex = 4;
-            // 
+            //
             // lblAudioMeterText
             // 
             lblAudioMeterText.Anchor = AnchorStyles.Left;
@@ -863,42 +646,7 @@ namespace ScreenTask
             pbAudioMeter.Name = "pbAudioMeter";
             pbAudioMeter.Size = new Size(336, 17);
             pbAudioMeter.TabIndex = 1;
-            // 
-            // grpConnection
-            // 
-            grpConnection.Controls.Add(tableConnection);
-            grpConnection.Dock = DockStyle.Fill;
-            grpConnection.Location = new Point(4, 308);
-            grpConnection.Margin = new Padding(4, 0, 4, 5);
-            grpConnection.Name = "grpConnection";
-            grpConnection.Padding = new Padding(11, 10, 11, 10);
-            grpConnection.Size = new Size(482, 489);
-            grpConnection.TabIndex = 1;
-            grpConnection.TabStop = false;
-            grpConnection.Text = "Network Address, PIN & Phone Pairing";
-            // 
-            // tableConnection
-            // 
-            tableConnection.ColumnCount = 1;
-            tableConnection.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            tableConnection.Controls.Add(lblAdapter, 0, 0);
-            tableConnection.Controls.Add(panelAdapterRow, 0, 1);
-            tableConnection.Controls.Add(lblUrl, 0, 2);
-            tableConnection.Controls.Add(panelUrlRow, 0, 3);
-            tableConnection.Controls.Add(panelPinQrRow, 0, 4);
-            tableConnection.Dock = DockStyle.Fill;
-            tableConnection.Location = new Point(11, 34);
-            tableConnection.Margin = new Padding(4, 5, 4, 5);
-            tableConnection.Name = "tableConnection";
-            tableConnection.RowCount = 5;
-            tableConnection.RowStyles.Add(new RowStyle(SizeType.Absolute, 30F));
-            tableConnection.RowStyles.Add(new RowStyle(SizeType.Absolute, 50F));
-            tableConnection.RowStyles.Add(new RowStyle(SizeType.Absolute, 30F));
-            tableConnection.RowStyles.Add(new RowStyle(SizeType.Absolute, 50F));
-            tableConnection.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            tableConnection.Size = new Size(460, 445);
-            tableConnection.TabIndex = 0;
-            // 
+            //
             // lblAdapter
             // 
             lblAdapter.Anchor = AnchorStyles.Left;
@@ -911,25 +659,7 @@ namespace ScreenTask
             lblAdapter.TabIndex = 0;
             lblAdapter.Text = "Network Interface & Port:";
             lblAdapter.UseMnemonic = false;
-            // 
-            // panelAdapterRow
-            // 
-            panelAdapterRow.ColumnCount = 3;
-            panelAdapterRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            panelAdapterRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 97F));
-            panelAdapterRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 49F));
-            panelAdapterRow.Controls.Add(comboIPs, 0, 0);
-            panelAdapterRow.Controls.Add(numPort, 1, 0);
-            panelAdapterRow.Controls.Add(btnRefreshIPs, 2, 0);
-            panelAdapterRow.Dock = DockStyle.Fill;
-            panelAdapterRow.Location = new Point(0, 30);
-            panelAdapterRow.Margin = new Padding(0);
-            panelAdapterRow.Name = "panelAdapterRow";
-            panelAdapterRow.RowCount = 1;
-            panelAdapterRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            panelAdapterRow.Size = new Size(460, 50);
-            panelAdapterRow.TabIndex = 1;
-            // 
+            //
             // comboIPs
             // 
             comboIPs.Dock = DockStyle.Fill;
@@ -976,25 +706,7 @@ namespace ScreenTask
             lblUrl.Size = new Size(403, 23);
             lblUrl.TabIndex = 2;
             lblUrl.Text = "Stream Web Address (Open on any device browser):";
-            // 
-            // panelUrlRow
-            // 
-            panelUrlRow.ColumnCount = 3;
-            panelUrlRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            panelUrlRow.ColumnStyles.Add(new ColumnStyle());
-            panelUrlRow.ColumnStyles.Add(new ColumnStyle());
-            panelUrlRow.Controls.Add(txtURL, 0, 0);
-            panelUrlRow.Controls.Add(btnCopyUrl, 1, 0);
-            panelUrlRow.Controls.Add(btnLaunch, 2, 0);
-            panelUrlRow.Dock = DockStyle.Fill;
-            panelUrlRow.Location = new Point(0, 110);
-            panelUrlRow.Margin = new Padding(0);
-            panelUrlRow.Name = "panelUrlRow";
-            panelUrlRow.RowCount = 1;
-            panelUrlRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            panelUrlRow.Size = new Size(460, 50);
-            panelUrlRow.TabIndex = 3;
-            // 
+            //
             // txtURL
             // 
             txtURL.Dock = DockStyle.Fill;
@@ -1034,37 +746,7 @@ namespace ScreenTask
             btnLaunch.TabIndex = 2;
             btnLaunch.Text = "Open";
             btnLaunch.UseVisualStyleBackColor = true;
-            // 
-            // panelPinQrRow
-            // 
-            panelPinQrRow.ColumnCount = 2;
-            panelPinQrRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            panelPinQrRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 169F));
-            panelPinQrRow.Controls.Add(panelPinControls, 0, 0);
-            panelPinQrRow.Controls.Add(picPairingQr, 1, 0);
-            panelPinQrRow.Dock = DockStyle.Fill;
-            panelPinQrRow.Location = new Point(0, 167);
-            panelPinQrRow.Margin = new Padding(0, 7, 0, 0);
-            panelPinQrRow.Name = "panelPinQrRow";
-            panelPinQrRow.RowCount = 1;
-            panelPinQrRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            panelPinQrRow.Size = new Size(460, 278);
-            panelPinQrRow.TabIndex = 4;
-            // 
-            // panelPinControls
-            // 
-            panelPinControls.Controls.Add(cbPrivate);
-            panelPinControls.Controls.Add(panelPinInputRow);
-            panelPinControls.Controls.Add(lblQrHint);
-            panelPinControls.Dock = DockStyle.Fill;
-            panelPinControls.FlowDirection = FlowDirection.TopDown;
-            panelPinControls.Location = new Point(0, 0);
-            panelPinControls.Margin = new Padding(0);
-            panelPinControls.Name = "panelPinControls";
-            panelPinControls.Size = new Size(291, 278);
-            panelPinControls.TabIndex = 0;
-            panelPinControls.WrapContents = false;
-            // 
+            //
             // cbPrivate
             // 
             cbPrivate.AutoSize = true;
@@ -1075,20 +757,7 @@ namespace ScreenTask
             cbPrivate.TabIndex = 0;
             cbPrivate.Text = "Require PIN Code";
             cbPrivate.UseVisualStyleBackColor = true;
-            // 
-            // panelPinInputRow
-            // 
-            panelPinInputRow.AutoSize = true;
-            panelPinInputRow.Controls.Add(txtPassword);
-            panelPinInputRow.Controls.Add(btnGenPin);
-            panelPinInputRow.Controls.Add(btnCopyPin);
-            panelPinInputRow.Location = new Point(0, 43);
-            panelPinInputRow.Margin = new Padding(0, 0, 0, 7);
-            panelPinInputRow.Name = "panelPinInputRow";
-            panelPinInputRow.Size = new Size(255, 42);
-            panelPinInputRow.TabIndex = 1;
-            panelPinInputRow.WrapContents = false;
-            // 
+            //
             // txtPassword
             // 
             txtPassword.Enabled = false;
@@ -1127,19 +796,7 @@ namespace ScreenTask
             btnCopyPin.TabIndex = 2;
             btnCopyPin.Text = "Copy";
             btnCopyPin.UseVisualStyleBackColor = true;
-            // 
-            // lblQrHint
-            // 
-            lblQrHint.AutoSize = true;
-            lblQrHint.Font = new Font("Segoe UI", 8F);
-            lblQrHint.ForeColor = SystemColors.GrayText;
-            lblQrHint.Location = new Point(0, 95);
-            lblQrHint.Margin = new Padding(0, 3, 0, 0);
-            lblQrHint.Name = "lblQrHint";
-            lblQrHint.Size = new Size(219, 42);
-            lblQrHint.TabIndex = 2;
-            lblQrHint.Text = "Scan QR with phone camera\n(Click QR to enlarge) →";
-            // 
+            //
             // picPairingQr
             // 
             picPairingQr.BackColor = Color.White;
@@ -1152,7 +809,7 @@ namespace ScreenTask
             picPairingQr.Size = new Size(163, 272);
             picPairingQr.SizeMode = PictureBoxSizeMode.Zoom;
             picPairingQr.TabIndex = 1;
-            picPairingQr.TabStop = false;
+            picPairingQr.TabStop = true;
             // 
             // tabViewers
             // 
@@ -1927,33 +1584,7 @@ namespace ScreenTask
             menuStripMain.PerformLayout();
             tabControlMain.ResumeLayout(false);
             tabBroadcast.ResumeLayout(false);
-            tableBroadcast.ResumeLayout(false);
-            grpPreview.ResumeLayout(false);
-            tablePreviewInner.ResumeLayout(false);
-            panelSourceBar.ResumeLayout(false);
-            panelSourceBar.PerformLayout();
-            panelCaptureFlags.ResumeLayout(false);
-            panelCaptureFlags.PerformLayout();
-            tableBroadcastRight.ResumeLayout(false);
-            grpSessionControl.ResumeLayout(false);
-            tableSessionControl.ResumeLayout(false);
-            tableSessionControl.PerformLayout();
-            panelSessionSubActions.ResumeLayout(false);
-            panelAudioSelector.ResumeLayout(false);
-            panelAudioMeterRow.ResumeLayout(false);
-            panelAudioMeterRow.PerformLayout();
-            grpConnection.ResumeLayout(false);
-            tableConnection.ResumeLayout(false);
-            tableConnection.PerformLayout();
-            panelAdapterRow.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)numPort).EndInit();
-            panelUrlRow.ResumeLayout(false);
-            panelUrlRow.PerformLayout();
-            panelPinQrRow.ResumeLayout(false);
-            panelPinControls.ResumeLayout(false);
-            panelPinControls.PerformLayout();
-            panelPinInputRow.ResumeLayout(false);
-            panelPinInputRow.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)picPairingQr).EndInit();
             tabViewers.ResumeLayout(false);
             tableViewers.ResumeLayout(false);
@@ -2034,55 +1665,36 @@ namespace ScreenTask
         internal System.Windows.Forms.TabPage tabSettings;
 
         // Tab 0: Broadcast
-        private System.Windows.Forms.TableLayoutPanel tableBroadcast;
-        internal System.Windows.Forms.GroupBox grpPreview;
-        private System.Windows.Forms.TableLayoutPanel tablePreviewInner;
         internal ScreenTask.UI.MonitorPreview monitorPreview;
-        private System.Windows.Forms.TableLayoutPanel panelSourceBar;
         private System.Windows.Forms.Label lblSource;
         internal System.Windows.Forms.ComboBox comboScreens;
         internal System.Windows.Forms.Button btnRefreshScreens;
         internal System.Windows.Forms.Button btnSwitchSource;
-        private System.Windows.Forms.FlowLayoutPanel panelCaptureFlags;
         internal System.Windows.Forms.CheckBox cbCaptureMouse;
         internal System.Windows.Forms.CheckBox cbAudio;
         internal System.Windows.Forms.Button btnPopout;
 
-        private System.Windows.Forms.TableLayoutPanel tableBroadcastRight;
-        internal System.Windows.Forms.GroupBox grpSessionControl;
-        private System.Windows.Forms.TableLayoutPanel tableSessionControl;
         internal System.Windows.Forms.Button btnStartServer;
-        private System.Windows.Forms.TableLayoutPanel panelSessionSubActions;
         internal System.Windows.Forms.Button btnFreeze;
         internal System.Windows.Forms.Button btnQuickMute;
         private System.Windows.Forms.Label lblAudioDevice;
-        private System.Windows.Forms.TableLayoutPanel panelAudioSelector;
         internal System.Windows.Forms.ComboBox comboAudioDevices;
         internal System.Windows.Forms.Button btnRefreshAudio;
-        private System.Windows.Forms.TableLayoutPanel panelAudioMeterRow;
         internal System.Windows.Forms.Label lblAudioMeterText;
         internal System.Windows.Forms.ProgressBar pbAudioMeter;
 
-        internal System.Windows.Forms.GroupBox grpConnection;
-        private System.Windows.Forms.TableLayoutPanel tableConnection;
         private System.Windows.Forms.Label lblAdapter;
-        private System.Windows.Forms.TableLayoutPanel panelAdapterRow;
         internal System.Windows.Forms.ComboBox comboIPs;
         internal System.Windows.Forms.NumericUpDown numPort;
         internal System.Windows.Forms.Button btnRefreshIPs;
         private System.Windows.Forms.Label lblUrl;
-        private System.Windows.Forms.TableLayoutPanel panelUrlRow;
         internal System.Windows.Forms.TextBox txtURL;
         internal System.Windows.Forms.Button btnCopyUrl;
         internal System.Windows.Forms.Button btnLaunch;
-        private System.Windows.Forms.TableLayoutPanel panelPinQrRow;
-        private System.Windows.Forms.FlowLayoutPanel panelPinControls;
         internal System.Windows.Forms.CheckBox cbPrivate;
-        private System.Windows.Forms.FlowLayoutPanel panelPinInputRow;
         internal System.Windows.Forms.TextBox txtPassword;
         internal System.Windows.Forms.Button btnGenPin;
         internal System.Windows.Forms.Button btnCopyPin;
-        private System.Windows.Forms.Label lblQrHint;
         internal System.Windows.Forms.PictureBox picPairingQr;
 
         // Tab 1: Connected Viewers

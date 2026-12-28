@@ -2,6 +2,26 @@ namespace ScreenTask.Localization
 {
     internal static class StringKeys
     {
+        public const string ShareStart = nameof(ShareStart);
+        public const string ShareStop = nameof(ShareStop);
+        public const string ShareReady = nameof(ShareReady);
+        public const string ShareLive = nameof(ShareLive);
+        public const string ShareFrozen = nameof(ShareFrozen);
+        public const string ShareInvite = nameof(ShareInvite);
+        public const string ShareSetup = nameof(ShareSetup);
+        public const string ShareJoin = nameof(ShareJoin);
+        public const string ShareChange = nameof(ShareChange);
+        public const string ShareOptions = nameof(ShareOptions);
+        public const string ShareTheme = nameof(ShareTheme);
+        public const string ShareMenu = nameof(ShareMenu);
+        public const string ShareCopy = nameof(ShareCopy);
+        public const string ShareFreeze = nameof(ShareFreeze);
+        public const string ShareResume = nameof(ShareResume);
+        public const string ShareAudioOn = nameof(ShareAudioOn);
+        public const string ShareAudioOff = nameof(ShareAudioOff);
+        public const string SharePinOff = nameof(SharePinOff);
+        public const string SharePinOn = nameof(SharePinOn);
+
         // Menu Bar
         public const string MenuFile = "MenuFile";
         public const string MenuFileStartBroadcast = "MenuFileStartBroadcast";

@@ -636,4 +636,23 @@ GitHub:  github.com/EslaMx7/ScreenTask</value>
   <data name="FeedbackStatusCopyFail" xml:space="preserve">
     <value>تعذر الوصول إلى حافظة النظام. يمكنك تحديد النص أعلاه ونسخه يدوياً.</value>
   </data>
+  <data name="ShareStart" xml:space="preserve"><value>بدء المشاركة</value></data>
+  <data name="ShareStop" xml:space="preserve"><value>إيقاف المشاركة</value></data>
+  <data name="ShareReady" xml:space="preserve"><value>جاهز</value></data>
+  <data name="ShareLive" xml:space="preserve"><value>مباشر</value></data>
+  <data name="ShareFrozen" xml:space="preserve"><value>متوقف مؤقتًا</value></data>
+  <data name="ShareInvite" xml:space="preserve"><value>دعوة المشاهدين</value></data>
+  <data name="ShareSetup" xml:space="preserve"><value>قبل المشاركة</value></data>
+  <data name="ShareJoin" xml:space="preserve"><value>انضم من الشبكة نفسها</value></data>
+  <data name="ShareChange" xml:space="preserve"><value>تغيير</value></data>
+  <data name="ShareOptions" xml:space="preserve"><value>إعدادات البث</value></data>
+  <data name="ShareTheme" xml:space="preserve"><value>تغيير المظهر</value></data>
+  <data name="ShareMenu" xml:space="preserve"><value>القائمة والحالة</value></data>
+  <data name="ShareCopy" xml:space="preserve"><value>نسخ الرابط</value></data>
+  <data name="ShareFreeze" xml:space="preserve"><value>تجميد</value></data>
+  <data name="ShareResume" xml:space="preserve"><value>متابعة</value></data>
+  <data name="ShareAudioOn" xml:space="preserve"><value>الصوت مفعل</value></data>
+  <data name="ShareAudioOff" xml:space="preserve"><value>الصوت متوقف</value></data>
+  <data name="SharePinOff" xml:space="preserve"><value>الرمز معطل</value></data>
+  <data name="SharePinOn" xml:space="preserve"><value>الرمز مفعل</value></data>
 </root>

@@ -636,4 +636,23 @@ Veuillez signaler ce problème sur {2} ou {3}.</value>
   <data name="FeedbackStatusCopyFail" xml:space="preserve">
     <value>Impossible d'accéder au presse-papiers. Vous pouvez copier le texte manuellement.</value>
   </data>
+  <data name="ShareStart" xml:space="preserve"><value>Partager</value></data>
+  <data name="ShareStop" xml:space="preserve"><value>Arrêter le partage</value></data>
+  <data name="ShareReady" xml:space="preserve"><value>Prêt</value></data>
+  <data name="ShareLive" xml:space="preserve"><value>En direct</value></data>
+  <data name="ShareFrozen" xml:space="preserve"><value>En pause</value></data>
+  <data name="ShareInvite" xml:space="preserve"><value>Inviter le public</value></data>
+  <data name="ShareSetup" xml:space="preserve"><value>Avant le partage</value></data>
+  <data name="ShareJoin" xml:space="preserve"><value>Ouvrir sur le même réseau</value></data>
+  <data name="ShareChange" xml:space="preserve"><value>Changer</value></data>
+  <data name="ShareOptions" xml:space="preserve"><value>Réglages de diffusion</value></data>
+  <data name="ShareTheme" xml:space="preserve"><value>Changer le thème</value></data>
+  <data name="ShareMenu" xml:space="preserve"><value>Menu et état</value></data>
+  <data name="ShareCopy" xml:space="preserve"><value>Copier le lien</value></data>
+  <data name="ShareFreeze" xml:space="preserve"><value>Suspendre</value></data>
+  <data name="ShareResume" xml:space="preserve"><value>Reprendre</value></data>
+  <data name="ShareAudioOn" xml:space="preserve"><value>Son activé</value></data>
+  <data name="ShareAudioOff" xml:space="preserve"><value>Son coupé</value></data>
+  <data name="SharePinOff" xml:space="preserve"><value>Sans PIN</value></data>
+  <data name="SharePinOn" xml:space="preserve"><value>Avec PIN</value></data>
 </root>

@@ -303,6 +303,7 @@
   });
 
   btnAudioDiag?.addEventListener('click', () => {
+    setDetails(false);
     initAudio();
     audioDiagModal?.classList.remove('hidden');
     updateAudioInfoUi();
@@ -732,44 +733,52 @@
     sendTelemetry();
   }
 
-  function shouldAutoHideChrome() {
-    if (isFullscreenActive()) return true;
-    const isCompactViewport = window.innerWidth <= 768 || (window.innerHeight <= 500 && window.innerWidth > window.innerHeight);
-    return scale > 1 || isCompactViewport;
+  const detailsButton = document.getElementById('btnDetails');
+  const details = document.getElementById('streamDetails');
+
+  function setDetails(open) {
+    details.hidden = !open;
+    detailsButton.setAttribute('aria-expanded', String(open));
+    if (!open) scheduleIdleHide();
   }
 
   function wakeControls() {
     document.body.classList.remove('fs-idle');
-    if (toolbar) toolbar.classList.remove('autohide');
+    toolbar.classList.remove('autohide');
     scheduleIdleHide();
+  }
+
+  function hideControls() {
+    toolbar.classList.add('autohide');
+    document.body.classList.toggle('fs-idle', isFullscreenActive());
   }
 
   function scheduleIdleHide() {
     clearTimeout(idleHideTimeout);
-    idleHideTimeout = null;
-
-    if (hasBlockingOverlay() || (!isFullscreenActive() && isPointerOverToolbar)) {
-      document.body.classList.remove('fs-idle');
-      if (toolbar) toolbar.classList.remove('autohide');
-      return;
-    }
-
-    if (!shouldAutoHideChrome()) {
-      document.body.classList.remove('fs-idle');
-      if (toolbar) toolbar.classList.remove('autohide');
-      return;
-    }
-
     idleHideTimeout = setTimeout(() => {
-      if (hasBlockingOverlay() || (!isFullscreenActive() && isPointerOverToolbar)) return;
-      if (isFullscreenActive()) {
-        document.body.classList.add('fs-idle');
-        if (toolbar) toolbar.classList.add('autohide');
-      } else if (shouldAutoHideChrome()) {
-        if (toolbar) toolbar.classList.add('autohide');
-      }
+      if (hasBlockingOverlay() || isPointerOverToolbar || !details.hidden ||
+          toolbar.querySelector(':focus-visible')) return;
+      hideControls();
     }, IDLE_HIDE_MS);
   }
+
+  detailsButton.addEventListener('click', () => setDetails(details.hidden));
+  document.addEventListener('pointerdown', event => {
+    if (!toolbar.contains(event.target)) setDetails(false);
+  });
+  toolbar.addEventListener('focusin', wakeControls);
+  toolbar.addEventListener('focusout', scheduleIdleHide);
+  document.getElementById('btnHide').addEventListener('click', () => {
+    setDetails(false);
+    isPointerOverToolbar = false;
+    canvas.focus({ preventScroll: true });
+    hideControls();
+  });
+  document.getElementById('btnZoom').addEventListener('click', () => {
+    scale = 2;
+    applyTransform();
+    btnResetZoom.focus({ preventScroll: true });
+  });
 
   function syncFullscreenUi() {
     const active = isFullscreenActive();
@@ -1048,7 +1057,7 @@
   window.addEventListener('resize', scheduleIdleHide, { passive: true });
 
   toolbar?.addEventListener('pointerenter', (e) => {
-    if (e.pointerType === 'mouse' && !isFullscreenActive()) {
+    if (e.pointerType === 'mouse') {
       isPointerOverToolbar = true;
       clearTimeout(idleHideTimeout);
     }
@@ -1062,6 +1071,7 @@
 
   // Touch Zoom & Pan Handlers
   function applyTransform() {
+    document.getElementById('btnZoom').style.display = scale > 1 ? 'none' : 'inline-flex';
     canvas.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
     if (scale > 1) {
       zoomHud.style.display = 'block';
@@ -1080,6 +1090,7 @@
     panX = 0;
     panY = 0;
     applyTransform();
+    document.getElementById('btnZoom').focus({ preventScroll: true });
   });
 
   // Mouse wheel zoom
@@ -1378,6 +1389,11 @@
 
   // Keyboard Shortcuts (F = Fullscreen, M = Mute, Esc = Exit Immersive / Zoom Reset, 0 = Zoom Reset, +/- = Zoom, S = Screenshot)
   window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !details.hidden) {
+      setDetails(false);
+      detailsButton.focus();
+      return;
+    }
     const activeEl = document.activeElement;
     if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT')) {
       return;

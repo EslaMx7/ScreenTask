@@ -636,4 +636,23 @@ Informa este problema en {2} o {3}.</value>
   <data name="FeedbackStatusCopyFail" xml:space="preserve">
     <value>No se pudo acceder al portapapeles. Puedes seleccionar y copiar el texto manualmente.</value>
   </data>
+  <data name="ShareStart" xml:space="preserve"><value>Compartir</value></data>
+  <data name="ShareStop" xml:space="preserve"><value>Dejar de compartir</value></data>
+  <data name="ShareReady" xml:space="preserve"><value>Listo</value></data>
+  <data name="ShareLive" xml:space="preserve"><value>En vivo</value></data>
+  <data name="ShareFrozen" xml:space="preserve"><value>En pausa</value></data>
+  <data name="ShareInvite" xml:space="preserve"><value>Invitar espectadores</value></data>
+  <data name="ShareSetup" xml:space="preserve"><value>Antes de compartir</value></data>
+  <data name="ShareJoin" xml:space="preserve"><value>Conéctate a la misma red</value></data>
+  <data name="ShareChange" xml:space="preserve"><value>Cambiar</value></data>
+  <data name="ShareOptions" xml:space="preserve"><value>Ajustes de transmisión</value></data>
+  <data name="ShareTheme" xml:space="preserve"><value>Cambiar tema</value></data>
+  <data name="ShareMenu" xml:space="preserve"><value>Menú y estado</value></data>
+  <data name="ShareCopy" xml:space="preserve"><value>Copiar enlace</value></data>
+  <data name="ShareFreeze" xml:space="preserve"><value>Pausar</value></data>
+  <data name="ShareResume" xml:space="preserve"><value>Reanudar</value></data>
+  <data name="ShareAudioOn" xml:space="preserve"><value>Audio activo</value></data>
+  <data name="ShareAudioOff" xml:space="preserve"><value>Sin audio</value></data>
+  <data name="SharePinOff" xml:space="preserve"><value>Sin PIN</value></data>
+  <data name="SharePinOn" xml:space="preserve"><value>Con PIN</value></data>
 </root>

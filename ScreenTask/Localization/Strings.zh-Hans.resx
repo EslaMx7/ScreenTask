@@ -635,4 +635,23 @@ GitHub：github.com/EslaMx7/ScreenTask</value>
   <data name="FeedbackStatusCopyFail" xml:space="preserve">
     <value>无法访问系统剪贴板。您可以手动选择并复制上方文本。</value>
   </data>
+  <data name="ShareStart" xml:space="preserve"><value>开始共享</value></data>
+  <data name="ShareStop" xml:space="preserve"><value>停止共享</value></data>
+  <data name="ShareReady" xml:space="preserve"><value>就绪</value></data>
+  <data name="ShareLive" xml:space="preserve"><value>直播中</value></data>
+  <data name="ShareFrozen" xml:space="preserve"><value>已暂停</value></data>
+  <data name="ShareInvite" xml:space="preserve"><value>邀请观看</value></data>
+  <data name="ShareSetup" xml:space="preserve"><value>共享准备</value></data>
+  <data name="ShareJoin" xml:space="preserve"><value>在同一网络中加入</value></data>
+  <data name="ShareChange" xml:space="preserve"><value>更改</value></data>
+  <data name="ShareOptions" xml:space="preserve"><value>共享设置</value></data>
+  <data name="ShareTheme" xml:space="preserve"><value>切换主题</value></data>
+  <data name="ShareMenu" xml:space="preserve"><value>菜单和状态</value></data>
+  <data name="ShareCopy" xml:space="preserve"><value>复制链接</value></data>
+  <data name="ShareFreeze" xml:space="preserve"><value>暂停</value></data>
+  <data name="ShareResume" xml:space="preserve"><value>继续</value></data>
+  <data name="ShareAudioOn" xml:space="preserve"><value>音频开</value></data>
+  <data name="ShareAudioOff" xml:space="preserve"><value>音频关</value></data>
+  <data name="SharePinOff" xml:space="preserve"><value>关闭 PIN</value></data>
+  <data name="SharePinOn" xml:space="preserve"><value>启用 PIN</value></data>
 </root>

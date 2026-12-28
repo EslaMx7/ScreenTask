@@ -18,6 +18,75 @@ namespace ScreenTask.Tests.UI
 {
     public class MainFormUiTests
     {
+        [Theory]
+        [InlineData("en")]
+        [InlineData("ar")]
+        [InlineData("de")]
+        public void BroadcastWorkspace_ActionsStayAccessibleAtMinimumSize(string culture)
+        {
+            RunInStaWithCulture(culture, () =>
+            {
+                var settings = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.xml");
+                try
+                {
+                    using var form = new frmMain { SuppressModalDialogsForTesting = true, CustomSettingsFilePath = settings };
+                    form.Show();
+                    form.Size = form.MinimumSize;
+                    Application.DoEvents();
+                    Button Action(string id) => Assert.IsAssignableFrom<Button>(FindControl<Button>(form, id));
+                    void Capture(string state)
+                    {
+                        if (Environment.GetEnvironmentVariable("SCREENTASK_UI_IMAGES") is not { } output) return;
+                        Directory.CreateDirectory(output);
+                        using var sample = new Bitmap(640, 360);
+                        using (var g = Graphics.FromImage(sample)) g.Clear(Color.CadetBlue);
+                        form.monitorPreview.UpdatePreview(sample);
+                        using var bitmap = new Bitmap(form.Width, form.Height);
+                        form.DrawToBitmap(bitmap, new Rectangle(Point.Empty, form.Size));
+                        bitmap.Save(Path.Combine(output, $"{culture}-{state}.png"));
+                    }
+                    Assert.True(form.btnStartServer.Visible);
+                    Assert.True(form.picPairingQr.Visible);
+                    Assert.False(form.comboIPs.Visible);
+                    Assert.False(form.btnFreeze.Enabled);
+                    Assert.False(form.CurrentSettings.DarkMode);
+                    Capture("ready");
+                    Action("theme").PerformClick();
+                    Assert.True(form.CurrentSettings.DarkMode);
+                    Action("configure").PerformClick();
+                    Assert.True(form.comboIPs.Visible);
+                    Assert.True(form.comboAudioDevices.Visible);
+                    Assert.False(form.picPairingQr.Visible);
+                    Capture("options");
+                    Action("configure").PerformClick();
+                    Action("privacy").PerformClick();
+                    Assert.True(form.cbPrivate.Checked);
+                    Assert.NotEmpty(form.txtPassword.Text);
+                    Capture("private");
+                    Action("viewerCount").PerformClick();
+                    Assert.Equal(1, form.SelectedTabIndex);
+                    form.SelectTab(0);
+                    Action("settings").PerformClick();
+                    Assert.Equal(2, form.SelectedTabIndex);
+                    var tabs = form.tabControlMain;
+                    Assert.True(tabs.PointToScreen(Point.Empty).Y >= form.MainMenuStrip!.PointToScreen(
+                        new Point(0, form.MainMenuStrip!.Height)).Y);
+                    form.SelectTab(0);
+                    foreach (var control in new Control[] { form.btnStartServer, form.btnFreeze, form.picPairingQr, Action("privacy"), Action("menu") })
+                    {
+                        Assert.True(control.Visible, control.Name);
+                        Assert.True(form.tabBroadcast.ClientRectangle.Contains(form.tabBroadcast.RectangleToClient(
+                            control.RectangleToScreen(control.ClientRectangle))), control.Name);
+                    }
+                    form.Close();
+                }
+                finally
+                {
+                    File.Delete(settings);
+                }
+            });
+        }
+
         [Fact]
         public void MainForm_InitializesWithCompact3TabNativeLayout()
         {
@@ -78,6 +147,7 @@ namespace ScreenTask.Tests.UI
                 Assert.NotNull(btnRefreshIPs);
                 Assert.NotNull(btnRefreshAudio);
 
+                FindControl<Button>(form, "configure")!.PerformClick();
                 btnRefreshScreens.PerformClick();
                 btnRefreshIPs.PerformClick();
                 btnRefreshAudio.PerformClick();
@@ -372,6 +442,7 @@ namespace ScreenTask.Tests.UI
                 Assert.NotNull(btnGenPin);
 
                 cbPrivate.Checked = true;
+                FindControl<Button>(form, "configure")!.PerformClick();
                 btnGenPin.PerformClick();
                 Assert.False(string.IsNullOrWhiteSpace(txtPassword.Text));
                 Assert.True(int.TryParse(txtPassword.Text, out int pinNum));
@@ -628,6 +699,12 @@ namespace ScreenTask.Tests.UI
 
                 Assert.True(form.WebServer.IsRunning, "Web server should be running after start broadcast.");
                 Assert.True(form.CaptureEngine.IsRunning, "Capture engine should be running after start broadcast.");
+
+                Assert.True(form.btnFreeze.Enabled);
+                form.btnFreeze.PerformClick();
+                Assert.True(form.CaptureEngine.IsFrozen);
+                form.btnFreeze.PerformClick();
+                Assert.False(form.CaptureEngine.IsFrozen);
 
                 var shutdownTask = form.PerformGracefulShutdownAsync();
                 bool completed = shutdownTask.Wait(TimeSpan.FromSeconds(5));

@@ -636,4 +636,23 @@ Bitte melden Sie dieses Problem unter {2} oder {3}.</value>
   <data name="FeedbackStatusCopyFail" xml:space="preserve">
     <value>Kein Zugriff auf die Zwischenablage. Sie können den Text oben manuell kopieren.</value>
   </data>
+  <data name="ShareStart" xml:space="preserve"><value>Teilen starten</value></data>
+  <data name="ShareStop" xml:space="preserve"><value>Teilen beenden</value></data>
+  <data name="ShareReady" xml:space="preserve"><value>Bereit</value></data>
+  <data name="ShareLive" xml:space="preserve"><value>Live</value></data>
+  <data name="ShareFrozen" xml:space="preserve"><value>Pausiert</value></data>
+  <data name="ShareInvite" xml:space="preserve"><value>Zuschauer einladen</value></data>
+  <data name="ShareSetup" xml:space="preserve"><value>Vor dem Start</value></data>
+  <data name="ShareJoin" xml:space="preserve"><value>Im selben Netzwerk öffnen</value></data>
+  <data name="ShareChange" xml:space="preserve"><value>Ändern</value></data>
+  <data name="ShareOptions" xml:space="preserve"><value>Übertragung einrichten</value></data>
+  <data name="ShareTheme" xml:space="preserve"><value>Design wechseln</value></data>
+  <data name="ShareMenu" xml:space="preserve"><value>Menü und Status</value></data>
+  <data name="ShareCopy" xml:space="preserve"><value>Link kopieren</value></data>
+  <data name="ShareFreeze" xml:space="preserve"><value>Anhalten</value></data>
+  <data name="ShareResume" xml:space="preserve"><value>Fortsetzen</value></data>
+  <data name="ShareAudioOn" xml:space="preserve"><value>Ton an</value></data>
+  <data name="ShareAudioOff" xml:space="preserve"><value>Ton aus</value></data>
+  <data name="SharePinOff" xml:space="preserve"><value>PIN aus</value></data>
+  <data name="SharePinOn" xml:space="preserve"><value>PIN an</value></data>
 </root>

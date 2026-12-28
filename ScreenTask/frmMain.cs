@@ -73,13 +73,6 @@ namespace ScreenTask
         {
             InitializeComponent();
 
-            // Prevent pre-autoscale MaxWindowTrackSize clamping on 96-DPI displays (e.g., 1024x768 or 1366x768)
-            // from double-shrinking ClientSize when Designer coordinates are stored at 150% DPI (10x25).
-            float scaleX = CurrentAutoScaleDimensions.Width > 0 ? CurrentAutoScaleDimensions.Width / 10f : 1f;
-            float scaleY = CurrentAutoScaleDimensions.Height > 0 ? CurrentAutoScaleDimensions.Height / 25f : 1f;
-            MinimumSize = new Size((int)Math.Round(1240 * scaleX), (int)Math.Round(860 * scaleY));
-            ClientSize = new Size((int)Math.Round(1460 * scaleX), (int)Math.Round(960 * scaleY));
-
             _broadcaster = new StreamBroadcaster(80);
             _captureEngine = new ScreenCaptureEngine(_broadcaster);
             _webServer = new EmbeddedWebServer(_broadcaster, _captureEngine);
@@ -103,6 +96,7 @@ namespace ScreenTask
             PopulateLanguageSelector();
             ApplyLocalization();
             LocalizationService.ApplyFormDirection(this, monitorPreview, picPairingQr, txtURL, txtPassword, comboIPs, txtLog);
+            InitializeWorkspace();
         }
 
         private void PopulateLanguageSelector()
@@ -181,7 +175,6 @@ namespace ScreenTask
                 tabSettings.Text = LocalizationService.Get(StringKeys.TabSettings);
 
                 // Broadcast tab
-                grpPreview.Text = LocalizationService.Get(StringKeys.GrpPreview);
                 lblSource.Text = LocalizationService.Get(StringKeys.LblSource);
                 btnSwitchSource.Text = LocalizationService.Get(StringKeys.BtnSwitchSource);
                 cbCaptureMouse.Text = LocalizationService.Get(StringKeys.CbCaptureMouse);
@@ -190,7 +183,6 @@ namespace ScreenTask
                     ? LocalizationService.Get(StringKeys.BtnNormalView)
                     : LocalizationService.Get(StringKeys.BtnExpandPreview);
 
-                grpSessionControl.Text = LocalizationService.Get(StringKeys.GrpSessionControl);
                 btnStartServer.Text = _webServer.IsRunning
                     ? LocalizationService.Get(StringKeys.BtnStopBroadcast)
                     : LocalizationService.Get(StringKeys.BtnStartBroadcast);
@@ -209,7 +201,6 @@ namespace ScreenTask
                     ? LocalizationService.Get(StringKeys.PreviewAudioActive)
                     : LocalizationService.Get(StringKeys.PreviewAudioMuted);
 
-                grpConnection.Text = LocalizationService.Get(StringKeys.GrpConnection);
                 lblAdapter.Text = LocalizationService.Get(StringKeys.LblAdapter);
                 lblUrl.Text = LocalizationService.Get(StringKeys.LblUrl);
                 btnCopyUrl.Text = LocalizationService.Get(StringKeys.BtnCopy);
@@ -217,7 +208,6 @@ namespace ScreenTask
                 cbPrivate.Text = LocalizationService.Get(StringKeys.CbPrivate);
                 btnGenPin.Text = LocalizationService.Get(StringKeys.BtnGenPin);
                 btnCopyPin.Text = LocalizationService.Get(StringKeys.BtnCopy);
-                lblQrHint.Text = LocalizationService.Get(StringKeys.LblQrHint);
                 toolTipMain.SetToolTip(picPairingQr, LocalizationService.Get(StringKeys.TooltipQrEnlarge));
 
                 // Connected Viewers tab
@@ -391,7 +381,6 @@ namespace ScreenTask
             btnGenPin.Click += btnGenPin_Click;
             btnCopyPin.Click += btnCopyPin_Click;
             picPairingQr.Click += (s, e) => ShowQrPopupDialog();
-            lblQrHint.Click += (s, e) => ShowQrPopupDialog();
             toolTipMain.SetToolTip(picPairingQr, "Click to enlarge QR code for room or projector scanning");
 
             // Connected Viewers Tab Controls
@@ -533,10 +522,10 @@ namespace ScreenTask
             trayContextMenu.RightToLeft = LocalizationService.IsRightToLeft() ? RightToLeft.Yes : RightToLeft.No;
 
             var header = new ToolStripMenuItem(Constants.AppDisplayName) { Enabled = false };
-            var itemToggle = new ToolStripMenuItem(LocalizationService.Get(StringKeys.MenuFileStartBroadcast), null, (s, e) => btnStartServer.PerformClick());
+            var itemToggle = new ToolStripMenuItem(LocalizationService.Get(StringKeys.MenuFileStartBroadcast), null, btnStartServer_Click);
             var itemMute = new ToolStripMenuItem(LocalizationService.Get(StringKeys.BtnUnmuteAudio), null, (s, e) => cbAudio.Checked = !cbAudio.Checked);
-            var itemCopy = new ToolStripMenuItem(LocalizationService.Get(StringKeys.MenuFileCopyLink), null, (s, e) => btnCopyUrl.PerformClick());
-            var itemOpen = new ToolStripMenuItem(LocalizationService.Get(StringKeys.MenuFileOpenBrowser), null, (s, e) => btnLaunch.PerformClick());
+            var itemCopy = new ToolStripMenuItem(LocalizationService.Get(StringKeys.MenuFileCopyLink), null, btnCopyUrl_Click);
+            var itemOpen = new ToolStripMenuItem(LocalizationService.Get(StringKeys.MenuFileOpenBrowser), null, btnLaunch_Click);
             var itemFeedback = new ToolStripMenuItem(LocalizationService.Get(StringKeys.TrayFeedback), null, (s, e) =>
             {
                 RestoreFromTray();
@@ -633,6 +622,8 @@ namespace ScreenTask
             {
                 _ = CheckForUpdatesAsync();
             }
+            ApplyWorkspaceTheme();
+            RefreshWorkspace();
             Log($"{Constants.AppDisplayName} initialized. Ready.");
         }
 
@@ -652,22 +643,9 @@ namespace ScreenTask
         private void ToggleExpandPreview()
         {
             _isExpandedPreview = !_isExpandedPreview;
-            tableBroadcast.SuspendLayout();
-            if (_isExpandedPreview)
-            {
-                tableBroadcastRight.Visible = false;
-                tableBroadcast.ColumnStyles[0].Width = 100F;
-                tableBroadcast.ColumnStyles[1].Width = 0F;
-                btnPopout.Text = LocalizationService.Get(StringKeys.BtnNormalView);
-            }
-            else
-            {
-                tableBroadcastRight.Visible = true;
-                tableBroadcast.ColumnStyles[0].Width = 64F;
-                tableBroadcast.ColumnStyles[1].Width = 36F;
-                btnPopout.Text = LocalizationService.Get(StringKeys.BtnExpandPreview);
-            }
-            tableBroadcast.ResumeLayout(true);
+            btnPopout.Text = LocalizationService.Get(_isExpandedPreview ? StringKeys.BtnNormalView : StringKeys.BtnExpandPreview);
+            LayoutWorkspace();
+            RefreshWorkspace();
         }
 
         // ═════════════════════════════════════════════════════════════════
@@ -913,7 +891,9 @@ namespace ScreenTask
             layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
             using var qrBitmap = QrCodeHelper.GenerateQrCodeBitmap(url, 10);
-            var picLargeQr = new PictureBox
+            qrForm.KeyPreview = true;
+            qrForm.KeyDown += (_, e) => { if (e.KeyCode == Keys.Escape) qrForm.Close(); };
+            var picLargeQr = new UI.PairingCode
             {
                 Dock = DockStyle.Fill,
                 BackColor = Color.White,
@@ -1185,6 +1165,7 @@ namespace ScreenTask
                 _captureEngine.SetSource(source);
                 monitorPreview.SourceTitle = source.DisplayName;
                 monitorPreview.ResolutionText = $"{source.Bounds.Width} × {source.Bounds.Height}";
+                RefreshWorkspace();
 
                 // Update preview snapshot immediately even when idle
                 try
@@ -1263,6 +1244,7 @@ namespace ScreenTask
 
         private async void btnStartServer_Click(object? sender, EventArgs e)
         {
+            if (!btnStartServer.Enabled || _isShuttingDown) return;
             if (_webServer.IsRunning)
             {
                 await StopServerAsync();
@@ -1336,7 +1318,6 @@ namespace ScreenTask
                 _broadcaster.SetQuality(qualitySlider.Value);
 
                 btnStartServer.Text = LocalizationService.Get(StringKeys.BtnStopBroadcast);
-                btnStartServer.BackColor = Color.FromArgb(196, 43, 28);
                 btnStartServer.Enabled = true;
 
                 comboIPs.Enabled = false;
@@ -1350,7 +1331,9 @@ namespace ScreenTask
                     : LocalizationService.Get(StringKeys.PreviewAudioMuted);
 
                 _uptimeStopwatch.Restart();
+                if (_editingOptions) ToggleOptions();
                 _statsTimer.Start();
+                RefreshWorkspace();
 
                 UpdateUrlPreview();
                 SyncPairingInfo();
@@ -1375,7 +1358,6 @@ namespace ScreenTask
             {
                 btnStartServer.Enabled = true;
                 btnStartServer.Text = LocalizationService.Get(StringKeys.BtnStartBroadcast);
-                btnStartServer.BackColor = Color.FromArgb(16, 124, 65);
                 if (!SuppressModalDialogsForTesting)
                 {
                     MessageBox.Show(
@@ -1401,9 +1383,9 @@ namespace ScreenTask
 
                 await _webServer.StopAsync();
                 await _captureEngine.StopAsync();
+                _captureEngine.IsFrozen = false;
 
                 btnStartServer.Text = LocalizationService.Get(StringKeys.BtnStartBroadcast);
-                btnStartServer.BackColor = Color.FromArgb(16, 124, 65);
                 btnStartServer.Enabled = true;
 
                 comboIPs.Enabled = true;
@@ -1412,6 +1394,7 @@ namespace ScreenTask
                 btnFreeze.Text = LocalizationService.Get(StringKeys.BtnFreezeScreen);
 
                 monitorPreview.IsLive = false;
+                RefreshWorkspace();
                 monitorPreview.FpsText = "0.0 FPS";
                 monitorPreview.AudioInfoText = cbAudio.Checked
                     ? LocalizationService.Get(StringKeys.PreviewAudioActive)
@@ -1461,6 +1444,7 @@ namespace ScreenTask
                 ? LocalizationService.Get(StringKeys.StatusAudioOn)
                 : LocalizationService.Get(StringKeys.StatusAudioOff);
 
+            RefreshWorkspace();
             SyncFleetMetrics();
             if (tabControlMain.SelectedIndex == 1)
             {
@@ -1513,6 +1497,7 @@ namespace ScreenTask
         private void btnFreeze_Click(object? sender, EventArgs e)
         {
             _captureEngine.IsFrozen = !_captureEngine.IsFrozen;
+            RefreshWorkspace();
             btnFreeze.Text = _captureEngine.IsFrozen
                 ? LocalizationService.Get(StringKeys.BtnResumeScreen)
                 : LocalizationService.Get(StringKeys.BtnFreezeScreen);
