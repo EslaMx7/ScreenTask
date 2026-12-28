@@ -540,6 +540,8 @@ namespace ScreenTask.Tests.UI
                 var template = feedback.txtDetails.Text;
                 feedback.cbIncludeDiagnostics.Checked = false;
                 Assert.False(feedback.txtDiagnostics.Visible);
+                var toggle = feedback.cbIncludeDiagnostics;
+                Assert.True(toggle.Parent!.ClientRectangle.Contains(toggle.Bounds));
                 feedback.cbIncludeDiagnostics.Checked = true;
                 Assert.True(feedback.txtDiagnostics.Visible);
                 Assert.Equal(template, feedback.txtDetails.Text);
@@ -550,6 +552,9 @@ namespace ScreenTask.Tests.UI
                     MessageBoxIcon.Question, MessageBoxDefaultButton.Button2, palette);
                 Check(confirm, "exit");
                 Assert.Same(confirm.CancelButton, confirm.AcceptButton);
+                Assert.Same(confirm.CancelButton, confirm.ActiveControl);
+                var message = FindControl<TextBox>(confirm, "message")!;
+                Assert.Equal(LocalizationService.Get(StringKeys.DialogExitConfirmMsg).ReplaceLineEndings("\r\n"), message.Text);
                 Assert.Equal(DialogResult.No, confirm.AcceptButton!.DialogResult);
                 confirm.Close();
             });

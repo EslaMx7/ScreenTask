@@ -71,8 +71,8 @@ namespace ScreenTask.UI
         protected override void OnLoad(EventArgs e)
         {
             _colors = (Owner as frmMain)?.WorkspacePalette ?? Palette.Light;
-            WorkspaceStyle.Dialog(this, _colors);
             base.OnLoad(e);
+            WorkspaceStyle.Dialog(this, _colors);
         }
 
         private void InitializeCustomComponents()

@@ -1851,6 +1851,11 @@ namespace ScreenTask
             MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.Button1)
         {
             using var prompt = new WorkspacePrompt(message, title, buttons, icon, defaultButton, Theme);
+            if (owner == null)
+            {
+                prompt.StartPosition = FormStartPosition.CenterScreen;
+                prompt.ShowInTaskbar = true;
+            }
             return prompt.ShowDialog(owner);
         }
 

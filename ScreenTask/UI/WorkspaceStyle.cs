@@ -117,7 +117,27 @@ internal sealed class WorkspaceTabs : TabControl
 
     public WorkspaceTabs()
     {
-        DrawMode = TabDrawMode.OwnerDrawFixed;
+        SetStyle(ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer |
+            ControlStyles.AllPaintingInWmPaint | ControlStyles.ResizeRedraw, true);
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        e.Graphics.Clear(Colors.Paper);
+        var frame = Rectangle.Inflate(DisplayRectangle, 1, 1);
+        using var border = new Pen(Colors.Line);
+        e.Graphics.DrawRectangle(border, frame);
+        for (int i = 0; i < TabCount; i++)
+        {
+            using var item = new DrawItemEventArgs(e.Graphics, Font, GetTabRect(i), i, DrawItemState.None);
+            OnDrawItem(item);
+        }
+    }
+
+    protected override void OnSelectedIndexChanged(EventArgs e)
+    {
+        base.OnSelectedIndexChanged(e);
+        Invalidate();
     }
 
     protected override void OnDrawItem(DrawItemEventArgs e)

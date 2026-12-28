@@ -31,6 +31,7 @@ namespace ScreenTask.UI
             if (keyData == Keys.Space || keyData == Keys.Enter)
             {
                 PerformClick();
+                if (keyData == Keys.Enter) FindForm()?.AcceptButton?.PerformClick();
                 return true;
             }
             return base.ProcessDialogKey(keyData);

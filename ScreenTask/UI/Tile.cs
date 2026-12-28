@@ -33,6 +33,12 @@ internal sealed class Tile : Button
         Cursor = Cursors.Hand;
     }
 
+    protected override void OnEnabledChanged(EventArgs e)
+    {
+        base.OnEnabledChanged(e);
+        Cursor = Enabled ? Cursors.Hand : Cursors.Default;
+    }
+
     public override Size GetPreferredSize(Size proposedSize)
     {
         var size = base.GetPreferredSize(proposedSize);

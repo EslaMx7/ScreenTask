@@ -230,7 +230,7 @@
       }
       if (btnToggleAudioModal) {
         btnToggleAudioModal.textContent = t('unmuteAudioBtn');
-        btnToggleAudioModal.classList.remove('btn-primary');
+        btnToggleAudioModal.classList.add('btn-primary');
       }
     } else {
       if (btnAudio) {
@@ -240,7 +240,7 @@
       }
       if (btnToggleAudioModal) {
         btnToggleAudioModal.textContent = t('muteAudioBtn');
-        btnToggleAudioModal.classList.add('btn-primary');
+        btnToggleAudioModal.classList.remove('btn-primary');
       }
     }
   }
@@ -302,10 +302,19 @@
     updateAudioBtn();
   });
 
+  function setDialogVisible(dialog, visible) {
+    dialog.classList.toggle('hidden', !visible);
+    const blocked = !pinModal.classList.contains('hidden') || !audioDiagModal.classList.contains('hidden');
+    for (const control of [toolbar, audioBanner, document.querySelector('header')]) {
+      if (control) control.inert = blocked;
+    }
+  }
+
   btnAudioDiag?.addEventListener('click', () => {
+    if (!pinModal.classList.contains('hidden')) return;
     setDetails(false);
     initAudio();
-    audioDiagModal.classList.remove('hidden');
+    setDialogVisible(audioDiagModal, true);
     btnCloseAudioDiag.focus();
     updateAudioInfoUi();
     updateAudioBtn();
@@ -313,7 +322,7 @@
   });
 
   function closeDiagnostics(restoreFocus = true) {
-    audioDiagModal.classList.add('hidden');
+    setDialogVisible(audioDiagModal, false);
     if (restoreFocus) detailsButton.focus();
     scheduleIdleHide();
   }
@@ -473,7 +482,7 @@
     wsVideo.onopen = () => {
       isConnected = true;
       overlay.classList.add('hidden');
-      pinModal.classList.add('hidden');
+      setDialogVisible(pinModal, false);
       scheduleIdleHide();
       // Connect audio channel once video connection succeeds
       connectAudioOnly();
@@ -1233,7 +1242,7 @@
       if (data.success) {
         pin = enteredPin;
         localStorage.setItem('st_pin', pin);
-        pinModal.classList.add('hidden');
+        setDialogVisible(pinModal, false);
         scheduleIdleHide();
         isSubmittingPin = false;
         btnSubmitPin.disabled = false;
@@ -1275,7 +1284,7 @@
     overlay.classList.add('hidden');
     closeDiagnostics(false);
     setDetails(false);
-    pinModal.classList.remove('hidden');
+    setDialogVisible(pinModal, true);
     wakeControls();
     if (pinError) pinError.style.display = 'none';
     pinInput.focus();
@@ -1402,21 +1411,22 @@
 
   // Keyboard Shortcuts (F = Fullscreen, M = Mute, Esc = Exit Immersive / Zoom Reset, 0 = Zoom Reset, +/- = Zoom, S = Screenshot)
   window.addEventListener('keydown', (e) => {
-    if (!audioDiagModal.classList.contains('hidden')) {
-      if (e.key === 'Escape') {
+    const enteringPin = !pinModal.classList.contains('hidden');
+    if (enteringPin || !audioDiagModal.classList.contains('hidden')) {
+      if (e.key === 'Escape' && !enteringPin) {
         e.preventDefault();
         closeDiagnostics();
       } else if (e.key === 'Tab') {
-        const first = btnCloseAudioDiag;
-        const last = btnPlayChime;
-        if (document.activeElement === (e.shiftKey ? first : last)) {
+        const dialog = enteringPin ? pinModal : audioDiagModal;
+        const first = enteringPin ? pinInput : btnCloseAudioDiag;
+        const last = enteringPin ? (btnSubmitPin.disabled ? pinInput : btnSubmitPin) : btnPlayChime;
+        if (!dialog.contains(document.activeElement) || document.activeElement === (e.shiftKey ? first : last)) {
           e.preventDefault();
           (e.shiftKey ? last : first).focus();
         }
       }
       return;
     }
-    if (!pinModal.classList.contains('hidden')) return;
     if (e.key === 'Escape' && !details.hidden) {
       setDetails(false);
       detailsButton.focus();

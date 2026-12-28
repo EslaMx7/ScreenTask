@@ -100,9 +100,9 @@ namespace ScreenTask.UI
 
         protected override void OnLoad(EventArgs e)
         {
+            base.OnLoad(e);
             WorkspaceStyle.Dialog(this, Colors);
             lblStatus.ForeColor = Colors.Quiet;
-            base.OnLoad(e);
         }
 
         private void InitializeLayout()
@@ -271,6 +271,7 @@ namespace ScreenTask.UI
 
             var diagTable = new TableLayoutPanel
             {
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
                 RowCount = 2
@@ -310,6 +311,7 @@ namespace ScreenTask.UI
                 txtDiagnostics.Visible = cbIncludeDiagnostics.Checked;
                 var row = rootLayout.RowStyles[3];
                 row.SizeType = cbIncludeDiagnostics.Checked ? SizeType.Percent : SizeType.AutoSize;
+                diagTable.AutoSize = !cbIncludeDiagnostics.Checked;
                 grpDiagnostics.AutoSize = !cbIncludeDiagnostics.Checked;
                 rootLayout.PerformLayout();
             };

@@ -27,7 +27,7 @@ internal sealed class WorkspacePrompt : Form
         var body = new TextBox
         {
             Name = "message",
-            Text = message,
+            Text = message.ReplaceLineEndings("\r\n"),
             Multiline = true,
             ReadOnly = true,
             TabStop = false,
@@ -82,7 +82,7 @@ internal sealed class WorkspacePrompt : Form
             body.BackColor = palette.Paper;
             body.ForeColor = palette.Quiet;
             header.ForeColor = icon is MessageBoxIcon.Warning or MessageBoxIcon.Error ? palette.Red : palette.Ink;
-            ((Control?)AcceptButton)?.Focus();
+            ActiveControl = (Control?)AcceptButton;
         };
     }
 }
