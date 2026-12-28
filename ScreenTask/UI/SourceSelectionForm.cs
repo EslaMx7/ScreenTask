@@ -47,7 +47,8 @@ namespace ScreenTask.UI
             _refreshProvider = refreshProvider;
             InitializeCustomComponents();
             cbCaptureMouse.Checked = captureMouse;
-            PopulateSources(sources, currentSource);
+            PopulateSources(sources, currentSource, selectDefault: true);
+            tabControlSources.SelectedIndexChanged += (_, _) => SelectCard(null);
 
             _thumbnailTimer.Interval = 2000;
             _thumbnailTimer.Tick += (s, e) => TriggerThumbnailUpdate();
@@ -65,13 +66,22 @@ namespace ScreenTask.UI
             };
         }
 
+        private Palette _colors = Palette.Light;
+
+        protected override void OnLoad(EventArgs e)
+        {
+            _colors = (Owner as frmMain)?.WorkspacePalette ?? Palette.Light;
+            WorkspaceStyle.Dialog(this, _colors);
+            base.OnLoad(e);
+        }
+
         private void InitializeCustomComponents()
         {
             Text = LocalizationService.Format(StringKeys.SourcePickerTitle, Constants.AppDisplayName);
-            Size = new Size(760, 520);
-            MinimumSize = new Size(560, 400);
+            Size = new Size(LogicalToDeviceUnits(820), LogicalToDeviceUnits(570));
+            MinimumSize = new Size(LogicalToDeviceUnits(590), LogicalToDeviceUnits(410));
             StartPosition = FormStartPosition.CenterParent;
-            FormBorderStyle = FormBorderStyle.SizableToolWindow;
+            FormBorderStyle = FormBorderStyle.Sizable;
             MaximizeBox = true;
             MinimizeBox = false;
             Font = new Font("Segoe UI", 9F, FontStyle.Regular);
@@ -82,7 +92,7 @@ namespace ScreenTask.UI
                 AutoSize = true,
                 ColumnCount = 3,
                 RowCount = 1,
-                Padding = new Padding(12, 8, 12, 8)
+                Padding = new Padding(16, 12, 16, 12)
             };
             panelTop.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             panelTop.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -98,8 +108,9 @@ namespace ScreenTask.UI
                 Margin = new Padding(0, 4, 12, 4)
             };
 
-            btnRefresh = new Button
+            btnRefresh = new Tile
             {
+                Kind = Style.Outline,
                 Text = LocalizationService.Get(StringKeys.SourcePickerRefresh),
                 AutoSize = true,
                 MinimumSize = new Size(95, 28),
@@ -141,7 +152,7 @@ namespace ScreenTask.UI
                 AutoSize = true,
                 ColumnCount = 3,
                 RowCount = 1,
-                Padding = new Padding(12, 8, 12, 8)
+                Padding = new Padding(16, 12, 16, 12)
             };
             panelBottom.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             panelBottom.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -158,8 +169,9 @@ namespace ScreenTask.UI
                 Margin = new Padding(0, 6, 12, 4)
             };
 
-            btnSelect = new Button
+            btnSelect = new Tile
             {
+                Kind = Style.Primary,
                 Text = LocalizationService.Get(StringKeys.SourcePickerShare),
                 DialogResult = DialogResult.OK,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
@@ -171,8 +183,9 @@ namespace ScreenTask.UI
                 UseVisualStyleBackColor = true
             };
 
-            btnCancel = new Button
+            btnCancel = new Tile
             {
+                Kind = Style.Outline,
                 Text = LocalizationService.Get(StringKeys.SourcePickerCancel),
                 DialogResult = DialogResult.Cancel,
                 AutoSize = true,
@@ -204,11 +217,11 @@ namespace ScreenTask.UI
             panelBottom.Controls.Add(btnCancel, 2, 0);
             Controls.Add(panelBottom);
 
-            tabControlSources = new TabControl
+            tabControlSources = new WorkspaceTabs
             {
                 Dock = DockStyle.Fill,
                 Font = new Font("Segoe UI", 9F),
-                Padding = new Point(12, 4)
+                Padding = new Point(18, 8)
             };
 
             tabDisplays = new TabPage
@@ -251,7 +264,7 @@ namespace ScreenTask.UI
             LocalizationService.ApplyFormDirection(this);
         }
 
-        public void PopulateSources(IReadOnlyList<ICaptureSource> sources, ICaptureSource? selectedSource = null)
+        public void PopulateSources(IReadOnlyList<ICaptureSource> sources, ICaptureSource? selectedSource = null, bool selectDefault = false)
         {
             _allSources.Clear();
             _allSources.AddRange(sources);
@@ -267,12 +280,16 @@ namespace ScreenTask.UI
 
             flowDisplays.SuspendLayout();
             flowWindows.SuspendLayout();
-            flowDisplays.Controls.Clear();
-            flowWindows.Controls.Clear();
+            foreach (var flow in new[] { flowDisplays, flowWindows })
+            {
+                while (flow.Controls.Count > 0) flow.Controls[0].Dispose();
+            }
 
             foreach (var src in sources)
             {
                 var card = new SourceCard(src);
+                card.ApplyPalette(_colors);
+                card.Scale(new SizeF(DeviceDpi / 96f, DeviceDpi / 96f));
                 card.CardClicked += (s, e) => SelectCard(card);
                 card.DoubleClick += (s, e) =>
                 {
@@ -296,14 +313,14 @@ namespace ScreenTask.UI
                     flowWindows.Controls.Add(card);
                 }
 
-                if (selectedSource != null && (src.Id == selectedSource.Id || src.DisplayName == selectedSource.DisplayName))
+                if (selectedSource != null && src.Id == selectedSource.Id && src.GetType() == selectedSource.GetType())
                 {
                     card.IsSelected = true;
                     _selectedCard = card;
                 }
             }
 
-            if (_selectedCard == null)
+            if (_selectedCard == null && selectDefault)
             {
                 var firstCard = _displayCards.FirstOrDefault() ?? _windowCards.FirstOrDefault();
                 if (firstCard != null)
@@ -313,11 +330,24 @@ namespace ScreenTask.UI
                 }
             }
 
-            if (_selectedCard?.Source is WindowCaptureSource)
+            if (_selectedCard != null && _windowCards.Contains(_selectedCard))
             {
                 tabControlSources.SelectedTab = tabWindows;
             }
 
+            foreach (var flow in new[] { flowDisplays, flowWindows })
+            {
+                if (flow.Controls.Count == 0)
+                {
+                    flow.Controls.Add(new Label
+                    {
+                        AutoSize = true,
+                        Margin = new Padding(16),
+                        ForeColor = _colors.Quiet,
+                        Text = LocalizationService.Get(StringKeys.SourcePickerEmpty)
+                    });
+                }
+            }
             flowDisplays.ResumeLayout(true);
             flowWindows.ResumeLayout(true);
 
@@ -325,7 +355,7 @@ namespace ScreenTask.UI
             TriggerThumbnailUpdate();
         }
 
-        private void SelectCard(SourceCard card)
+        private void SelectCard(SourceCard? card)
         {
             foreach (var c in _displayCards.Concat(_windowCards))
             {
@@ -343,6 +373,7 @@ namespace ScreenTask.UI
                 return;
             }
 
+            btnSelect.Enabled = _selectedCard?.Source != null;
             lblSelectedSource.Text = _selectedCard?.Source != null
                 ? LocalizationService.Format(StringKeys.SourcePickerSelectedFormat, _selectedCard.Source.DisplayName)
                 : LocalizationService.Get(StringKeys.SourcePickerSelectedNone);

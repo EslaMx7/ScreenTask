@@ -145,7 +145,7 @@
     </div>
 
     <!-- Disconnected Message Overlay -->
-    <div id="overlayMessage" class="overlay-message">
+    <div id="overlayMessage" class="overlay-message" role="status" aria-live="polite">
       <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="2" y="3" width="20" height="14" rx="2"></rect>
         <line x1="2" y1="20" x2="22" y2="20"></line>
@@ -155,67 +155,48 @@
     </div>
 
     <!-- Audio Banner Alert -->
-    <div id="audioBanner" class="audio-banner">
+    <button id="audioBanner" class="audio-banner" type="button">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
-      <span data-i18n="audioBannerText">🔊 Stream has audio. Tap to Listen (Unmute)</span>
-    </div>
+      <span data-i18n="audioBannerText">Stream has audio. Tap to listen</span>
+    </button>
 
     <!-- PIN Authentication Modal -->
-    <div id="pinModal" class="pin-modal hidden">
+    <div id="pinModal" class="pin-modal hidden" role="dialog" aria-labelledby="pinTitle" aria-describedby="pinDesc">
       <div class="pin-card">
-        <h3 data-i18n="pinTitle">🔒 Private Session</h3>
-        <p data-i18n="pinDesc">This stream is password protected. Enter the PIN or password:</p>
-        <input id="pinInput" type="password" class="pin-input" dir="ltr" placeholder="••••" maxlength="32" autofocus />
-        <div id="pinError" style="color: var(--danger); font-size: 0.85rem; margin-top: 0.5rem; display: none;" data-i18n="pinErrorInvalid">Incorrect PIN code. Please try again.</div>
-        <button id="btnSubmitPin" class="btn btn-primary" style="width: 100%; margin-top: 0.75rem;" data-i18n="pinSubmit">Connect to Stream</button>
+        <svg class="dialog-symbol" aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/>
+        </svg>
+        <h3 id="pinTitle" data-i18n="pinTitle">Private Session</h3>
+        <p id="pinDesc" data-i18n="pinDesc">This stream is password protected. Enter the PIN or password:</p>
+        <input id="pinInput" type="password" class="pin-input" dir="ltr" placeholder="••••" maxlength="32" aria-labelledby="pinTitle" aria-describedby="pinDesc pinError" autocomplete="off" autocapitalize="none" spellcheck="false" />
+        <div id="pinError" role="alert" style="display: none;" data-i18n="pinErrorInvalid">Incorrect PIN code. Please try again.</div>
+        <button id="btnSubmitPin" class="btn btn-primary" data-i18n="pinSubmit">Connect to Stream</button>
       </div>
     </div>
 
     <!-- Audio Diagnostics and Speaker Test Modal -->
-    <div id="audioDiagModal" class="pin-modal hidden">
-      <div class="pin-card" style="max-width: 400px; text-align: start;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-          <h3 style="display: flex; align-items: center; gap: 0.5rem; font-size: 1.15rem; margin-bottom: 0;">
-            <span>🔊</span> <span data-i18n="audioDiagHeading">Audio Diagnostics</span>
-          </h3>
-          <button id="btnCloseAudioDiag" class="btn btn-icon" style="padding: 0.25rem 0.5rem;" title="Close" data-i18n-title="closeTitle" data-i18n-aria="closeTitle">✕</button>
-        </div>
-
-        <div style="background: var(--bg); border: 1px solid var(--surface-border); border-radius: 10px; padding: 0.9rem; margin-bottom: 1rem;">
-          <div style="font-weight: 600; font-size: 0.85rem; margin-bottom: 0.35rem; color: var(--text);" data-i18n="speakerTestHeading">Speaker and Sound Test</div>
-          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.75rem;" data-i18n="speakerTestDesc">Play a test chime to verify that audio is reaching your phone or device speakers.</p>
-          <button id="btnPlayChime" class="btn btn-primary" style="width: 100%; justify-content: center;" data-i18n="playTestChime">
-            🔔 Play Test Chime
+    <div id="audioDiagModal" class="pin-modal hidden" role="dialog" aria-modal="true" aria-labelledby="diagTitle">
+      <div class="pin-card audio-card">
+        <div class="dialog-heading">
+          <h3 id="diagTitle" data-i18n="audioDiagHeading">Audio Diagnostics</h3>
+          <button id="btnCloseAudioDiag" class="btn btn-icon" title="Close" data-i18n-title="closeTitle" data-i18n-aria="closeTitle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
           </button>
-          <div style="margin-top: 0.6rem; font-size: 0.75rem; color: var(--text-muted); line-height: 1.4;">
-            💡 <em data-i18n="iphoneSilentTip">Can't hear it on iPhone? Check the physical Silent switch on the side and turn up Media volume.</em>
-          </div>
         </div>
-
-        <div style="background: var(--bg); border: 1px solid var(--surface-border); border-radius: 10px; padding: 0.9rem; margin-bottom: 1.25rem;">
-          <div style="font-weight: 600; font-size: 0.85rem; margin-bottom: 0.5rem; color: var(--text);" data-i18n="incomingAudioHeading">Incoming Audio Stream</div>
-          <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.35rem;">
-            <span style="color: var(--text-muted);" data-i18n="statusLabel">Status:</span>
-            <span id="audioStreamStatus" style="font-weight: 600; color: var(--accent);" data-i18n="audioStatusWaiting">Waiting for stream...</span>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.35rem;">
-            <span style="color: var(--text-muted);" data-i18n="formatLabel">Format:</span>
-            <span id="audioFormatInfo" dir="ltr" style="font-weight: 600; color: var(--text);">48000 Hz, 16-bit</span>
-          </div>
-          <div style="margin-top: 0.6rem;">
-            <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem;">
-              <span data-i18n="inputSignalLabel">Input Signal Level:</span>
-              <span id="audioLevelPct" dir="ltr">0%</span>
-            </div>
-            <div style="height: 8px; background: var(--surface-border); border-radius: 4px; overflow: hidden;">
-              <div id="audioMeterBar" style="height: 100%; width: 0%; background: var(--success); transition: width 0.08s ease;"></div>
-            </div>
-          </div>
-        </div>
-
-        <button id="btnToggleAudioModal" class="btn" style="width: 100%; justify-content: center;" data-i18n="unmuteAudioBtn">
-          🔊 Unmute Audio
-        </button>
+        <section class="signal">
+          <h4 data-i18n="incomingAudioHeading">Incoming Audio Stream</h4>
+          <div><span data-i18n="statusLabel">Status</span><strong id="audioStreamStatus" data-i18n="audioStatusWaiting">Waiting for stream...</strong></div>
+          <div><span data-i18n="formatLabel">Format</span><strong id="audioFormatInfo" dir="ltr">48000 Hz, 16-bit</strong></div>
+          <div><span data-i18n="inputSignalLabel">Input Signal Level</span><strong id="audioLevelPct" dir="ltr">0%</strong></div>
+          <div class="meter"><div id="audioMeterBar"></div></div>
+        </section>
+        <button id="btnToggleAudioModal" class="btn btn-primary" data-i18n="unmuteAudioBtn">Unmute Audio</button>
+        <section class="speaker-test">
+          <h4 data-i18n="speakerTestHeading">Speaker and Sound Test</h4>
+          <p data-i18n="speakerTestDesc">Play a test chime to check your speakers.</p>
+          <button id="btnPlayChime" class="btn" data-i18n="playTestChime">Play Test Chime</button>
+          <small data-i18n="iphoneSilentTip">Check the Silent switch and media volume on your iPhone.</small>
+        </section>
       </div>
     </div>
   </main>

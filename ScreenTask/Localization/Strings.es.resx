@@ -655,4 +655,7 @@ Informa este problema en {2} o {3}.</value>
   <data name="ShareAudioOff" xml:space="preserve"><value>Sin audio</value></data>
   <data name="SharePinOff" xml:space="preserve"><value>Sin PIN</value></data>
   <data name="SharePinOn" xml:space="preserve"><value>Con PIN</value></data>
+  <data name="DialogYes" xml:space="preserve"><value>Sí</value></data>
+  <data name="DialogNo" xml:space="preserve"><value>No</value></data>
+  <data name="SourcePickerEmpty" xml:space="preserve"><value>Sin fuentes. Actualiza la lista o cambia de pestaña.</value></data>
 </root>

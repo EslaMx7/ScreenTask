@@ -13,6 +13,31 @@ namespace ScreenTask.UI
     {
         private ICaptureSource? _source;
         private bool _isSelected;
+        private Palette _colors = Palette.Light;
+
+        internal void ApplyPalette(Palette palette)
+        {
+            _colors = palette;
+            pnlInner.BackColor = palette.Paper;
+            lblTitle.ForeColor = palette.Ink;
+            lblSub.ForeColor = palette.Quiet;
+            lblSelectedBadge.BackColor = palette.Action;
+            lblSelectedBadge.ForeColor = palette.OnAction;
+            UpdateSelectionState();
+        }
+
+        protected override bool ProcessDialogKey(Keys keyData)
+        {
+            if (keyData == Keys.Space || keyData == Keys.Enter)
+            {
+                PerformClick();
+                return true;
+            }
+            return base.ProcessDialogKey(keyData);
+        }
+
+        protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); UpdateSelectionState(); }
+        protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); UpdateSelectionState(); }
 
         public event EventHandler? CardClicked;
 
@@ -59,24 +84,28 @@ namespace ScreenTask.UI
         public SourceCard()
         {
             InitializeCustomComponents();
+            SetStyle(ControlStyles.Selectable, true);
+            TabStop = true;
+            AccessibleRole = AccessibleRole.ListItem;
             WireClickEvents(this);
 
             lblSelectedBadge.Parent = picThumbnail;
             lblSelectedBadge.Location = new Point(4, 4);
 
-            UpdateSelectionState();
+            ApplyPalette(Palette.Light);
         }
 
         public SourceCard(ICaptureSource source) : this()
         {
             SetSource(source);
+            AccessibleName = lblTitle.Text;
         }
 
         private void InitializeCustomComponents()
         {
             this.Size = new Size(210, 160);
             this.Cursor = Cursors.Hand;
-            this.Margin = new Padding(4);
+            this.Margin = new Padding(8);
             this.Font = new Font("Segoe UI", 9F);
 
             pnlBorder = new Panel
@@ -202,13 +231,13 @@ namespace ScreenTask.UI
         {
             if (_isSelected)
             {
-                pnlBorder.BackColor = SystemColors.Highlight;
+                pnlBorder.BackColor = _colors.Action;
                 pnlBorder.Padding = new Padding(2);
                 lblSelectedBadge.Visible = true;
             }
             else
             {
-                pnlBorder.BackColor = SystemColors.ControlLight;
+                pnlBorder.BackColor = Focused ? _colors.Action : _colors.Line;
                 pnlBorder.Padding = new Padding(1);
                 lblSelectedBadge.Visible = false;
             }
@@ -222,7 +251,7 @@ namespace ScreenTask.UI
             {
                 if (!_isSelected)
                 {
-                    pnlBorder.BackColor = SystemColors.HotTrack;
+                    pnlBorder.BackColor = _colors.Action;
                 }
             };
 
@@ -230,7 +259,7 @@ namespace ScreenTask.UI
             {
                 if (!_isSelected)
                 {
-                    pnlBorder.BackColor = SystemColors.ControlLight;
+                    pnlBorder.BackColor = Focused ? _colors.Action : _colors.Line;
                 }
             };
 

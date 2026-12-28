@@ -655,4 +655,7 @@ GitHub:  github.com/EslaMx7/ScreenTask</value>
   <data name="ShareAudioOff" xml:space="preserve"><value>الصوت متوقف</value></data>
   <data name="SharePinOff" xml:space="preserve"><value>الرمز معطل</value></data>
   <data name="SharePinOn" xml:space="preserve"><value>الرمز مفعل</value></data>
+  <data name="DialogYes" xml:space="preserve"><value>نعم</value></data>
+  <data name="DialogNo" xml:space="preserve"><value>لا</value></data>
+  <data name="SourcePickerEmpty" xml:space="preserve"><value>لا توجد مصادر متاحة هنا. حدّث القائمة أو اختر تبويبًا آخر.</value></data>
 </root>

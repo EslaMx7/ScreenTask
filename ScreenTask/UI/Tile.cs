@@ -33,6 +33,15 @@ internal sealed class Tile : Button
         Cursor = Cursors.Hand;
     }
 
+    public override Size GetPreferredSize(Size proposedSize)
+    {
+        var size = base.GetPreferredSize(proposedSize);
+        if (!AutoSize) return size;
+        var text = TextRenderer.MeasureText(Caption ?? Text, Font);
+        return new Size(Math.Max(size.Width, text.Width + LogicalToDeviceUnits(Glyph.Length == 0 ? 26 : 50)),
+            Math.Max(size.Height, LogicalToDeviceUnits(36)));
+    }
+
     protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); hover = true; Invalidate(); }
     protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); hover = false; Invalidate(); }
 
@@ -51,6 +60,11 @@ internal sealed class Tile : Button
             _ => BackColor
         };
         var ink = Kind switch { Style.Primary => p.OnAction, Style.Stop => p.Red, _ => p.Ink };
+        if (!Enabled)
+        {
+            ink = p.Quiet;
+            if (Kind is Style.Primary or Style.Stop) fill = p.Line;
+        }
         var box = new RectangleF(1, 1, Width - 2, Height - 2);
         var radius = new SizeF(9 * unit, 9 * unit);
         using var brush = new SolidBrush(fill);
@@ -64,10 +78,9 @@ internal sealed class Tile : Button
         const TextFormatFlags flags = TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine;
         using var icons = new Font("Segoe MDL2 Assets", 17 * unit, GraphicsUnit.Pixel);
         int textWidth = TextRenderer.MeasureText(g, caption, Font, Size.Empty, flags).Width;
-        int iconWidth = Glyph.Length == 0 ? 0 : (int)((caption.Length == 0 ? 19 : 27) * unit);
+        int iconWidth = string.IsNullOrEmpty(Glyph) ? 0 : (int)((caption.Length == 0 ? 19 : 27) * unit);
         int x = Math.Max(3, (Width - iconWidth - textWidth) / 2);
         bool rtl = RightToLeft == RightToLeft.Yes && caption.Length != 0;
-        if (!Enabled && Kind is Style.Plain or Style.Outline) ink = p.Quiet;
         TextRenderer.DrawText(g, Glyph, icons, new Rectangle(rtl ? Width - x - (int)(20 * unit) : x, 0, (int)(20 * unit), Height), ink, flags);
         TextRenderer.DrawText(g, caption, Font, new Rectangle(rtl ? x : x + iconWidth, 0, Math.Max(1, Width - 2 * x - iconWidth), Height), ink, flags | TextFormatFlags.EndEllipsis | (rtl ? TextFormatFlags.RightToLeft | TextFormatFlags.Right : 0));
         if (Kind == Style.Outline || (Focused && ShowFocusCues))

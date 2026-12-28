@@ -305,15 +305,22 @@
   btnAudioDiag?.addEventListener('click', () => {
     setDetails(false);
     initAudio();
-    audioDiagModal?.classList.remove('hidden');
+    audioDiagModal.classList.remove('hidden');
+    btnCloseAudioDiag.focus();
     updateAudioInfoUi();
     updateAudioBtn();
     wakeControls();
   });
 
-  btnCloseAudioDiag?.addEventListener('click', () => {
-    audioDiagModal?.classList.add('hidden');
+  function closeDiagnostics(restoreFocus = true) {
+    audioDiagModal.classList.add('hidden');
+    if (restoreFocus) detailsButton.focus();
     scheduleIdleHide();
+  }
+
+  btnCloseAudioDiag.addEventListener('click', () => closeDiagnostics());
+  audioDiagModal.addEventListener('click', event => {
+    if (event.target === audioDiagModal) closeDiagnostics();
   });
 
   btnPlayChime?.addEventListener('click', () => {
@@ -548,6 +555,8 @@
 
     wsVideo.onclose = (e) => {
       isConnected = false;
+      closeDiagnostics(false);
+      setDetails(false);
       stopTelemetryHeartbeat();
       if (wsAudio) {
         try { wsAudio.close(); } catch (err) {}
@@ -1207,7 +1216,7 @@
 
   async function submitPin() {
     const enteredPin = pinInput.value.trim();
-    if (!enteredPin) return;
+    if (!enteredPin || isSubmittingPin) return;
 
     if (pinError) pinError.style.display = 'none';
     isSubmittingPin = true;
@@ -1264,6 +1273,8 @@
       wsAudio = null;
     }
     overlay.classList.add('hidden');
+    closeDiagnostics(false);
+    setDetails(false);
     pinModal.classList.remove('hidden');
     wakeControls();
     if (pinError) pinError.style.display = 'none';
@@ -1314,6 +1325,7 @@
     if (!container) {
       container = document.createElement('div');
       container.id = 'toastContainer';
+      container.setAttribute('role', 'status');
       container.className = 'toast-container';
       (viewerWrap || document.body).appendChild(container);
     }
@@ -1390,6 +1402,21 @@
 
   // Keyboard Shortcuts (F = Fullscreen, M = Mute, Esc = Exit Immersive / Zoom Reset, 0 = Zoom Reset, +/- = Zoom, S = Screenshot)
   window.addEventListener('keydown', (e) => {
+    if (!audioDiagModal.classList.contains('hidden')) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeDiagnostics();
+      } else if (e.key === 'Tab') {
+        const first = btnCloseAudioDiag;
+        const last = btnPlayChime;
+        if (document.activeElement === (e.shiftKey ? first : last)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        }
+      }
+      return;
+    }
+    if (!pinModal.classList.contains('hidden')) return;
     if (e.key === 'Escape' && !details.hidden) {
       setDetails(false);
       detailsButton.focus();

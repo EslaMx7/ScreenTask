@@ -184,6 +184,9 @@ namespace ScreenTask.Localization
         public const string DialogQrTitle = "DialogQrTitle";
         public const string DialogQrPin = "DialogQrPin";
         public const string DialogQrHint = "DialogQrHint";
+        public const string SourcePickerEmpty = nameof(SourcePickerEmpty);
+        public const string DialogYes = nameof(DialogYes);
+        public const string DialogNo = nameof(DialogNo);
         public const string DialogClose = "DialogClose";
         public const string DialogFirewallActiveTitle = "DialogFirewallActiveTitle";
         public const string DialogFirewallActiveMsg = "DialogFirewallActiveMsg";

@@ -655,4 +655,7 @@ Bitte melden Sie dieses Problem unter {2} oder {3}.</value>
   <data name="ShareAudioOff" xml:space="preserve"><value>Ton aus</value></data>
   <data name="SharePinOff" xml:space="preserve"><value>PIN aus</value></data>
   <data name="SharePinOn" xml:space="preserve"><value>PIN an</value></data>
+  <data name="DialogYes" xml:space="preserve"><value>Ja</value></data>
+  <data name="DialogNo" xml:space="preserve"><value>Nein</value></data>
+  <data name="SourcePickerEmpty" xml:space="preserve"><value>Keine Quellen verfügbar. Liste aktualisieren oder anderen Tab wählen.</value></data>
 </root>

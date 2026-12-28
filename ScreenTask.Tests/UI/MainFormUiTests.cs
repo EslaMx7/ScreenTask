@@ -505,6 +505,56 @@ namespace ScreenTask.Tests.UI
             });
         }
 
+        [Theory]
+        [InlineData("en", true)]
+        [InlineData("ar", true)]
+        [InlineData("de", false)]
+        public void WorkspaceDialogs_KeepThemeAndSafeDefaults(string culture, bool dark)
+        {
+            RunInStaWithCulture(culture, () =>
+            {
+                using var host = new frmMain { SuppressModalDialogsForTesting = true };
+                host.Show();
+                if (dark) FindControl<Button>(host, "theme")!.PerformClick();
+                var palette = host.WorkspacePalette;
+                void Check(Form dialog, string name)
+                {
+                    dialog.Show(host);
+                    Assert.Equal(palette.Paper, dialog.BackColor);
+                    Assert.Equal(host.RightToLeftLayout, dialog.RightToLeftLayout);
+                    if (Environment.GetEnvironmentVariable("SCREENTASK_UI_IMAGES") is not { } output) return;
+                    Directory.CreateDirectory(output);
+                    using var bitmap = new Bitmap(dialog.Width, dialog.Height);
+                    dialog.DrawToBitmap(bitmap, new Rectangle(Point.Empty, dialog.Size));
+                    bitmap.Save(Path.Combine(output, $"{culture}-{name}.png"));
+                }
+
+                using var picker = new SourceSelectionForm(Array.Empty<ICaptureSource>());
+                Check(picker, "picker");
+                Assert.False(picker.btnSelect.Enabled);
+                Assert.Equal(Style.Primary, Assert.IsType<Tile>(picker.btnSelect).Kind);
+                picker.Close();
+
+                using var feedback = new FeedbackForm();
+                Check(feedback, "feedback");
+                var template = feedback.txtDetails.Text;
+                feedback.cbIncludeDiagnostics.Checked = false;
+                Assert.False(feedback.txtDiagnostics.Visible);
+                feedback.cbIncludeDiagnostics.Checked = true;
+                Assert.True(feedback.txtDiagnostics.Visible);
+                Assert.Equal(template, feedback.txtDetails.Text);
+                feedback.Close();
+
+                using var confirm = new WorkspacePrompt(LocalizationService.Get(StringKeys.DialogExitConfirmMsg),
+                    LocalizationService.Get(StringKeys.DialogExitConfirmTitle), MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question, MessageBoxDefaultButton.Button2, palette);
+                Check(confirm, "exit");
+                Assert.Same(confirm.CancelButton, confirm.AcceptButton);
+                Assert.Equal(DialogResult.No, confirm.AcceptButton!.DialogResult);
+                confirm.Close();
+            });
+        }
+
         [Fact]
         public void SourceSelectionForm_VisualSourcePickerDialog_DisplaysTabsAndCards()
         {
@@ -530,6 +580,13 @@ namespace ScreenTask.Tests.UI
                 using var dummyThumb = new Bitmap(180, 100);
                 firstDisplayCard.UpdateThumbnail(dummyThumb);
                 Assert.NotNull(firstDisplayCard.picThumbnail.Image);
+
+                picker.tabControlSources.SelectedTab = picker.tabWindows;
+                Assert.Null(picker.SelectedSource);
+                Assert.False(picker.btnSelect.Enabled);
+                picker.btnRefresh.PerformClick();
+                Assert.Null(picker.SelectedSource);
+                Assert.False(picker.btnSelect.Enabled);
             });
         }
 
@@ -825,9 +882,16 @@ namespace ScreenTask.Tests.UI
                 string featureGhUrl = feedbackForm.BuildGitHubIssueUrl();
                 Assert.Contains("labels=enhancement", featureGhUrl);
 
-                // Copy report to clipboard
+                // Exercise both paths without replacing the user's clipboard.
+                string copied = "";
+                feedbackForm.CopyText = text => copied = text;
                 feedbackForm.btnCopyMessage.PerformClick();
                 Assert.Contains("Copied full report", feedbackForm.lblStatus.Text);
+                Assert.Contains(feedbackForm.txtDetails.Text.Trim(), copied);
+                Assert.Contains("Sample diagnostic log entry", copied);
+                feedbackForm.CopyText = _ => throw new System.Runtime.InteropServices.ExternalException();
+                feedbackForm.btnCopyMessage.PerformClick();
+                Assert.Equal(LocalizationService.Get(StringKeys.FeedbackStatusCopyFail), feedbackForm.lblStatus.Text);
             });
         }
 

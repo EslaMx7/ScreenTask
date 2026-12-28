@@ -654,4 +654,7 @@ GitHub：github.com/EslaMx7/ScreenTask</value>
   <data name="ShareAudioOff" xml:space="preserve"><value>音频关</value></data>
   <data name="SharePinOff" xml:space="preserve"><value>关闭 PIN</value></data>
   <data name="SharePinOn" xml:space="preserve"><value>启用 PIN</value></data>
+  <data name="DialogYes" xml:space="preserve"><value>是</value></data>
+  <data name="DialogNo" xml:space="preserve"><value>否</value></data>
+  <data name="SourcePickerEmpty" xml:space="preserve"><value>没有可用来源。请刷新列表或切换标签页。</value></data>
 </root>

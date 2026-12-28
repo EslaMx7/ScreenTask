@@ -9,12 +9,14 @@
   --accent-dim: rgba(156, 213, 255, 0.14);
   --on-accent: #162d40;
   --success: #22c55e;
-  --danger: #ef4444;
+  --danger: #ffb7bb;
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
 [data-theme="light"] {
   --bg: #f8fafc;
+  --danger: #a52230;
+  --success: #136d50;
   --surface: #ffffff;
   --on-accent: #fff;
   --surface-border: #e2e8f0;
@@ -186,7 +188,7 @@ header {
   justify-content: center;
   background: #000;
   overflow: hidden;
-  touch-action: none;
+  touch-action: pan-y;
 }
 
 #screenCanvas {
@@ -313,13 +315,14 @@ header {
 }
 
 .toast {
-  background: rgba(30, 41, 59, 0.95);
-  color: #fff;
-  border: 1px solid var(--accent);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--surface-border);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   padding: 0.55rem 1.25rem;
-  border-radius: 999px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
   font-size: 0.85rem;
   font-weight: 600;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
@@ -416,7 +419,9 @@ body.fs-active.fs-idle .floating-toolbar {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
+  overflow: auto;
+  touch-action: pan-y;
   background: var(--bg);
   z-index: 30;
   gap: 1rem;
@@ -445,7 +450,9 @@ body.fs-active.fs-idle .floating-toolbar {
   top: calc(1rem + env(safe-area-inset-top, 0px));
   left: 50%;
   transform: translateX(-50%);
-  z-index: 100;
+  z-index: 20;
+  border: none;
+  font: inherit;
   background: var(--accent);
   color: var(--on-accent);
   padding: 0.65rem 1.4rem;
@@ -463,7 +470,9 @@ body.fs-active.fs-idle .floating-toolbar {
 .pin-modal {
   position: absolute;
   inset: 0;
-  background: rgba(15, 23, 42, 0.85);
+  background: rgba(12, 32, 46, 0.68);
+  touch-action: pan-y;
+  padding: 12px;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   display: flex;
@@ -481,7 +490,11 @@ body.fs-active.fs-idle .floating-toolbar {
   border: 1px solid var(--surface-border);
   padding: 2rem;
   border-radius: 16px;
-  width: 90%;
+  width: 100%;
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--surface-border);
   max-width: 380px;
   text-align: center;
   box-shadow: 0 20px 30px -5px rgba(0,0,0,0.5);
@@ -513,6 +526,42 @@ body.fs-active.fs-idle .floating-toolbar {
 
 .pin-input:focus {
   border-color: var(--accent);
+}
+
+#pinModal { background: var(--bg); backdrop-filter: none; }
+.dialog-symbol { color: var(--accent); margin-block-end: 12px; }
+.pin-card h3 { font-size: 1.25rem; }
+.pin-card .btn:not(.btn-icon) { width: 100%; min-height: 44px; }
+.pin-card p, .speaker-test small { line-height: 1.45; }
+#pinError { color: var(--danger); margin-block-end: 12px; font-size: .875rem; }
+#btnSubmitPin:disabled { cursor: progress; }
+.audio-card { text-align: start; padding: 22px; max-width: 428px; }
+.dialog-heading, .signal > div:not(.meter) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dialog-heading h3 { margin: 0; }
+.signal, .speaker-test { margin-block-start: 18px; }
+.signal {
+  background: var(--bg);
+  padding: 16px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  font-size: .875rem;
+}
+.signal > div { margin-top: 9px; color: var(--text-muted); }
+.signal strong { color: var(--text); overflow-wrap: anywhere; }
+.meter { height: 7px; background: var(--surface-border); overflow: hidden; border-radius: 5px; }
+#audioMeterBar { height: 100%; width: 0; background: var(--success); }
+.speaker-test p { margin: 6px 0 12px; }
+.speaker-test small { display: block; color: var(--text-muted); margin-block-start: 10px; }
+@media (max-height: 460px) {
+  .pin-card { padding: 14px 18px; }
+  .dialog-symbol { display: none; }
+  .pin-card p { margin-bottom: 10px; }
+  .overlay-message { padding: 12px; gap: 8px; }
 }
 
 /* Responsive Rules for Mobile */

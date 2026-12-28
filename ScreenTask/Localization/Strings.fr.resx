@@ -655,4 +655,7 @@ Veuillez signaler ce problème sur {2} ou {3}.</value>
   <data name="ShareAudioOff" xml:space="preserve"><value>Son coupé</value></data>
   <data name="SharePinOff" xml:space="preserve"><value>Sans PIN</value></data>
   <data name="SharePinOn" xml:space="preserve"><value>Avec PIN</value></data>
+  <data name="DialogYes" xml:space="preserve"><value>Oui</value></data>
+  <data name="DialogNo" xml:space="preserve"><value>Non</value></data>
+  <data name="SourcePickerEmpty" xml:space="preserve"><value>Aucune source. Actualisez la liste ou changez d’onglet.</value></data>
 </root>

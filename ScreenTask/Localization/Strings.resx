@@ -655,4 +655,7 @@ Please report this issue at {2} or {3}.</value>
   <data name="ShareAudioOff" xml:space="preserve"><value>Audio off</value></data>
   <data name="SharePinOff" xml:space="preserve"><value>PIN off</value></data>
   <data name="SharePinOn" xml:space="preserve"><value>PIN on</value></data>
+  <data name="DialogYes" xml:space="preserve"><value>Yes</value></data>
+  <data name="DialogNo" xml:space="preserve"><value>No</value></data>
+  <data name="SourcePickerEmpty" xml:space="preserve"><value>Nothing to share here. Refresh the list or choose another tab.</value></data>
 </root>

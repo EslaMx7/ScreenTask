@@ -39,9 +39,40 @@ public partial class frmMain
         Font = new Font(bold ? "Segoe UI Semibold" : "Segoe UI", size)
     };
 
+    private void FitViewerHeadings()
+    {
+        int remaining = lvViewers.ClientSize.Width;
+        foreach (ColumnHeader column in lvViewers.Columns)
+        {
+            int width = TextRenderer.MeasureText(column.Text, lvViewers.Font).Width + lvViewers.LogicalToDeviceUnits(12);
+            int target = Math.Max(width, column == colAudio ? remaining : column.Width);
+            if (column.Width != target) column.Width = target;
+            remaining -= target;
+        }
+    }
+
     private void InitializeWorkspace()
     {
         SuspendLayout();
+        lvViewers.OwnerDraw = true;
+        lvViewers.DrawItem += (_, e) => e.DrawDefault = true;
+        lvViewers.DrawSubItem += (_, e) => e.DrawDefault = true;
+        lvViewers.DrawColumnHeader += (_, e) =>
+        {
+            if (SystemInformation.HighContrast)
+            {
+                e.DrawDefault = true;
+                return;
+            }
+            using var paper = new SolidBrush(Theme.Paper);
+            e.Graphics.FillRectangle(paper, e.Bounds);
+            var bounds = Rectangle.Inflate(e.Bounds, -lvViewers.LogicalToDeviceUnits(5), 0);
+            var flags = TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis;
+            if (lvViewers.RightToLeftLayout) flags |= TextFormatFlags.RightToLeft | TextFormatFlags.Right;
+            TextRenderer.DrawText(e.Graphics, e.Header?.Text, lvViewers.Font, bounds, Theme.Ink, flags);
+        };
+        lvViewers.DpiChangedAfterParent += (_, _) => FitViewerHeadings();
+        lvViewers.Resize += (_, _) => FitViewerHeadings();
         tabControlMain.Dock = DockStyle.None;
         Controls.Add(_pageHost);
         _pageHost.BringToFront();
@@ -66,7 +97,7 @@ public partial class frmMain
                 child.MinimumSize = Size.Empty;
                 child.AutoSize = false;
                 child.TabIndex = order++;
-                if (child is Tile)
+                if (child is Tile && parent != _options)
                 {
                     child.Font = new Font("Segoe UI Semibold", 10);
                     child.BackColor = parent.BackColor;
@@ -277,26 +308,24 @@ public partial class frmMain
         Place(btnCopyPin, right + half - 92, 262, 92, 36);
     }
 
-    [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
-    private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
+    internal Palette WorkspacePalette => Theme;
 
     private void ApplyWorkspaceTheme()
     {
         var p = Theme;
-        void ThemePage(Control root)
-        {
-            root.BackColor = root is TextBoxBase or ListView or Button ? p.Wash : p.Paper;
-            root.ForeColor = p.Ink;
-            if (root is ComboBox combo) combo.FlatStyle = FlatStyle.Flat;
-            if (root is Button button)
-            {
-                button.FlatStyle = FlatStyle.Flat;
-                button.FlatAppearance.BorderColor = p.Line;
-            }
-            foreach (Control child in root.Controls) ThemePage(child);
-        }
-        ThemePage(tabSettings);
-        ThemePage(tabViewers);
+        ((WorkspaceTabs)tabControlMain).Colors = p;
+        WorkspaceStyle.Apply(tabSettings, p);
+        WorkspaceStyle.Apply(tabViewers, p);
+        WorkspaceStyle.Menu(menuStripMain, p);
+        WorkspaceStyle.Menu(statusStripMain, p);
+        WorkspaceStyle.Menu(trayContextMenu, p);
+        statusLabelCopyright.LinkColor = p.Action;
+        statusLabelCopyright.ActiveLinkColor = p.Ink;
+        statusLabelViewers.LinkColor = p.Action;
+        lblFleetSummary.ForeColor = lblAnnouncementStatus.ForeColor = p.Quiet;
+        lblAudioDiagInfo.ForeColor = lblFirewallDesc.ForeColor = p.Quiet;
+        lblLanguageRestartHint.ForeColor = p.Action;
+        tabControlMain.Invalidate();
         tabBroadcast.BackColor = _options.BackColor = p.Paper;
         _rail.BackColor = _footer.BackColor = p.Wash;
         foreach (Control parent in new Control[] { tabBroadcast, _rail, _footer, _options })
@@ -305,13 +334,6 @@ public partial class frmMain
             {
                 if (child is Tile tile) tile.Colors = p;
                 if (child is ComboBox combo) combo.FlatStyle = FlatStyle.Flat;
-                if (child is Button button && parent == _options)
-                {
-                    button.FlatStyle = FlatStyle.Flat;
-                    button.FlatAppearance.BorderColor = p.Line;
-                    button.ForeColor = p.Ink;
-                    button.BackColor = p.Wash;
-                }
                 if (child is Label or CheckBox or Tile or TextBox or ComboBox or NumericUpDown)
                 {
                     child.BackColor = parent.BackColor;
@@ -322,12 +344,7 @@ public partial class frmMain
         _elapsed.ForeColor = _format.ForeColor = _hint.ForeColor = p.Quiet;
         _logo.BackColor = Color.White;
         _brand.ForeColor = p.Ink;
-        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000) && IsHandleCreated)
-        {
-            int dark = _currentSettings.DarkMode ? 1 : 0;
-            const int immersiveDarkMode = 20;
-            DwmSetWindowAttribute(Handle, immersiveDarkMode, ref dark, sizeof(int));
-        }
+        WorkspaceStyle.TitleBar(this, p);
         _options.Invalidate(true);
         tabBroadcast.Invalidate(true);
     }

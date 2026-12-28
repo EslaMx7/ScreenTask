@@ -221,6 +221,7 @@ namespace ScreenTask
                 colRtt.Text = LocalizationService.Get(StringKeys.ColLatency);
                 colUptime.Text = LocalizationService.Get(StringKeys.ColConnected);
                 colAudio.Text = LocalizationService.Get(StringKeys.ColAudio);
+                FitViewerHeadings();
                 grpAnnouncement.Text = LocalizationService.Get(StringKeys.GrpAnnouncement);
                 txtAnnouncement.PlaceholderText = LocalizationService.Get(StringKeys.AnnouncementPlaceholder);
                 btnSendAnnouncement.Text = LocalizationService.Get(StringKeys.BtnSendAnnouncement);
@@ -867,7 +868,7 @@ namespace ScreenTask
             using var qrForm = new Form
             {
                 Text = LocalizationService.Format(StringKeys.DialogQrTitle, Constants.AppDisplayName),
-                ClientSize = new Size(460, 520),
+                ClientSize = new Size(LogicalToDeviceUnits(430), LogicalToDeviceUnits(514)),
                 MinimumSize = new Size(400, 460),
                 StartPosition = FormStartPosition.CenterParent,
                 FormBorderStyle = FormBorderStyle.FixedDialog,
@@ -927,10 +928,12 @@ namespace ScreenTask
                 Text = pinText
             };
 
-            var btnCloseQr = new Button
+            var btnCloseQr = new Tile
             {
+                Kind = Style.Primary,
                 Text = LocalizationService.Get(StringKeys.DialogClose),
-                Size = new Size(110, 34),
+                AutoSize = true,
+                MinimumSize = new Size(LogicalToDeviceUnits(130), LogicalToDeviceUnits(38)),
                 Anchor = AnchorStyles.None,
                 DialogResult = DialogResult.OK,
                 UseVisualStyleBackColor = true
@@ -945,6 +948,11 @@ namespace ScreenTask
             qrForm.CancelButton = btnCloseQr;
             LocalizationService.ApplyFormDirection(qrForm, picLargeQr, lblLargeUrl);
 
+            qrForm.Load += (_, _) =>
+            {
+                WorkspaceStyle.Dialog(qrForm, Theme);
+                lblSubInfo.ForeColor = cbPrivate.Checked ? Theme.Action : Theme.Quiet;
+            };
             qrForm.ShowDialog(this);
         }
 
@@ -1037,7 +1045,7 @@ namespace ScreenTask
                     Log($"Windows Firewall rule for port {port} is already configured.");
                     if (!SuppressModalDialogsForTesting)
                     {
-                        MessageBox.Show(this,
+                        ShowWorkspacePrompt(this,
                             LocalizationService.Format(StringKeys.DialogFirewallActiveMsg, port),
                             LocalizationService.Get(StringKeys.DialogFirewallActiveTitle),
                             MessageBoxButtons.OK,
@@ -1052,7 +1060,7 @@ namespace ScreenTask
                     Log($"Added Windows Firewall inbound rule for TCP port {port}.");
                     if (!SuppressModalDialogsForTesting)
                     {
-                        MessageBox.Show(this,
+                        ShowWorkspacePrompt(this,
                             LocalizationService.Format(StringKeys.DialogFirewallAddedMsg, port),
                             LocalizationService.Get(StringKeys.DialogFirewallAddedTitle),
                             MessageBoxButtons.OK,
@@ -1263,7 +1271,7 @@ namespace ScreenTask
                 {
                     if (!SuppressModalDialogsForTesting)
                     {
-                        MessageBox.Show(
+                        ShowWorkspacePrompt(
                             this,
                             LocalizationService.Get(StringKeys.DialogInvalidAdapter),
                             LocalizationService.Get(StringKeys.DialogErrorTitle),
@@ -1283,7 +1291,7 @@ namespace ScreenTask
                 {
                     if (!SuppressModalDialogsForTesting)
                     {
-                        MessageBox.Show(
+                        ShowWorkspacePrompt(
                             this,
                             LocalizationService.Get(StringKeys.DialogPinRequiredMsg),
                             LocalizationService.Get(StringKeys.DialogPinRequiredTitle),
@@ -1360,7 +1368,7 @@ namespace ScreenTask
                 btnStartServer.Text = LocalizationService.Get(StringKeys.BtnStartBroadcast);
                 if (!SuppressModalDialogsForTesting)
                 {
-                    MessageBox.Show(
+                    ShowWorkspacePrompt(
                         this,
                         LocalizationService.Format(StringKeys.DialogServerStartFailed, ex.Message),
                         LocalizationService.Get(StringKeys.DialogErrorTitle),
@@ -1680,7 +1688,7 @@ namespace ScreenTask
 
             if (isBroadcastActive)
             {
-                MessageBox.Show(
+                ShowWorkspacePrompt(
                     this,
                     LocalizationService.Get(StringKeys.DialogLanguageRestartLiveMsg),
                     LocalizationService.Get(StringKeys.DialogLanguageRestartTitle),
@@ -1689,7 +1697,7 @@ namespace ScreenTask
                 return;
             }
 
-            var restartChoice = MessageBox.Show(
+            var restartChoice = ShowWorkspacePrompt(
                 this,
                 LocalizationService.Get(StringKeys.DialogLanguageRestartIdleMsg),
                 LocalizationService.Get(StringKeys.DialogLanguageRestartTitle),
@@ -1839,9 +1847,16 @@ namespace ScreenTask
             dialog.ShowDialog(this);
         }
 
+        private DialogResult ShowWorkspacePrompt(IWin32Window? owner, string message, string title,
+            MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.Button1)
+        {
+            using var prompt = new WorkspacePrompt(message, title, buttons, icon, defaultButton, Theme);
+            return prompt.ShowDialog(owner);
+        }
+
         private void ShowAboutDialog()
         {
-            MessageBox.Show(
+            ShowWorkspacePrompt(
                 this,
                 LocalizationService.Format(
                     StringKeys.DialogAboutBody,
@@ -2136,7 +2151,7 @@ namespace ScreenTask
                         {
                             BeginInvoke(() =>
                             {
-                                if (MessageBox.Show(
+                                if (ShowWorkspacePrompt(
                                     this,
                                     LocalizationService.Format(StringKeys.DialogUpdateMsg, latestTag),
                                     LocalizationService.Get(StringKeys.DialogUpdateTitle),
@@ -2152,7 +2167,7 @@ namespace ScreenTask
                     {
                         BeginInvoke(() =>
                         {
-                            MessageBox.Show(
+                            ShowWorkspacePrompt(
                                 this,
                                 LocalizationService.Format(StringKeys.DialogUpToDateMsg, Constants.AppVersion),
                                 LocalizationService.Get(StringKeys.DialogUpToDateTitle),
@@ -2168,7 +2183,7 @@ namespace ScreenTask
                 {
                     BeginInvoke(() =>
                     {
-                        MessageBox.Show(
+                        ShowWorkspacePrompt(
                             this,
                             LocalizationService.Get(StringKeys.DialogUpdateCheckFail),
                             LocalizationService.Get(StringKeys.DialogUpdateCheckTitle),
@@ -2300,7 +2315,7 @@ namespace ScreenTask
             if (isBroadcastActive && !SuppressModalDialogsForTesting && e.CloseReason == CloseReason.UserClosing)
             {
                 IWin32Window? dialogOwner = Visible ? this : null;
-                var dialogResult = MessageBox.Show(
+                var dialogResult = ShowWorkspacePrompt(
                     dialogOwner,
                     LocalizationService.Get(StringKeys.DialogExitConfirmMsg),
                     LocalizationService.Get(StringKeys.DialogExitConfirmTitle),
