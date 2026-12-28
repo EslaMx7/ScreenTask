@@ -447,7 +447,7 @@ body.fs-active.fs-idle .floating-toolbar {
   transform: translateX(-50%);
   z-index: 100;
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
   padding: 0.65rem 1.4rem;
   border-radius: 999px;
   box-shadow: 0 6px 24px rgba(0,0,0,0.45);
@@ -457,13 +457,6 @@ body.fs-active.fs-idle .floating-toolbar {
   align-items: center;
   gap: 0.55rem;
   transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.2s ease;
-  animation: pulseGlow 2.5s infinite;
-}
-
-@keyframes pulseGlow {
-  0% { box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4); }
-  50% { box-shadow: 0 4px 30px rgba(99, 102, 241, 0.8); }
-  100% { box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4); }
 }
 
 /* PIN Auth Modal */

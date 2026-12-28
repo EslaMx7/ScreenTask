@@ -756,7 +756,7 @@
   function scheduleIdleHide() {
     clearTimeout(idleHideTimeout);
     idleHideTimeout = setTimeout(() => {
-      if (hasBlockingOverlay() || isPointerOverToolbar || !details.hidden ||
+      if (hasBlockingOverlay() || (!isFullscreenActive() && isPointerOverToolbar) || !details.hidden ||
           toolbar.querySelector(':focus-visible')) return;
       hideControls();
     }, IDLE_HIDE_MS);
@@ -781,6 +781,7 @@
   });
 
   function syncFullscreenUi() {
+    isPointerOverToolbar = false;
     const active = isFullscreenActive();
     document.documentElement.classList.toggle('fs-active', active);
     document.body.classList.toggle('fs-active', active);
@@ -1057,7 +1058,7 @@
   window.addEventListener('resize', scheduleIdleHide, { passive: true });
 
   toolbar?.addEventListener('pointerenter', (e) => {
-    if (e.pointerType === 'mouse') {
+    if (e.pointerType === 'mouse' && !isFullscreenActive()) {
       isPointerOverToolbar = true;
       clearTimeout(idleHideTimeout);
     }

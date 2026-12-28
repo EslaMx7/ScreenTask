@@ -67,7 +67,7 @@ internal sealed class Tile : Button
         int iconWidth = Glyph.Length == 0 ? 0 : (int)((caption.Length == 0 ? 19 : 27) * unit);
         int x = Math.Max(3, (Width - iconWidth - textWidth) / 2);
         bool rtl = RightToLeft == RightToLeft.Yes && caption.Length != 0;
-        if (!Enabled) ink = p.Quiet;
+        if (!Enabled && Kind is Style.Plain or Style.Outline) ink = p.Quiet;
         TextRenderer.DrawText(g, Glyph, icons, new Rectangle(rtl ? Width - x - (int)(20 * unit) : x, 0, (int)(20 * unit), Height), ink, flags);
         TextRenderer.DrawText(g, caption, Font, new Rectangle(rtl ? x : x + iconWidth, 0, Math.Max(1, Width - 2 * x - iconWidth), Height), ink, flags | TextFormatFlags.EndEllipsis | (rtl ? TextFormatFlags.RightToLeft | TextFormatFlags.Right : 0));
         if (Kind == Style.Outline || (Focused && ShowFocusCues))

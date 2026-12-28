@@ -50,11 +50,15 @@ namespace ScreenTask.Tests.UI
                     Assert.False(form.comboIPs.Visible);
                     Assert.False(form.btnFreeze.Enabled);
                     Assert.False(form.CurrentSettings.DarkMode);
+                    Assert.False(form.tabControlMain.TabStop);
+                    var pin = Assert.IsType<Label>(FindControl<Label>(form, "sessionPin"));
+                    Assert.False(pin.Visible);
                     Capture("ready");
                     Action("theme").PerformClick();
                     Assert.True(form.CurrentSettings.DarkMode);
                     Action("configure").PerformClick();
                     Assert.True(form.comboIPs.Visible);
+                    Assert.Equal(FlatStyle.Flat, form.comboIPs.FlatStyle);
                     Assert.True(form.comboAudioDevices.Visible);
                     Assert.False(form.picPairingQr.Visible);
                     Capture("options");
@@ -62,6 +66,8 @@ namespace ScreenTask.Tests.UI
                     Action("privacy").PerformClick();
                     Assert.True(form.cbPrivate.Checked);
                     Assert.NotEmpty(form.txtPassword.Text);
+                    Assert.True(pin.Visible);
+                    Assert.Equal(form.txtPassword.Text, pin.Text);
                     Capture("private");
                     Action("viewerCount").PerformClick();
                     Assert.Equal(1, form.SelectedTabIndex);
@@ -69,6 +75,7 @@ namespace ScreenTask.Tests.UI
                     Action("settings").PerformClick();
                     Assert.Equal(2, form.SelectedTabIndex);
                     var tabs = form.tabControlMain;
+                    Assert.True(tabs.TabStop);
                     Assert.True(tabs.PointToScreen(Point.Empty).Y >= form.MainMenuStrip!.PointToScreen(
                         new Point(0, form.MainMenuStrip!.Height)).Y);
                     form.SelectTab(0);

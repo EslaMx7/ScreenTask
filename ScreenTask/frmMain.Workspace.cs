@@ -82,8 +82,6 @@ public partial class frmMain
         _brand.RightToLeft = RightToLeft.No;
         if (RightToLeft == RightToLeft.Yes) _brand.TextAlign = ContentAlignment.MiddleRight;
         _source.RightToLeft = RightToLeft.No;
-        tabSettings.AutoScrollMinSize = new Size(0, LogicalToDeviceUnits(530));
-        tabViewers.AutoScrollMinSize = new Size(0, LogicalToDeviceUnits(395));
         _hint.Text = Get(StringKeys.ShareJoin);
         picPairingQr.BorderStyle = BorderStyle.None;
         picPairingQr.AccessibleName = Get(StringKeys.TooltipQrEnlarge);
@@ -104,17 +102,18 @@ public partial class frmMain
         _privacy.Click += (_, _) => cbPrivate.Checked = !cbPrivate.Checked;
         _pin.Click += (_, _) => { if (cbPrivate.Checked) btnCopyPin_Click(this, EventArgs.Empty); };
         _address.Click += btnLaunch_Click;
-        _address.Cursor = _pin.Cursor = Cursors.Hand;
-        toolTipMain.SetToolTip(_pin, Get(StringKeys.MenuNetworkCopyPin));
+        _pin.Name = "sessionPin";
+        _address.Cursor = Cursors.Hand;
         ClientSizeChanged += (_, _) => LayoutPages();
         tabControlMain.SelectedIndexChanged += (_, _) => LayoutPages();
         tabBroadcast.SizeChanged += (_, _) => LayoutWorkspace();
         Shown += (_, _) => LayoutPages();
-        DpiChanged += (_, _) => LayoutPages();
+        DpiChanged += (_, _) => BeginInvoke(UpdateWorkspaceScale);
         txtURL.TextChanged += (_, _) => RefreshWorkspace();
         txtPassword.TextChanged += (_, _) => RefreshWorkspace();
         cbPrivate.CheckedChanged += (_, _) => RefreshWorkspace();
         cbAudio.CheckedChanged += (_, _) => RefreshWorkspace();
+        btnCopyPin.TextChanged += (_, _) => RefreshWorkspace();
         btnCopyUrl.TextChanged += (_, _) => RefreshWorkspace();
         btnStartServer.EnabledChanged += (_, _) => RefreshWorkspace();
         btnStartServer.TextChanged += (_, _) => RefreshWorkspace();
@@ -126,13 +125,22 @@ public partial class frmMain
             e.Graphics.DrawLine(line, x, 0, x, _rail.Height);
         };
         _footer.Paint += (_, e) => { using var line = new Pen(Theme.Line); e.Graphics.DrawLine(line, 0, 0, _footer.Width, 0); };
-        MinimumSize = SizeFromClientSize(new Size(LogicalToDeviceUnits(740), LogicalToDeviceUnits(510)));
+        UpdateWorkspaceScale();
         var area = Screen.FromControl(this).WorkingArea;
         ClientSize = new Size(Math.Min(LogicalToDeviceUnits(930), area.Width - 36),
             Math.Min(LogicalToDeviceUnits(586), area.Height - LogicalToDeviceUnits(70)));
         ResumeLayout(true);
         ApplyWorkspaceTheme();
         RefreshWorkspace();
+        LayoutPages();
+    }
+
+    private void UpdateWorkspaceScale()
+    {
+        if (Disposing || IsDisposed) return;
+        MinimumSize = SizeFromClientSize(new Size(LogicalToDeviceUnits(740), LogicalToDeviceUnits(510)));
+        tabSettings.AutoScrollMinSize = new Size(0, LogicalToDeviceUnits(530));
+        tabViewers.AutoScrollMinSize = new Size(0, LogicalToDeviceUnits(395));
         LayoutPages();
     }
 
@@ -150,6 +158,9 @@ public partial class frmMain
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
+        if (keyData == Keys.Escape && (comboScreens.DroppedDown || comboAudioDevices.DroppedDown ||
+            comboIPs.DroppedDown || comboFps.DroppedDown || comboLanguage.DroppedDown))
+            return base.ProcessCmdKey(ref msg, keyData);
         if (keyData == Keys.Escape && SelectedTabIndex != 0)
         {
             SelectTab(0);
@@ -166,6 +177,7 @@ public partial class frmMain
             _showMenu = true;
             LayoutPages();
             menuStripMain.Focus();
+            menuFile.Select();
             return true;
         }
         return base.ProcessCmdKey(ref msg, keyData);
@@ -176,6 +188,7 @@ public partial class frmMain
     {
         if (IsDisposed || Disposing || ClientSize.Width < 1) return;
         bool home = SelectedTabIndex == 0;
+        tabControlMain.TabStop = !home;
         menuStripMain.Visible = statusStripMain.Visible = !home || _showMenu;
         int top = !home || _showMenu ? menuStripMain.Height : 0;
         int bottom = !home || _showMenu ? statusStripMain.Height : 0;
@@ -274,6 +287,7 @@ public partial class frmMain
         {
             root.BackColor = root is TextBoxBase or ListView or Button ? p.Wash : p.Paper;
             root.ForeColor = p.Ink;
+            if (root is ComboBox combo) combo.FlatStyle = FlatStyle.Flat;
             if (root is Button button)
             {
                 button.FlatStyle = FlatStyle.Flat;
@@ -290,6 +304,7 @@ public partial class frmMain
             foreach (Control child in parent.Controls)
             {
                 if (child is Tile tile) tile.Colors = p;
+                if (child is ComboBox combo) combo.FlatStyle = FlatStyle.Flat;
                 if (child is Button button && parent == _options)
                 {
                     button.FlatStyle = FlatStyle.Flat;
@@ -330,7 +345,11 @@ public partial class frmMain
         _format.Text = monitorPreview.ResolutionText + (live ? $"  ·  {_broadcaster.CurrentFps} FPS" : "");
         _invite.Text = Get(live ? StringKeys.ShareInvite : StringKeys.ShareSetup);
         _address.Text = txtURL.Text.Replace("http://", "", StringComparison.OrdinalIgnoreCase);
-        _pin.Text = cbPrivate.Checked ? txtPassword.Text : "";
+        bool hasPin = cbPrivate.Checked && txtPassword.TextLength > 0;
+        _pin.Visible = hasPin;
+        _pin.Cursor = hasPin ? Cursors.Hand : Cursors.Default;
+        toolTipMain.SetToolTip(_pin, hasPin ? Get(StringKeys.MenuNetworkCopyPin) : null);
+        _pin.Text = !hasPin ? "" : btnCopyPin.Text == Get(StringKeys.BtnCopied) ? btnCopyPin.Text : txtPassword.Text;
         toolTipMain.SetToolTip(_address, txtURL.Text);
         toolTipMain.SetToolTip(_source, _source.Text);
         void Set(Button control, string glyph, string title, Style kind = Style.Plain, string? caption = null)
