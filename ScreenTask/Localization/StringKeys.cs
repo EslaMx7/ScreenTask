@@ -2,6 +2,29 @@ namespace ScreenTask.Localization
 {
     internal static class StringKeys
     {
+        public const string ShareLoopback = nameof(ShareLoopback);
+        public const string ShareLocal = nameof(ShareLocal);
+        public const string TestInput = nameof(TestInput);
+        public const string TestMissing = nameof(TestMissing);
+        public const string TestFailed = nameof(TestFailed);
+        public const string TestLive = nameof(TestLive);
+        public const string ShareStart = nameof(ShareStart);
+        public const string ShareStop = nameof(ShareStop);
+        public const string ShareReady = nameof(ShareReady);
+        public const string ShareLive = nameof(ShareLive);
+        public const string ShareFrozen = nameof(ShareFrozen);
+        public const string ShareInvite = nameof(ShareInvite);
+        public const string ShareHome = nameof(ShareHome);
+        public const string ShareJoin = nameof(ShareJoin);
+        public const string ShareOptions = nameof(ShareOptions);
+        public const string ShareTheme = nameof(ShareTheme);
+        public const string ShareMenu = nameof(ShareMenu);
+        public const string ShareCopy = nameof(ShareCopy);
+        public const string ShareFreeze = nameof(ShareFreeze);
+        public const string ShareResume = nameof(ShareResume);
+        public const string ShareAudioOn = nameof(ShareAudioOn);
+        public const string ShareAudioOff = nameof(ShareAudioOff);
+
         // Menu Bar
         public const string MenuFile = "MenuFile";
         public const string MenuFileStartBroadcast = "MenuFileStartBroadcast";
@@ -164,13 +187,14 @@ namespace ScreenTask.Localization
         public const string DialogQrTitle = "DialogQrTitle";
         public const string DialogQrPin = "DialogQrPin";
         public const string DialogQrHint = "DialogQrHint";
+        public const string SourcePickerEmpty = nameof(SourcePickerEmpty);
+        public const string DialogYes = nameof(DialogYes);
+        public const string DialogNo = nameof(DialogNo);
         public const string DialogClose = "DialogClose";
         public const string DialogFirewallActiveTitle = "DialogFirewallActiveTitle";
         public const string DialogFirewallActiveMsg = "DialogFirewallActiveMsg";
         public const string DialogFirewallAddedTitle = "DialogFirewallAddedTitle";
         public const string DialogFirewallAddedMsg = "DialogFirewallAddedMsg";
-        public const string DialogAboutTitle = "DialogAboutTitle";
-        public const string DialogAboutBody = "DialogAboutBody";
         public const string DialogUpdateTitle = "DialogUpdateTitle";
         public const string DialogUpdateMsg = "DialogUpdateMsg";
         public const string DialogUpToDateTitle = "DialogUpToDateTitle";
@@ -194,7 +218,6 @@ namespace ScreenTask.Localization
         public const string SourcePickerSelectedNone = "SourcePickerSelectedNone";
         public const string SourcePickerSelectedFormat = "SourcePickerSelectedFormat";
         public const string SourcePickerCancel = "SourcePickerCancel";
-        public const string SourcePickerShare = "SourcePickerShare";
         public const string SourceCardSelectedBadge = "SourceCardSelectedBadge";
         public const string SourceCardDisplayTitle = "SourceCardDisplayTitle";
         public const string SourceCardDisplayTitlePrimary = "SourceCardDisplayTitlePrimary";
@@ -204,16 +227,12 @@ namespace ScreenTask.Localization
         // Feedback Form
         public const string FeedbackTitle = "FeedbackTitle";
         public const string FeedbackCrashTitle = "FeedbackCrashTitle";
-        public const string FeedbackIntro = "FeedbackIntro";
-        public const string FeedbackGrpHeader = "FeedbackGrpHeader";
         public const string FeedbackLblType = "FeedbackLblType";
         public const string FeedbackRbBug = "FeedbackRbBug";
         public const string FeedbackRbFeature = "FeedbackRbFeature";
         public const string FeedbackLblTitle = "FeedbackLblTitle";
         public const string FeedbackPlaceholderBug = "FeedbackPlaceholderBug";
         public const string FeedbackPlaceholderFeature = "FeedbackPlaceholderFeature";
-        public const string FeedbackGrpDetails = "FeedbackGrpDetails";
-        public const string FeedbackGrpDiagnostics = "FeedbackGrpDiagnostics";
         public const string FeedbackCbDiagnostics = "FeedbackCbDiagnostics";
         public const string FeedbackTip = "FeedbackTip";
         public const string FeedbackBtnGitHub = "FeedbackBtnGitHub";
@@ -225,5 +244,46 @@ namespace ScreenTask.Localization
         public const string FeedbackStatusEmailFail = "FeedbackStatusEmailFail";
         public const string FeedbackStatusCopyOk = "FeedbackStatusCopyOk";
         public const string FeedbackStatusCopyFail = "FeedbackStatusCopyFail";
+        public const string StudioSearch = nameof(StudioSearch);
+        public const string StudioGeneral = nameof(StudioGeneral);
+        public const string StudioLook = nameof(StudioLook);
+        public const string StudioVideo = nameof(StudioVideo);
+        public const string StudioAudio = nameof(StudioAudio);
+        public const string StudioNetwork = nameof(StudioNetwork);
+        public const string StudioAccess = nameof(StudioAccess);
+        public const string StudioLogs = nameof(StudioLogs);
+        public const string StudioAbout = nameof(StudioAbout);
+        public const string StudioSettings = nameof(StudioSettings);
+        public const string StudioScreen = nameof(StudioScreen);
+        public const string StudioPointer = nameof(StudioPointer);
+        public const string StudioVisible = nameof(StudioVisible);
+        public const string StudioHidden = nameof(StudioHidden);
+        public const string StudioOn = nameof(StudioOn);
+        public const string StudioOff = nameof(StudioOff);
+        public const string StudioDark = nameof(StudioDark);
+        public const string StudioLight = nameof(StudioLight);
+        public const string StudioPickMic = nameof(StudioPickMic);
+        public const string StudioManage = nameof(StudioManage);
+        public const string StudioPublic = nameof(StudioPublic);
+        public const string StudioPort = nameof(StudioPort);
+        public const string StudioViewers = nameof(StudioViewers);
+        public const string StudioEmpty = nameof(StudioEmpty);
+        public const string StudioEmptyIdle = nameof(StudioEmptyIdle);
+        public const string StudioEmptyLive = nameof(StudioEmptyLive);
+        public const string StudioMessage = nameof(StudioMessage);
+        public const string StudioKeep = nameof(StudioKeep);
+        public const string StudioExit = nameof(StudioExit);
+        public const string StudioSwitch = nameof(StudioSwitch);
+        public const string StudioSelect = nameof(StudioSelect);
+        public const string StudioFeedback = nameof(StudioFeedback);
+        public const string StudioSend = nameof(StudioSend);
+        public const string StudioReady = nameof(StudioReady);
+        public const string StudioShare = nameof(StudioShare);
+        public const string StudioDevice = nameof(StudioDevice);
+        public const string StudioAdapter = nameof(StudioAdapter);
+        public const string StudioMouse = nameof(StudioMouse);
+        public const string StudioStream = nameof(StudioStream);
+        public const string StudioPin = nameof(StudioPin);
+        public const string StudioDetails = nameof(StudioDetails);
     }
 }

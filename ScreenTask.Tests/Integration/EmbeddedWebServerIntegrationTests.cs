@@ -49,6 +49,44 @@ namespace ScreenTask.Tests.Integration
         }
 
         [Fact]
+        public async Task Stop_WaitsForSlowViewerToReceiveTheEndMessage()
+        {
+            using var host = new StreamBroadcaster(80);
+            using var engine = new ScreenCaptureEngine(host);
+            await using var server = new EmbeddedWebServer(host, engine);
+            await server.StartAsync("127.0.0.1", 0);
+            using var viewer = new ClientWebSocket();
+            await viewer.ConnectAsync(new Uri($"ws://127.0.0.1:{server.Port}/stream/ws"), CancellationToken.None);
+            while (host.ConnectedSessions.Count == 0) await Task.Delay(10);
+
+            var stop = server.StopAsync();
+            await Task.Delay(200);
+            Assert.False(stop.IsCompleted);
+            var result = await viewer.ReceiveAsync(new byte[1024], CancellationToken.None);
+            Assert.Equal(WebSocketMessageType.Close, result.MessageType);
+            Assert.Equal("Sharing ended", viewer.CloseStatusDescription);
+            await viewer.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "", CancellationToken.None);
+            await stop.WaitAsync(TimeSpan.FromSeconds(5));
+        }
+
+        [Fact]
+        public async Task Viewer_ReceivesFreezeStatusAndExplicitHostStop()
+        {
+            using var socket = new ClientWebSocket();
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+            await socket.ConnectAsync(new Uri($"ws://127.0.0.1:{_testPort}/stream/ws"), timeout.Token);
+            _captureEngine.IsFrozen = true;
+            using var status = JsonDocument.Parse(await _http.GetStringAsync($"http://127.0.0.1:{_testPort}/api/status", timeout.Token));
+            Assert.True(status.RootElement.GetProperty("frozen").GetBoolean());
+            while (_broadcaster.ConnectedClientsCount == 0) await Task.Delay(10, timeout.Token);
+            var closed = socket.ReceiveAsync(new ArraySegment<byte>(new byte[256]), timeout.Token);
+            await _server.StopAsync();
+            var result = await closed;
+            Assert.Equal(WebSocketMessageType.Close, result.MessageType);
+            Assert.Equal("Sharing ended", result.CloseStatusDescription);
+        }
+
+        [Fact]
         public async Task GetIndexPage_ReturnsHttp200AndValidHtml()
         {
             var res = await _http.GetAsync($"http://127.0.0.1:{_testPort}/");
@@ -59,6 +97,9 @@ namespace ScreenTask.Tests.Integration
             var html = await res.Content.ReadAsStringAsync();
             Assert.Contains("ScreenTask", html);
             Assert.Contains("screenCanvas", html);
+            foreach (string control in new[] { "btnAudio", "btnZoom", "btnResetZoom", "btnScreenshot", "btnFullscreen", "btnHide", "btnAudioDiag", "resValue", "fpsValue", "latencyValue", "autoConnect" })
+                Assert.Contains($"id=\"{control}\"", html);
+            Assert.Contains("id=\"autoConnect\" type=\"checkbox\" checked", html);
         }
 
         [Fact]
@@ -146,7 +187,7 @@ namespace ScreenTask.Tests.Integration
             var root = doc.RootElement;
 
             Assert.Equal("ScreenTask", root.GetProperty("appName").GetString());
-            Assert.Equal("2.3.0", root.GetProperty("version").GetString());
+            Assert.Equal("3.0.0", root.GetProperty("version").GetString());
             Assert.True(root.TryGetProperty("viewers", out _));
             Assert.True(root.TryGetProperty("fps", out _));
             Assert.True(root.TryGetProperty("language", out var langProp));
@@ -330,6 +371,71 @@ namespace ScreenTask.Tests.Integration
             Assert.Equal(0x04, pcmBuffer[4]);
 
             await ws.CloseAsync(WebSocketCloseStatus.NormalClosure, "Done", CancellationToken.None);
+        }
+
+        [Fact]
+        public async Task PinProtectedSession_HidesPictureAndDetailsUntilAuthorized()
+        {
+            using (var frame = new Bitmap(16, 16)) await _broadcaster.BroadcastBitmapAsync(frame);
+            _server.RequirePin = true;
+            _server.PinCode = "7777";
+            string root = $"http://127.0.0.1:{_testPort}";
+
+            Assert.Equal(HttpStatusCode.Unauthorized, (await _http.GetAsync($"{root}/ScreenTask.jpg")).StatusCode);
+            Assert.Equal(HttpStatusCode.Unauthorized, (await _http.GetAsync($"{root}/ScreenTask.jpg?pin=1111")).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await _http.GetAsync($"{root}/ScreenTask.jpg?pin=7777")).StatusCode);
+
+            using var hidden = JsonDocument.Parse(await _http.GetStringAsync($"{root}/api/status"));
+            Assert.True(hidden.RootElement.GetProperty("requirePin").GetBoolean());
+            Assert.False(hidden.RootElement.GetProperty("authorized").GetBoolean());
+            foreach (string name in new[] { "sourceName", "viewers", "audioEnabled", "frozen" })
+                Assert.False(hidden.RootElement.TryGetProperty(name, out _), name);
+
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"{root}/api/status");
+            request.Headers.Add("X-ScreenTask-Pin", "7777");
+            using var shown = JsonDocument.Parse(await (await _http.SendAsync(request)).Content.ReadAsStringAsync());
+            Assert.True(shown.RootElement.TryGetProperty("sourceName", out _));
+        }
+
+        [Fact]
+        public async Task ViewerMuteAndDisconnect_ReachBothSockets()
+        {
+            _server.RequirePin = false;
+            string id = Guid.NewGuid().ToString("N");
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+            using var video = new ClientWebSocket();
+            using var audio = new ClientWebSocket();
+            await video.ConnectAsync(new Uri($"ws://127.0.0.1:{_testPort}/stream/ws?session={id}"), timeout.Token);
+            await audio.ConnectAsync(new Uri($"ws://127.0.0.1:{_testPort}/stream/audio?session={id}"), timeout.Token);
+            while (_broadcaster.ConnectedClientsCount == 0) await Task.Delay(10, timeout.Token);
+            // The format reply proves that the audio connection is registered.
+            var buffer = new byte[256];
+            var format = audio.ReceiveAsync(new ArraySegment<byte>(buffer), timeout.Token);
+            while (!format.IsCompleted)
+            {
+                await _broadcaster.BroadcastAudioFormatAsync(48000, 2, 16);
+                await Task.Delay(10, timeout.Token);
+            }
+
+            _broadcaster.SetClientAudioMuted(id, true);
+            await _broadcaster.BroadcastAudioChunkAsync([1, 1]);
+            _broadcaster.SetClientAudioMuted(id, false);
+            await _broadcaster.BroadcastAudioChunkAsync([2, 2]);
+            WebSocketReceiveResult next;
+            do next = await audio.ReceiveAsync(new ArraySegment<byte>(buffer), timeout.Token);
+            while (buffer[0] == 0x03);
+            Assert.Equal(0x02, buffer[0]);
+            Assert.Equal(2, buffer[1]);
+
+            var kick = _broadcaster.KickClientAsync(id);
+            foreach (var socket in new[] { video, audio })
+            {
+                do next = await socket.ReceiveAsync(new ArraySegment<byte>(buffer), timeout.Token);
+                while (next.MessageType != WebSocketMessageType.Close);
+                Assert.Equal("Kicked by host", next.CloseStatusDescription);
+            }
+            await kick;
+            Assert.Empty(_broadcaster.ConnectedSessions);
         }
 
         [Fact]

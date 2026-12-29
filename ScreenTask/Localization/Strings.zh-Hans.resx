@@ -464,20 +464,6 @@
   <data name="DialogFirewallAddedMsg" xml:space="preserve">
     <value>已成功为 TCP 端口 {0} 添加 Windows Defender 防火墙规则。</value>
   </data>
-  <data name="DialogAboutTitle" xml:space="preserve">
-    <value>关于 {0}</value>
-  </data>
-  <data name="DialogAboutBody" xml:space="preserve">
-    <value>{0}  (v{1})
-
-通过 Wi-Fi、以太网或移动热点实现即时、免配置的局域网屏幕共享。
-
-作者：  Eslam Hamouda
-许可：  GNU General Public License v3.0
-官网：  screentask.eslamx.com
-支持：  {2}
-GitHub：github.com/EslaMx7/ScreenTask</value>
-  </data>
   <data name="DialogUpdateTitle" xml:space="preserve">
     <value>发现新版本</value>
   </data>
@@ -548,9 +534,6 @@ GitHub：github.com/EslaMx7/ScreenTask</value>
   <data name="SourcePickerCancel" xml:space="preserve">
     <value>取消</value>
   </data>
-  <data name="SourcePickerShare" xml:space="preserve">
-    <value>共享所选</value>
-  </data>
   <data name="SourceCardSelectedBadge" xml:space="preserve">
     <value>✓ 已选</value>
   </data>
@@ -572,12 +555,6 @@ GitHub：github.com/EslaMx7/ScreenTask</value>
   <data name="FeedbackCrashTitle" xml:space="preserve">
     <value>意外错误 – 报告崩溃 ({0})</value>
   </data>
-  <data name="FeedbackIntro" xml:space="preserve">
-    <value>帮助改进 {0}！请在 GitHub 提交 Issue（推荐），或发送邮件至 {1}。</value>
-  </data>
-  <data name="FeedbackGrpHeader" xml:space="preserve">
-    <value>1. 反馈类型与摘要</value>
-  </data>
   <data name="FeedbackLblType" xml:space="preserve">
     <value>类型：</value>
   </data>
@@ -595,12 +572,6 @@ GitHub：github.com/EslaMx7/ScreenTask</value>
   </data>
   <data name="FeedbackPlaceholderFeature" xml:space="preserve">
     <value>简短描述功能建议（例如：添加冻结/恢复广播的快捷键）</value>
-  </data>
-  <data name="FeedbackGrpDetails" xml:space="preserve">
-    <value>2. 描述与详情（预设模板 – 可编辑）</value>
-  </data>
-  <data name="FeedbackGrpDiagnostics" xml:space="preserve">
-    <value>3. 诊断信息（可编辑 – 发送前请检查或脱敏）</value>
   </data>
   <data name="FeedbackCbDiagnostics" xml:space="preserve">
     <value>在报告中包含系统环境与近期会话日志</value>
@@ -635,4 +606,70 @@ GitHub：github.com/EslaMx7/ScreenTask</value>
   <data name="FeedbackStatusCopyFail" xml:space="preserve">
     <value>无法访问系统剪贴板。您可以手动选择并复制上方文本。</value>
   </data>
+  <data name="ShareStart" xml:space="preserve"><value>开始共享</value></data>
+  <data name="ShareStop" xml:space="preserve"><value>停止共享</value></data>
+  <data name="ShareReady" xml:space="preserve"><value>就绪</value></data>
+  <data name="ShareLive" xml:space="preserve"><value>直播中</value></data>
+  <data name="ShareFrozen" xml:space="preserve"><value>已暂停</value></data>
+  <data name="ShareInvite" xml:space="preserve"><value>邀请观看</value></data>
+  <data name="ShareHome" xml:space="preserve"><value>主页</value></data>
+  <data name="ShareJoin" xml:space="preserve"><value>在同一网络中加入</value></data>
+  <data name="ShareOptions" xml:space="preserve"><value>共享设置</value></data>
+  <data name="ShareTheme" xml:space="preserve"><value>切换主题</value></data>
+  <data name="ShareMenu" xml:space="preserve"><value>菜单和状态</value></data>
+  <data name="ShareCopy" xml:space="preserve"><value>复制链接</value></data>
+  <data name="ShareFreeze" xml:space="preserve"><value>暂停</value></data>
+  <data name="ShareResume" xml:space="preserve"><value>继续</value></data>
+  <data name="ShareAudioOn" xml:space="preserve"><value>音频开</value></data>
+  <data name="ShareAudioOff" xml:space="preserve"><value>音频关</value></data>
+  <data name="DialogYes" xml:space="preserve"><value>是</value></data>
+  <data name="DialogNo" xml:space="preserve"><value>否</value></data>
+  <data name="SourcePickerEmpty" xml:space="preserve"><value>没有可用来源。请刷新列表或切换标签页。</value></data>
+  <data name="ShareLocal" xml:space="preserve"><value>仅你能看到预览。开始共享后将显示链接和二维码。</value></data>
+  <data name="TestInput" xml:space="preserve"><value>测试上方选择的麦克风。</value></data>
+  <data name="TestMissing" xml:space="preserve"><value>未找到麦克风。请连接麦克风后再测试。</value></data>
+  <data name="TestFailed" xml:space="preserve"><value>测试失败。请检查麦克风权限和音频输出。</value></data>
+  <data name="TestLive" xml:space="preserve"><value>选择测试麦克风。观众可能会听到回放。</value></data>
+  <data name="ShareLoopback" xml:space="preserve"><value>仅限本机</value></data>
+  <data name="StudioGeneral" xml:space="preserve"><value>常规</value></data>
+  <data name="StudioLook" xml:space="preserve"><value>外观</value></data>
+  <data name="StudioVideo" xml:space="preserve"><value>视频</value></data>
+  <data name="StudioAudio" xml:space="preserve"><value>音频</value></data>
+  <data name="StudioNetwork" xml:space="preserve"><value>网络</value></data>
+  <data name="StudioAccess" xml:space="preserve"><value>访问</value></data>
+  <data name="StudioLogs" xml:space="preserve"><value>诊断</value></data>
+  <data name="StudioAbout" xml:space="preserve"><value>关于</value></data>
+  <data name="StudioSettings" xml:space="preserve"><value>设置</value></data>
+  <data name="StudioScreen" xml:space="preserve"><value>屏幕</value></data>
+  <data name="StudioPointer" xml:space="preserve"><value>指针</value></data>
+  <data name="StudioVisible" xml:space="preserve"><value>可见</value></data>
+  <data name="StudioHidden" xml:space="preserve"><value>隐藏</value></data>
+  <data name="StudioOn" xml:space="preserve"><value>开启</value></data>
+  <data name="StudioOff" xml:space="preserve"><value>关闭</value></data>
+  <data name="StudioDark" xml:space="preserve"><value>深色主题</value></data>
+  <data name="StudioManage" xml:space="preserve"><value>管理访问</value></data>
+  <data name="StudioPublic" xml:space="preserve"><value>网络中有链接的人均可加入。</value></data>
+  <data name="StudioPort" xml:space="preserve"><value>端口</value></data>
+  <data name="StudioViewers" xml:space="preserve"><value>观众</value></data>
+  <data name="StudioEmpty" xml:space="preserve"><value>暂无观众</value></data>
+  <data name="StudioMessage" xml:space="preserve"><value>向所有人发送消息</value></data>
+  <data name="StudioKeep" xml:space="preserve"><value>继续共享</value></data>
+  <data name="StudioExit" xml:space="preserve"><value>停止并退出</value></data>
+  <data name="StudioSwitch" xml:space="preserve"><value>切换来源</value></data>
+  <data name="StudioSelect" xml:space="preserve"><value>选择</value></data>
+  <data name="StudioFeedback" xml:space="preserve"><value>反馈</value></data>
+  <data name="StudioSend" xml:space="preserve"><value>发送</value></data>
+  <data name="StudioReady" xml:space="preserve"><value>准备共享</value></data>
+  <data name="StudioShare" xml:space="preserve"><value>共享设置</value></data>
+  <data name="StudioDevice" xml:space="preserve"><value>音频来源</value></data>
+  <data name="StudioAdapter" xml:space="preserve"><value>网络适配器</value></data>
+  <data name="StudioMouse" xml:space="preserve"><value>显示指针</value></data>
+  <data name="StudioStream" xml:space="preserve"><value>共享音频</value></data>
+  <data name="StudioPin" xml:space="preserve"><value>需要 PIN</value></data>
+  <data name="StudioDetails" xml:space="preserve"><value>描述</value></data>
+  <data name="StudioSearch" xml:space="preserve"><value>搜索窗口</value></data>
+  <data name="StudioEmptyIdle" xml:space="preserve"><value>开始共享后，观看者会显示在这里。</value></data>
+  <data name="StudioEmptyLive" xml:space="preserve"><value>分享链接以邀请他人。</value></data>
+  <data name="StudioLight" xml:space="preserve"><value>浅色主题</value></data>
+  <data name="StudioPickMic" xml:space="preserve"><value>请在上方选择麦克风进行测试。</value></data>
 </root>

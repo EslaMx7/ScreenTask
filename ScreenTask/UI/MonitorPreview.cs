@@ -56,7 +56,8 @@ namespace ScreenTask.UI
                     lblLiveBadge.Text = value
                         ? LocalizationService.Get(StringKeys.PreviewLive)
                         : LocalizationService.Get(StringKeys.PreviewIdle);
-                    lblLiveBadge.ForeColor = value ? Color.Red : Color.Silver;
+                    lblLiveBadge.Visible = value;
+                    lblLiveBadge.Left = Math.Max(10, Width - lblLiveBadge.Width - 8);
                 }
             }
         }
@@ -84,6 +85,16 @@ namespace ScreenTask.UI
         public MonitorPreview()
         {
             InitializeCustomComponents();
+        }
+
+        protected override void OnSizeChanged(EventArgs e)
+        {
+            base.OnSizeChanged(e);
+            if (Width < 20 || Height < 20) return;
+            using var outline = new System.Drawing.Drawing2D.GraphicsPath();
+            int diameter = Math.Min(LogicalToDeviceUnits(16), Math.Min(Width, Height));
+            outline.AddRoundedRectangle(ClientRectangle, new Size(diameter, diameter));
+            Region = new Region(outline);
         }
 
         private void InitializeCustomComponents()
@@ -119,14 +130,17 @@ namespace ScreenTask.UI
                 Name = "lblLiveBadge",
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 AutoSize = true,
-                BackColor = Color.FromArgb(180, 0, 0, 0),
-                Font = new Font("Segoe UI", 7.5F, FontStyle.Bold),
-                ForeColor = Color.Silver,
+                BackColor = Color.FromArgb(197, 31, 48),
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                ForeColor = Color.White,
+                Visible = false,
                 Location = new Point(Math.Max(10, Width - 60), 8),
-                Padding = new Padding(4, 2, 4, 2),
+                Padding = new Padding(8, 4, 8, 4),
                 Parent = picPreview,
                 Text = LocalizationService.Get(StringKeys.PreviewIdle)
             };
+
+            lblLiveBadge.SizeChanged += (_, _) => lblLiveBadge.Left = Math.Max(10, Width - lblLiveBadge.Width - 8);
 
             lblAudioInfo = new Label
             {
@@ -172,6 +186,13 @@ namespace ScreenTask.UI
             {
                 lblSourceTitle.Text = $"{_sourceTitle} • {_resolutionText}";
             }
+        }
+
+        internal void ClearPreview()
+        {
+            var old = picPreview.Image;
+            picPreview.Image = null;
+            old?.Dispose();
         }
 
         public void UpdatePreview(Bitmap bmp)

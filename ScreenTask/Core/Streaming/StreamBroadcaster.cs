@@ -113,10 +113,8 @@ namespace ScreenTask.Core.Streaming
 
         public void RemoveVideoClient(string id)
         {
-            if (_videoClients.TryRemove(id, out var entry))
-            {
-                entry.Lock.Dispose();
-            }
+            // Do not dispose the lock here. A send can still release it.
+            _videoClients.TryRemove(id, out _);
             if (_sessions.TryRemove(id, out _))
             {
                 SessionDisconnected?.Invoke(id);
@@ -164,85 +162,70 @@ namespace ScreenTask.Core.Streaming
             }
         }
 
-        public void RemoveAudioClient(string id)
+        // Audio can reconnect under the same id. Only remove the connection that ended.
+        public void RemoveAudioClient(string id, WebSocket? socket = null)
         {
-            if (_audioClients.TryRemove(id, out var entry))
-            {
-                entry.Lock.Dispose();
-            }
+            if (_audioClients.TryGetValue(id, out var entry) && (socket == null || entry.Socket == socket))
+                _audioClients.TryRemove(new(id, entry));
         }
 
-        public async Task KickAllClientsAsync(WebSocketCloseStatus closeStatus, string reason)
+        // A deliberate host stop is different from an interrupted connection.
+        internal async Task EndViewingAsync()
         {
-            var kickTasks = new List<Task>();
-
-            foreach (var kvp in _videoClients)
+            using var deadline = new CancellationTokenSource(TimeSpan.FromMilliseconds(500));
+            await Task.WhenAll(_videoClients.Values.Select(async client =>
             {
-                var socket = kvp.Value.Socket;
-                if (socket.State == WebSocketState.Open)
+                try
                 {
-                    kickTasks.Add(Task.Run(async () =>
+                    await client.Lock.WaitAsync(deadline.Token);
+                    try
                     {
-                        try { await socket.CloseAsync(closeStatus, reason, CancellationToken.None); } catch { }
-                    }));
+                        if (client.Socket.State == WebSocketState.Open)
+                            await client.Socket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "Sharing ended", deadline.Token);
+                    }
+                    finally { client.Lock.Release(); }
+                    // The server cancels its connections next. Without this wait, a slow viewer can lose the end message.
+                    while (client.Socket.State == WebSocketState.CloseSent) await Task.Delay(20, deadline.Token);
                 }
-            }
-
-            foreach (var kvp in _audioClients)
-            {
-                var socket = kvp.Value.Socket;
-                if (socket.State == WebSocketState.Open)
+                catch (Exception e) when (e is OperationCanceledException or WebSocketException or ObjectDisposedException or InvalidOperationException)
                 {
-                    kickTasks.Add(Task.Run(async () =>
-                    {
-                        try { await socket.CloseAsync(closeStatus, reason, CancellationToken.None); } catch { }
-                    }));
+                    // The peer can leave while shutdown is in progress.
                 }
-            }
+            }));
+        }
 
-            await Task.WhenAll(kickTasks);
-            _videoClients.Clear();
-            _audioClients.Clear();
-            var sessionIds = _sessions.Keys.ToArray();
-            _sessions.Clear();
-            foreach (var id in sessionIds)
+        public Task KickAllClientsAsync(WebSocketCloseStatus closeStatus, string reason) =>
+            // Take the current ids only. A viewer that joins again with the new PIN must stay connected.
+            Task.WhenAll(_videoClients.Keys.Union(_audioClients.Keys).ToArray().Select(id => KickClientAsync(id, closeStatus, reason)));
+
+        // Send the reason first. A sleeping device never answers, so abort its connection after the deadline.
+        private static async Task CloseOrAbortAsync(WebSocket socket, SemaphoreSlim clientLock, WebSocketCloseStatus closeStatus, string reason)
+        {
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+            try
             {
-                SessionDisconnected?.Invoke(id);
+                await clientLock.WaitAsync(deadline.Token);
+                try
+                {
+                    if (socket.State == WebSocketState.Open) await socket.CloseOutputAsync(closeStatus, reason, deadline.Token);
+                }
+                finally { clientLock.Release(); }
+                // The endpoint's receive loop completes the handshake.
+                while (socket.State == WebSocketState.CloseSent) await Task.Delay(20, deadline.Token);
+            }
+            catch (Exception e) when (e is OperationCanceledException or WebSocketException or ObjectDisposedException or InvalidOperationException)
+            {
+                socket.Abort();
             }
         }
 
         public async Task KickClientAsync(string id, WebSocketCloseStatus closeStatus = WebSocketCloseStatus.NormalClosure, string reason = "Kicked by host")
         {
-            if (_videoClients.TryRemove(id, out var videoEntry))
-            {
-                try
-                {
-                    if (videoEntry.Socket.State == WebSocketState.Open)
-                    {
-                        await videoEntry.Socket.CloseAsync(closeStatus, reason, CancellationToken.None);
-                    }
-                }
-                catch { }
-                videoEntry.Lock.Dispose();
-            }
-
-            if (_audioClients.TryRemove(id, out var audioEntry))
-            {
-                try
-                {
-                    if (audioEntry.Socket.State == WebSocketState.Open)
-                    {
-                        await audioEntry.Socket.CloseAsync(closeStatus, reason, CancellationToken.None);
-                    }
-                }
-                catch { }
-                audioEntry.Lock.Dispose();
-            }
-
-            if (_sessions.TryRemove(id, out _))
-            {
-                SessionDisconnected?.Invoke(id);
-            }
+            var closing = new List<Task>();
+            if (_videoClients.TryRemove(id, out var video)) closing.Add(CloseOrAbortAsync(video.Socket, video.Lock, closeStatus, reason));
+            if (_audioClients.TryRemove(id, out var audio)) closing.Add(CloseOrAbortAsync(audio.Socket, audio.Lock, closeStatus, reason));
+            await Task.WhenAll(closing);
+            if (_sessions.TryRemove(id, out _)) SessionDisconnected?.Invoke(id);
         }
 
         public async Task<int> BroadcastAnnouncementAsync(string message)
@@ -412,7 +395,7 @@ namespace ScreenTask.Core.Streaming
         {
             if (socket.State != WebSocketState.Open)
             {
-                if (isAudio) RemoveAudioClient(clientId);
+                if (isAudio) RemoveAudioClient(clientId, socket);
                 else RemoveVideoClient(clientId);
                 return;
             }
@@ -440,7 +423,7 @@ namespace ScreenTask.Core.Streaming
             }
             catch (Exception)
             {
-                if (isAudio) RemoveAudioClient(clientId);
+                if (isAudio) RemoveAudioClient(clientId, socket);
                 else RemoveVideoClient(clientId);
             }
             finally
@@ -469,7 +452,6 @@ namespace ScreenTask.Core.Streaming
                 try
                 {
                     if (kvp.Value.Socket.State == WebSocketState.Open) kvp.Value.Socket.Abort();
-                    kvp.Value.Lock.Dispose();
                 }
                 catch { }
             }
@@ -480,7 +462,6 @@ namespace ScreenTask.Core.Streaming
                 try
                 {
                     if (kvp.Value.Socket.State == WebSocketState.Open) kvp.Value.Socket.Abort();
-                    kvp.Value.Lock.Dispose();
                 }
                 catch { }
             }

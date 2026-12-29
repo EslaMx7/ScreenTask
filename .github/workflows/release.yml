@@ -26,6 +26,17 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore
 
+      - name: Match the tag with the app version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          # The update check compares the release tag with AppVersion. A mismatch hides updates or repeats the prompt.
+          $app = [regex]::Match((Get-Content ScreenTask/Constants.cs -Raw), 'AppVersion = "([\d.]+)"').Groups[1].Value
+          $project = [regex]::Match((Get-Content ScreenTask/ScreenTask.csproj -Raw), '<Version>([\d.]+)</Version>').Groups[1].Value
+          $tag = $env:GITHUB_REF_NAME.TrimStart('v')
+          if ($app -ne $project) { throw "AppVersion $app does not match project version $project" }
+          if (($app -replace '(\.0)+$', '') -ne ($tag -replace '(\.0)+$', '')) { throw "Tag v$tag does not match AppVersion $app" }
+
       - name: Verify Web Viewer syntax and i18n catalogs
         run: |
           node -c ScreenTask/WebServer/viewer-i18n.js
@@ -40,9 +51,9 @@ jobs:
       - name: Package Standalone & Framework-Dependent Binaries
         shell: pwsh
         run: |
-          # Note: Keep major release tags 2-5 chars (e.g., "v2.3") so legacy v1.2 clients
+          # Note: Keep major release tags 2-5 chars (e.g., "v3.0") so legacy v1.2 clients
           # matching \"tag_name\":\"(.{2,5})\", detect the update on startup.
-          $tag = if ($env:GITHUB_REF_NAME -like "v*") { $env:GITHUB_REF_NAME } else { "v2.3" }
+          $tag = if ($env:GITHUB_REF_NAME -like "v*") { $env:GITHUB_REF_NAME } else { "v3.0" }
           New-Item -ItemType Directory -Force -Path dist | Out-Null
 
           # 1. Standalone Self-Contained Single-File EXE (Zero .NET runtime install required)

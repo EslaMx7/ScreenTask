@@ -43,26 +43,6 @@ namespace ScreenTask.UI
         internal Button btnClose = null!;
         internal Label lblStatus = null!;
 
-        public const string DefaultBugTemplate =
-            "## Bug Description\r\n" +
-            "Describe what went wrong clearly and concisely...\r\n\r\n" +
-            "## Steps to Reproduce\r\n" +
-            "1. Launch " + Constants.AppDisplayName + "\r\n" +
-            "2. Select capture source / settings...\r\n" +
-            "3. Click 'Start Broadcast'\r\n" +
-            "4. Observe issue...\r\n\r\n" +
-            "## Expected vs. Actual Behavior\r\n" +
-            "- Expected: \r\n" +
-            "- Actual: ";
-
-        public const string DefaultFeatureTemplate =
-            "## Problem or Use Case\r\n" +
-            "What problem or workflow would this feature solve?\r\n\r\n" +
-            "## Proposed Solution\r\n" +
-            "Describe how you would like this feature or UI to work...\r\n\r\n" +
-            "## Additional Context\r\n" +
-            "Any extra notes or examples...";
-
         public FeedbackForm(FeedbackDiagnosticsSnapshot? diagnostics = null, FeedbackType initialType = FeedbackType.BugReport)
         {
             _diagnostics = diagnostics ?? new FeedbackDiagnosticsSnapshot();
@@ -96,14 +76,23 @@ namespace ScreenTask.UI
             return form;
         }
 
+        private Palette Colors => (Owner as frmMain)?.WorkspacePalette ?? Palette.Light;
+
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            WorkspaceStyle.Dialog(this, Colors);
+            lblStatus.ForeColor = Colors.Quiet;
+        }
+
         private void InitializeLayout()
         {
             Text = LocalizationService.Format(StringKeys.FeedbackTitle, Constants.AppDisplayName);
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             Font = new Font("Segoe UI", 9F);
-            ClientSize = new Size(1000, 800);
-            MinimumSize = new Size(900, 700);
+            ClientSize = new Size(860, 690);
+            MinimumSize = new Size(720, 540);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.Sizable;
             MaximizeBox = true;
@@ -125,20 +114,10 @@ namespace ScreenTask.UI
             rootLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // 4: Status feedback label
             rootLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // 5: Action buttons
 
-            // 0: Intro Header
-            var lblIntro = new Label
-            {
-                AutoSize = true,
-                Dock = DockStyle.Fill,
-                Margin = new Padding(0, 0, 0, 8),
-                Text = LocalizationService.Format(StringKeys.FeedbackIntro, Constants.AppDisplayName, Constants.SupportEmail)
-            };
-            rootLayout.Controls.Add(lblIntro, 0, 0);
-
             // 1: Type & Title Group
-            var grpHeader = new GroupBox
+            var grpHeader = new WorkspaceSection
             {
-                Text = LocalizationService.Get(StringKeys.FeedbackGrpHeader),
+                Text = LocalizationService.Get(StringKeys.StudioFeedback),
                 Dock = DockStyle.Fill,
                 AutoSize = true,
                 Padding = new Padding(10, 6, 10, 10),
@@ -232,9 +211,9 @@ namespace ScreenTask.UI
             rootLayout.Controls.Add(grpHeader, 0, 1);
 
             // 2: Editable Template Details
-            var grpDetails = new GroupBox
+            var grpDetails = new WorkspaceSection
             {
-                Text = LocalizationService.Get(StringKeys.FeedbackGrpDetails),
+                Text = LocalizationService.Get(StringKeys.StudioDetails),
                 Dock = DockStyle.Fill,
                 Padding = new Padding(10, 8, 10, 10),
                 Margin = new Padding(0, 0, 0, 8)
@@ -252,9 +231,9 @@ namespace ScreenTask.UI
             rootLayout.Controls.Add(grpDetails, 0, 2);
 
             // 3: Diagnostics Section
-            var grpDiagnostics = new GroupBox
+            var grpDiagnostics = new WorkspaceSection
             {
-                Text = LocalizationService.Get(StringKeys.FeedbackGrpDiagnostics),
+                Text = LocalizationService.Get(StringKeys.StudioLogs),
                 Dock = DockStyle.Fill,
                 Padding = new Padding(10, 6, 10, 10),
                 Margin = new Padding(0, 0, 0, 6)
@@ -262,6 +241,7 @@ namespace ScreenTask.UI
 
             var diagTable = new TableLayoutPanel
             {
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
                 RowCount = 2
@@ -296,13 +276,22 @@ namespace ScreenTask.UI
             diagTable.Controls.Add(txtDiagnostics, 0, 1);
             grpDiagnostics.Controls.Add(diagTable);
             rootLayout.Controls.Add(grpDiagnostics, 0, 3);
+            cbIncludeDiagnostics.CheckedChanged += (_, _) =>
+            {
+                txtDiagnostics.Visible = cbIncludeDiagnostics.Checked;
+                var row = rootLayout.RowStyles[3];
+                row.SizeType = cbIncludeDiagnostics.Checked ? SizeType.Percent : SizeType.AutoSize;
+                diagTable.AutoSize = !cbIncludeDiagnostics.Checked;
+                grpDiagnostics.AutoSize = !cbIncludeDiagnostics.Checked;
+                rootLayout.PerformLayout();
+            };
 
             // 4: Status Label
             lblStatus = new Label
             {
                 AutoSize = true,
                 Dock = DockStyle.Fill,
-                ForeColor = Color.FromArgb(20, 110, 50),
+                ForeColor = Colors.Live,
                 Margin = new Padding(2, 2, 2, 6),
                 Text = LocalizationService.Get(StringKeys.FeedbackTip)
             };
@@ -322,8 +311,9 @@ namespace ScreenTask.UI
             buttonBar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             buttonBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
 
-            btnOpenGitHub = new Button
+            btnOpenGitHub = new Tile
             {
+                Kind = Style.Primary,
                 Text = LocalizationService.Get(StringKeys.FeedbackBtnGitHub),
                 AutoSize = true,
                 MinimumSize = new Size(0, 34),
@@ -334,8 +324,9 @@ namespace ScreenTask.UI
             };
             btnOpenGitHub.Click += btnOpenGitHub_Click;
 
-            btnSendEmail = new Button
+            btnSendEmail = new Tile
             {
+                Kind = Style.Outline,
                 Text = LocalizationService.Get(StringKeys.FeedbackBtnEmail),
                 AutoSize = true,
                 MinimumSize = new Size(0, 34),
@@ -345,8 +336,9 @@ namespace ScreenTask.UI
             };
             btnSendEmail.Click += btnSendEmail_Click;
 
-            btnCopyMessage = new Button
+            btnCopyMessage = new Tile
             {
+                Kind = Style.Outline,
                 Text = LocalizationService.Get(StringKeys.FeedbackBtnCopy),
                 AutoSize = true,
                 MinimumSize = new Size(0, 34),
@@ -356,8 +348,9 @@ namespace ScreenTask.UI
             };
             btnCopyMessage.Click += btnCopyMessage_Click;
 
-            btnClose = new Button
+            btnClose = new Tile
             {
+                Kind = Style.Outline,
                 Text = LocalizationService.Get(StringKeys.DialogClose),
                 AutoSize = true,
                 MinimumSize = new Size(80, 34),
@@ -375,6 +368,7 @@ namespace ScreenTask.UI
 
             Controls.Add(rootLayout);
             CancelButton = btnClose;
+            cbIncludeDiagnostics.Checked = false;
             LocalizationService.ApplyFormDirection(this, txtDetails, txtDiagnostics);
         }
 
@@ -382,22 +376,11 @@ namespace ScreenTask.UI
         {
             _currentType = type;
 
-            string currentDetails = txtDetails.Text.Trim();
-            bool isUnmodifiedTemplate = string.IsNullOrEmpty(currentDetails) ||
-                                        currentDetails == DefaultBugTemplate.Trim() ||
-                                        currentDetails == DefaultFeatureTemplate.Trim();
-
-            if (forceResetTemplate || isUnmodifiedTemplate)
-            {
-                txtDetails.Text = type == FeedbackType.BugReport
-                    ? DefaultBugTemplate
-                    : DefaultFeatureTemplate;
-            }
-
+            txtDetails.PlaceholderText = LocalizationService.Get(StringKeys.StudioDetails);
+            if (forceResetTemplate) txtDetails.Clear();
             if (type == FeedbackType.BugReport)
             {
                 txtTitle.PlaceholderText = LocalizationService.Get(StringKeys.FeedbackPlaceholderBug);
-                cbIncludeDiagnostics.Checked = true;
             }
             else
             {
@@ -506,6 +489,8 @@ namespace ScreenTask.UI
             return $"mailto:{Constants.SupportEmail}?subject={Uri.EscapeDataString(subject)}&body={Uri.EscapeDataString(body)}";
         }
 
+        internal Action<string> CopyText { get; set; } = Clipboard.SetText;
+
         private bool TryCopyReportToClipboard(bool includeHeaderMetadata)
         {
             try
@@ -521,10 +506,10 @@ namespace ScreenTask.UI
                 }
 
                 sb.AppendLine(BuildFullReportText());
-                Clipboard.SetText(sb.ToString());
+                CopyText(sb.ToString());
                 return true;
             }
-            catch
+            catch (ExternalException)
             {
                 return false;
             }
@@ -537,12 +522,12 @@ namespace ScreenTask.UI
             try
             {
                 Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
-                lblStatus.ForeColor = Color.FromArgb(20, 110, 50);
+                lblStatus.ForeColor = Colors.Live;
                 lblStatus.Text = LocalizationService.Get(StringKeys.FeedbackStatusGitHubOk);
             }
             catch
             {
-                lblStatus.ForeColor = Color.FromArgb(180, 60, 20);
+                lblStatus.ForeColor = Colors.Red;
                 lblStatus.Text = LocalizationService.Format(StringKeys.FeedbackStatusGitHubFail, Constants.GitHubIssuesUrl);
             }
         }
@@ -554,12 +539,12 @@ namespace ScreenTask.UI
             try
             {
                 Process.Start(new ProcessStartInfo(mailto) { UseShellExecute = true });
-                lblStatus.ForeColor = Color.FromArgb(20, 110, 50);
+                lblStatus.ForeColor = Colors.Live;
                 lblStatus.Text = LocalizationService.Format(StringKeys.FeedbackStatusEmailOk, Constants.SupportEmail);
             }
             catch
             {
-                lblStatus.ForeColor = Color.FromArgb(180, 60, 20);
+                lblStatus.ForeColor = Colors.Red;
                 lblStatus.Text = LocalizationService.Format(StringKeys.FeedbackStatusEmailFail, Constants.SupportEmail);
             }
         }
@@ -568,12 +553,12 @@ namespace ScreenTask.UI
         {
             if (TryCopyReportToClipboard(includeHeaderMetadata: true))
             {
-                lblStatus.ForeColor = Color.FromArgb(20, 110, 50);
+                lblStatus.ForeColor = Colors.Live;
                 lblStatus.Text = LocalizationService.Format(StringKeys.FeedbackStatusCopyOk, Constants.SupportEmail);
             }
             else
             {
-                lblStatus.ForeColor = Color.FromArgb(180, 60, 20);
+                lblStatus.ForeColor = Colors.Red;
                 lblStatus.Text = LocalizationService.Get(StringKeys.FeedbackStatusCopyFail);
             }
         }

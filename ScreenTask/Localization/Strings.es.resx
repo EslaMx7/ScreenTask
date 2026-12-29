@@ -464,21 +464,6 @@
   <data name="DialogFirewallAddedMsg" xml:space="preserve">
     <value>Se añadió correctamente la regla del Firewall de Windows Defender para el puerto TCP {0}.</value>
   </data>
-  <data name="DialogAboutTitle" xml:space="preserve">
-    <value>Acerca de {0}</value>
-  </data>
-  <data name="DialogAboutBody" xml:space="preserve">
-    <value>{0}  (v{1})
-
-Compartición de pantalla local instantánea y sin configuración
-por Wi-Fi, Ethernet o punto de acceso móvil.
-
-Autor:     Eslam Hamouda
-Licencia:  GNU General Public License v3.0
-Web:       screentask.eslamx.com
-Soporte:   {2}
-GitHub:    github.com/EslaMx7/ScreenTask</value>
-  </data>
   <data name="DialogUpdateTitle" xml:space="preserve">
     <value>Actualización disponible</value>
   </data>
@@ -549,9 +534,6 @@ Informa este problema en {2} o {3}.</value>
   <data name="SourcePickerCancel" xml:space="preserve">
     <value>Cancelar</value>
   </data>
-  <data name="SourcePickerShare" xml:space="preserve">
-    <value>Compartir selección</value>
-  </data>
   <data name="SourceCardSelectedBadge" xml:space="preserve">
     <value>✓ Seleccionado</value>
   </data>
@@ -573,12 +555,6 @@ Informa este problema en {2} o {3}.</value>
   <data name="FeedbackCrashTitle" xml:space="preserve">
     <value>Error inesperado – Informar fallo ({0})</value>
   </data>
-  <data name="FeedbackIntro" xml:space="preserve">
-    <value>¡Ayuda a mejorar {0}! Abre un issue en GitHub (recomendado) o envía un correo a {1}.</value>
-  </data>
-  <data name="FeedbackGrpHeader" xml:space="preserve">
-    <value>1. Tipo y resumen</value>
-  </data>
   <data name="FeedbackLblType" xml:space="preserve">
     <value>Tipo:</value>
   </data>
@@ -596,12 +572,6 @@ Informa este problema en {2} o {3}.</value>
   </data>
   <data name="FeedbackPlaceholderFeature" xml:space="preserve">
     <value>Idea breve de función (ej.: Añadir atajo para congelar la transmisión)</value>
-  </data>
-  <data name="FeedbackGrpDetails" xml:space="preserve">
-    <value>2. Descripción y detalles (Plantilla editable)</value>
-  </data>
-  <data name="FeedbackGrpDiagnostics" xml:space="preserve">
-    <value>3. Información de diagnóstico (Editable – revísala antes de enviar)</value>
   </data>
   <data name="FeedbackCbDiagnostics" xml:space="preserve">
     <value>Incluir entorno del sistema y registro reciente en el informe</value>
@@ -636,4 +606,70 @@ Informa este problema en {2} o {3}.</value>
   <data name="FeedbackStatusCopyFail" xml:space="preserve">
     <value>No se pudo acceder al portapapeles. Puedes seleccionar y copiar el texto manualmente.</value>
   </data>
+  <data name="ShareStart" xml:space="preserve"><value>Compartir</value></data>
+  <data name="ShareStop" xml:space="preserve"><value>Dejar de compartir</value></data>
+  <data name="ShareReady" xml:space="preserve"><value>Listo</value></data>
+  <data name="ShareLive" xml:space="preserve"><value>En vivo</value></data>
+  <data name="ShareFrozen" xml:space="preserve"><value>En pausa</value></data>
+  <data name="ShareInvite" xml:space="preserve"><value>Invitar espectadores</value></data>
+  <data name="ShareHome" xml:space="preserve"><value>Inicio</value></data>
+  <data name="ShareJoin" xml:space="preserve"><value>Conéctate a la misma red</value></data>
+  <data name="ShareOptions" xml:space="preserve"><value>Ajustes de transmisión</value></data>
+  <data name="ShareTheme" xml:space="preserve"><value>Cambiar tema</value></data>
+  <data name="ShareMenu" xml:space="preserve"><value>Menú y estado</value></data>
+  <data name="ShareCopy" xml:space="preserve"><value>Copiar enlace</value></data>
+  <data name="ShareFreeze" xml:space="preserve"><value>Pausar</value></data>
+  <data name="ShareResume" xml:space="preserve"><value>Reanudar</value></data>
+  <data name="ShareAudioOn" xml:space="preserve"><value>Audio activo</value></data>
+  <data name="ShareAudioOff" xml:space="preserve"><value>Sin audio</value></data>
+  <data name="DialogYes" xml:space="preserve"><value>Sí</value></data>
+  <data name="DialogNo" xml:space="preserve"><value>No</value></data>
+  <data name="SourcePickerEmpty" xml:space="preserve"><value>Sin fuentes. Actualiza la lista o cambia de pestaña.</value></data>
+  <data name="ShareLocal" xml:space="preserve"><value>Solo tú ves esta vista previa. Inicia la transmisión para obtener el enlace y el código QR.</value></data>
+  <data name="TestInput" xml:space="preserve"><value>Prueba el micrófono seleccionado arriba.</value></data>
+  <data name="TestMissing" xml:space="preserve"><value>Conecta un micrófono para realizar la prueba.</value></data>
+  <data name="TestFailed" xml:space="preserve"><value>Error de prueba. Revisa el acceso al micrófono y la salida de audio.</value></data>
+  <data name="TestLive" xml:space="preserve"><value>Micrófono de prueba. Los espectadores podrían oír la reproducción.</value></data>
+  <data name="ShareLoopback" xml:space="preserve"><value>Solo este equipo</value></data>
+  <data name="StudioGeneral" xml:space="preserve"><value>General</value></data>
+  <data name="StudioLook" xml:space="preserve"><value>Apariencia</value></data>
+  <data name="StudioVideo" xml:space="preserve"><value>Vídeo</value></data>
+  <data name="StudioAudio" xml:space="preserve"><value>Audio</value></data>
+  <data name="StudioNetwork" xml:space="preserve"><value>Red</value></data>
+  <data name="StudioAccess" xml:space="preserve"><value>Acceso</value></data>
+  <data name="StudioLogs" xml:space="preserve"><value>Diagnóstico</value></data>
+  <data name="StudioAbout" xml:space="preserve"><value>Acerca de</value></data>
+  <data name="StudioSettings" xml:space="preserve"><value>Ajustes</value></data>
+  <data name="StudioScreen" xml:space="preserve"><value>Pantalla</value></data>
+  <data name="StudioPointer" xml:space="preserve"><value>Puntero</value></data>
+  <data name="StudioVisible" xml:space="preserve"><value>Visible</value></data>
+  <data name="StudioHidden" xml:space="preserve"><value>Oculto</value></data>
+  <data name="StudioOn" xml:space="preserve"><value>Activo</value></data>
+  <data name="StudioOff" xml:space="preserve"><value>Inactivo</value></data>
+  <data name="StudioDark" xml:space="preserve"><value>Tema oscuro</value></data>
+  <data name="StudioManage" xml:space="preserve"><value>Gestionar acceso</value></data>
+  <data name="StudioPublic" xml:space="preserve"><value>Cualquier persona de tu red con el enlace puede unirse.</value></data>
+  <data name="StudioPort" xml:space="preserve"><value>Puerto</value></data>
+  <data name="StudioViewers" xml:space="preserve"><value>Espectadores</value></data>
+  <data name="StudioEmpty" xml:space="preserve"><value>Sin espectadores conectados</value></data>
+  <data name="StudioMessage" xml:space="preserve"><value>Mensaje para todos</value></data>
+  <data name="StudioKeep" xml:space="preserve"><value>Seguir compartiendo</value></data>
+  <data name="StudioExit" xml:space="preserve"><value>Detener y salir</value></data>
+  <data name="StudioSwitch" xml:space="preserve"><value>Cambiar fuente</value></data>
+  <data name="StudioSelect" xml:space="preserve"><value>Seleccionar</value></data>
+  <data name="StudioFeedback" xml:space="preserve"><value>Comentarios</value></data>
+  <data name="StudioSend" xml:space="preserve"><value>Enviar</value></data>
+  <data name="StudioReady" xml:space="preserve"><value>Listo para compartir</value></data>
+  <data name="StudioShare" xml:space="preserve"><value>Ajustes de uso compartido</value></data>
+  <data name="StudioDevice" xml:space="preserve"><value>Fuente de audio</value></data>
+  <data name="StudioAdapter" xml:space="preserve"><value>Adaptador de red</value></data>
+  <data name="StudioMouse" xml:space="preserve"><value>Mostrar puntero</value></data>
+  <data name="StudioStream" xml:space="preserve"><value>Compartir audio</value></data>
+  <data name="StudioPin" xml:space="preserve"><value>Solicitar PIN</value></data>
+  <data name="StudioDetails" xml:space="preserve"><value>Descripción</value></data>
+  <data name="StudioSearch" xml:space="preserve"><value>Buscar ventanas</value></data>
+  <data name="StudioEmptyIdle" xml:space="preserve"><value>Los espectadores aparecerán aquí cuando empieces a compartir.</value></data>
+  <data name="StudioEmptyLive" xml:space="preserve"><value>Comparte tu enlace para invitar a alguien.</value></data>
+  <data name="StudioLight" xml:space="preserve"><value>Tema claro</value></data>
+  <data name="StudioPickMic" xml:space="preserve"><value>Selecciona arriba un micrófono para probarlo.</value></data>
 </root>

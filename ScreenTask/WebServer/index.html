@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover" />
-  <title>ScreenTask 2.3 – Live Screen Viewer</title>
+  <title>ScreenTask 3.0 – Live Screen Viewer</title>
   <meta name="description" content="Instant, offline, zero-internet LAN screen sharing viewer." />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/viewer.css" />
@@ -13,29 +13,20 @@
   <!-- Top Header Navigation -->
   <header>
     <a href="https://screentask.eslamx.com/" target="_blank" rel="noopener" class="brand" title="ScreenTask Website" data-i18n-title="brandTitle" dir="ltr">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="2" y="3" width="20" height="14" rx="2"></rect>
-        <path d="M8 21h8M12 17v4"></path>
+      <svg width="30" height="30" viewBox="0 0 512 512" aria-hidden="true">
+        <rect x="20" y="92" width="472" height="287" fill="none" stroke="currentColor" stroke-width="28"/>
+        <path fill="currentColor" d="M242 389h28v27h123v28H119v-28h123z"/>
       </svg>
-      Screen<span>Task</span> 2.3
+      <span>ScreenTask</span>
     </a>
 
-    <div class="header-status">
+    <div class="header-status" data-state="connecting">
       <div class="pulse-dot"></div>
-      <span id="sourceLabel" data-i18n="sourceLiveStream">Live Stream</span>
+      <span id="sourceLabel" role="status" dir="auto" data-i18n="connecting">Connecting...</span>
     </div>
 
     <div class="header-actions">
-      <!-- Language Selector -->
-      <select id="langSelect" class="lang-select" title="Language" aria-label="Language" data-i18n-title="langSelectLabel" data-i18n-aria="langSelectLabel">
-        <option value="en">English</option>
-        <option value="ar">العربية</option>
-        <option value="de">Deutsch</option>
-        <option value="es">Español</option>
-        <option value="fr">Français</option>
-        <option value="zh-Hans">简体中文</option>
-        <option value="zh-Hant">繁體中文</option>
-      </select>
+
 
       <!-- Theme Toggle -->
       <button id="themeToggle" class="btn btn-icon" title="Toggle Theme" aria-label="Toggle Theme" data-i18n-title="themeToggleTitle" data-i18n-aria="themeToggleTitle">
@@ -52,12 +43,27 @@
         </svg>
       </button>
 
+      <details class="viewer-menu">
+        <summary class="btn btn-icon" data-i18n-aria="moreOptions" aria-label="More options">•••</summary>
+        <div class="menu-body">
+      <!-- Language Selector -->
+      <select id="langSelect" class="lang-select" title="Language" aria-label="Language" data-i18n-title="langSelectLabel" data-i18n-aria="langSelectLabel">
+        <option value="en">English</option>
+        <option value="ar">العربية</option>
+        <option value="de">Deutsch</option>
+        <option value="es">Español</option>
+        <option value="fr">Français</option>
+        <option value="zh-Hans">简体中文</option>
+        <option value="zh-Hant">繁體中文</option>
+      </select>
       <!-- GitHub Link -->
       <a href="https://github.com/EslaMx7/ScreenTask" target="_blank" rel="noopener" class="btn btn-icon" title="View on GitHub" aria-label="GitHub" data-i18n-title="githubTitle" data-i18n-aria="githubTitle">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
           <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/>
         </svg>
       </a>
+        </div>
+      </details>
     </div>
   </header>
 
@@ -65,56 +71,34 @@
   <main class="viewer-wrap">
     <div id="zoomHud" class="zoom-hud" dir="ltr">100%</div>
 
-    <canvas id="screenCanvas" dir="ltr"></canvas>
+    <canvas id="screenCanvas" tabindex="-1" dir="ltr"></canvas>
 
     <!-- Hidden Video Proxy for iPhone Safari Native Fullscreen -->
     <video id="fullscreenVideo" class="fs-video-proxy" playsinline webkit-playsinline muted autoplay aria-hidden="true"></video>
 
     <!-- Floating Overlay Controls -->
     <div class="floating-toolbar">
-      <div class="stat-tag" dir="ltr">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-        <span id="fpsValue">0 FPS</span>
-      </div>
 
-      <div class="stat-tag" dir="ltr">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect></svg>
-        <span id="resValue" data-i18n="connecting">Connecting...</span>
-      </div>
-
-      <div class="stat-tag" id="latencyTag" title="Round-trip network latency" data-i18n-title="latencyTitle" dir="ltr">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-        <span id="latencyValue">-- ms</span>
-      </div>
-
-      <div class="toolbar-divider"></div>
 
       <!-- Audio Section -->
       <div class="audio-controls">
         <button id="btnAudio" class="btn btn-icon" title="Unmute Audio" data-i18n-title="unmuteAudio" data-i18n-aria="unmuteAudio">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="1" y1="1" x2="23" y2="23"></line>
-            <path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path>
-            <path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"></path>
-            <line x1="12" y1="19" x2="12" y2="23"></line>
-            <line x1="8" y1="23" x2="16" y2="23"></line>
-          </svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4zM16 9l6 6M22 9l-6 6"/></svg>
         </button>
-        <input id="audioSlider" type="range" min="0" max="1" step="0.05" value="0.8" class="volume-slider" title="Volume" data-i18n-title="volumeTitle" />
-        <button id="btnAudioDiag" class="btn btn-icon" title="Audio Diagnostics and Speaker Test" aria-label="Audio Diagnostics" data-i18n-title="audioDiagTitle" data-i18n-aria="audioDiagAria">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="20" x2="18" y2="10"></line>
-            <line x1="12" y1="20" x2="12" y2="4"></line>
-            <line x1="6" y1="20" x2="6" y2="14"></line>
+        <button id="btnAudioDiag" class="btn btn-icon" title="Diagnostics" aria-label="Diagnostics" data-i18n-title="diagnostics" data-i18n-aria="diagnostics">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 20V10M12 20V4M6 20v-6"/>
           </svg>
         </button>
       </div>
 
       <div class="toolbar-divider"></div>
 
-      <!-- Reset Zoom (Visible only when scaled) -->
-      <button id="btnResetZoom" class="btn" style="display: none;" title="Reset Zoom" data-i18n="resetZoom" data-i18n-title="resetZoom">
-        Reset Zoom
+      <button class="btn btn-icon" id="btnZoom" title="Zoom in" aria-label="Zoom in" data-i18n-title="zoomIn" data-i18n-aria="zoomIn">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3a7 7 0 1 0 .01 0M15 15l6 6M7 10h6M10 7v6"/></svg>
+      </button>
+      <button class="btn btn-icon" id="btnResetZoom" style="display:none" title="Reset Zoom" aria-label="Reset Zoom" data-i18n-title="resetZoom" data-i18n-aria="resetZoom">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg>
       </button>
 
       <!-- Screenshot Button -->
@@ -131,80 +115,73 @@
           <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
         </svg>
       </button>
+      <button class="btn btn-icon" id="btnHide" title="Hide controls" aria-label="Hide controls" data-i18n-title="hideControls" data-i18n-aria="hideControls">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+      </button>
     </div>
 
     <!-- Disconnected Message Overlay -->
-    <div id="overlayMessage" class="overlay-message">
-      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="2" y="3" width="20" height="14" rx="2"></rect>
-        <line x1="2" y1="20" x2="22" y2="20"></line>
+    <div id="frozenBadge" hidden data-i18n="frozen">Frozen</div>
+    <div id="overlayMessage" class="overlay-message" role="status" aria-live="polite">
+      <svg width="56" height="56" viewBox="0 0 512 512" aria-hidden="true">
+        <rect x="20" y="92" width="472" height="287" fill="none" stroke="currentColor" stroke-width="20"/>
+        <path fill="currentColor" d="M246 389h20v31h123v20H123v-20h123z"/>
       </svg>
       <h2 id="overlayTitle" data-i18n="connectingTitle">Connecting to Stream...</h2>
       <p id="overlayDesc" data-i18n="connectingDesc">Connecting directly to host over local network.</p>
+      <button id="retry" hidden class="btn btn-primary" data-i18n="retry">Reconnect</button>
+      <label id="autoConnectRow" hidden><input id="autoConnect" type="checkbox" checked /> <span data-i18n="autoConnect">Reconnect automatically every 5 seconds</span></label>
     </div>
 
     <!-- Audio Banner Alert -->
-    <div id="audioBanner" class="audio-banner">
+    <button id="audioBanner" class="audio-banner" type="button">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
-      <span data-i18n="audioBannerText">🔊 Stream has audio. Tap to Listen (Unmute)</span>
-    </div>
+      <span data-i18n="audioBannerText">Stream has audio. Tap to listen</span>
+    </button>
 
     <!-- PIN Authentication Modal -->
-    <div id="pinModal" class="pin-modal hidden">
+    <div id="pinModal" class="pin-modal hidden" role="dialog" aria-modal="true" aria-labelledby="pinTitle" aria-describedby="pinDesc">
       <div class="pin-card">
-        <h3 data-i18n="pinTitle">🔒 Private Session</h3>
-        <p data-i18n="pinDesc">This stream is password protected. Enter the PIN or password:</p>
-        <input id="pinInput" type="password" class="pin-input" dir="ltr" placeholder="••••" maxlength="32" autofocus />
-        <div id="pinError" style="color: var(--danger); font-size: 0.85rem; margin-top: 0.5rem; display: none;" data-i18n="pinErrorInvalid">Incorrect PIN code. Please try again.</div>
-        <button id="btnSubmitPin" class="btn btn-primary" style="width: 100%; margin-top: 0.75rem;" data-i18n="pinSubmit">Connect to Stream</button>
+        <svg class="dialog-symbol" aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/>
+        </svg>
+        <h3 id="pinTitle" data-i18n="pinTitle">Private Session</h3>
+        <p id="pinDesc" data-i18n="pinDesc">This stream is password protected. Enter the PIN or password:</p>
+        <input id="pinInput" type="password" class="pin-input" dir="ltr" placeholder="••••" maxlength="32" aria-labelledby="pinTitle" aria-describedby="pinDesc pinError" autocomplete="off" autocapitalize="none" spellcheck="false" />
+        <div id="pinError" role="alert" style="display: none;" data-i18n="pinErrorInvalid">Incorrect PIN code. Please try again.</div>
+        <button id="btnSubmitPin" class="btn btn-primary" data-i18n="pinSubmit">Connect to Stream</button>
       </div>
     </div>
 
     <!-- Audio Diagnostics and Speaker Test Modal -->
-    <div id="audioDiagModal" class="pin-modal hidden">
-      <div class="pin-card" style="max-width: 400px; text-align: start;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-          <h3 style="display: flex; align-items: center; gap: 0.5rem; font-size: 1.15rem; margin-bottom: 0;">
-            <span>🔊</span> <span data-i18n="audioDiagHeading">Audio Diagnostics</span>
-          </h3>
-          <button id="btnCloseAudioDiag" class="btn btn-icon" style="padding: 0.25rem 0.5rem;" title="Close" data-i18n-title="closeTitle" data-i18n-aria="closeTitle">✕</button>
-        </div>
-
-        <div style="background: var(--bg); border: 1px solid var(--surface-border); border-radius: 10px; padding: 0.9rem; margin-bottom: 1rem;">
-          <div style="font-weight: 600; font-size: 0.85rem; margin-bottom: 0.35rem; color: var(--text);" data-i18n="speakerTestHeading">Speaker and Sound Test</div>
-          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.75rem;" data-i18n="speakerTestDesc">Play a test chime to verify that audio is reaching your phone or device speakers.</p>
-          <button id="btnPlayChime" class="btn btn-primary" style="width: 100%; justify-content: center;" data-i18n="playTestChime">
-            🔔 Play Test Chime
+    <div id="audioDiagModal" class="pin-modal hidden" role="dialog" aria-modal="true" aria-labelledby="diagTitle">
+      <div class="pin-card audio-card">
+        <div class="dialog-heading">
+          <h3 id="diagTitle" data-i18n="diagnostics">Diagnostics</h3>
+          <button id="btnCloseAudioDiag" class="btn btn-icon" title="Close" data-i18n-title="closeTitle" data-i18n-aria="closeTitle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
           </button>
-          <div style="margin-top: 0.6rem; font-size: 0.75rem; color: var(--text-muted); line-height: 1.4;">
-            💡 <em data-i18n="iphoneSilentTip">Can't hear it on iPhone? Check the physical Silent switch on the side and turn up Media volume.</em>
-          </div>
         </div>
-
-        <div style="background: var(--bg); border: 1px solid var(--surface-border); border-radius: 10px; padding: 0.9rem; margin-bottom: 1.25rem;">
-          <div style="font-weight: 600; font-size: 0.85rem; margin-bottom: 0.5rem; color: var(--text);" data-i18n="incomingAudioHeading">Incoming Audio Stream</div>
-          <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.35rem;">
-            <span style="color: var(--text-muted);" data-i18n="statusLabel">Status:</span>
-            <span id="audioStreamStatus" style="font-weight: 600; color: var(--accent);" data-i18n="audioStatusWaiting">Waiting for stream...</span>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.35rem;">
-            <span style="color: var(--text-muted);" data-i18n="formatLabel">Format:</span>
-            <span id="audioFormatInfo" dir="ltr" style="font-weight: 600; color: var(--text);">48000 Hz, 16-bit</span>
-          </div>
-          <div style="margin-top: 0.6rem;">
-            <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem;">
-              <span data-i18n="inputSignalLabel">Input Signal Level:</span>
-              <span id="audioLevelPct" dir="ltr">0%</span>
-            </div>
-            <div style="height: 8px; background: var(--surface-border); border-radius: 4px; overflow: hidden;">
-              <div id="audioMeterBar" style="height: 100%; width: 0%; background: var(--success); transition: width 0.08s ease;"></div>
-            </div>
-          </div>
-        </div>
-
-        <button id="btnToggleAudioModal" class="btn" style="width: 100%; justify-content: center;" data-i18n="unmuteAudioBtn">
-          🔊 Unmute Audio
-        </button>
+        <section class="signal">
+          <h4 data-i18n="connectionHeading">Connection</h4>
+          <div><span data-i18n="resolutionLabel">Resolution:</span><strong id="resValue" dir="ltr">--</strong></div>
+          <div><span data-i18n="frameRateLabel">Frame rate:</span><strong id="fpsValue" dir="ltr">0 FPS</strong></div>
+          <div><span data-i18n="latencyLabel">Latency:</span><strong id="latencyValue" dir="ltr">-- ms</strong></div>
+        </section>
+        <section class="signal">
+          <h4 data-i18n="incomingAudioHeading">Incoming Audio Stream</h4>
+          <div><span data-i18n="statusLabel">Status</span><strong id="audioStreamStatus" data-i18n="audioStatusWaiting">Waiting for stream...</strong></div>
+          <div><span data-i18n="formatLabel">Format</span><strong id="audioFormatInfo" dir="ltr">48000 Hz, 16-bit</strong></div>
+          <div><span data-i18n="inputSignalLabel">Input Signal Level</span><strong id="audioLevelPct" dir="ltr">0%</strong></div>
+          <div class="meter"><div id="audioMeterBar"></div></div>
+        </section>
+        <button id="btnToggleAudioModal" class="btn btn-primary" data-i18n="unmuteAudioBtn">Unmute Audio</button>
+        <section class="speaker-test">
+          <h4 data-i18n="speakerTestHeading">Speaker and Sound Test</h4>
+          <p data-i18n="speakerTestDesc">Play a test chime to check your speakers.</p>
+          <button id="btnPlayChime" class="btn" data-i18n="playTestChime">Play Test Chime</button>
+          <small data-i18n="iphoneSilentTip">Check the Silent switch and media volume on your iPhone.</small>
+        </section>
       </div>
     </div>
   </main>

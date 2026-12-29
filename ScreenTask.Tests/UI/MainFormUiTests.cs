@@ -10,6 +10,8 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using ScreenTask;
 using ScreenTask.Core.Capture;
+using ScreenTask.Core.Audio;
+using ScreenTask.Core.Network;
 using ScreenTask.Localization;
 using ScreenTask.UI;
 using Xunit;
@@ -19,6 +21,150 @@ namespace ScreenTask.Tests.UI
     public class MainFormUiTests
     {
         [Fact]
+        public void DangerText_IsReadableInBothThemes()
+        {
+            static double Light(Color c)
+            {
+                static double Part(byte v) => v <= 10 ? v / 3294.6 : Math.Pow((v / 255.0 + 0.055) / 1.055, 2.4);
+                return 0.2126 * Part(c.R) + 0.7152 * Part(c.G) + 0.0722 * Part(c.B);
+            }
+            foreach (var palette in new[] { Palette.Light, Palette.Dark })
+            {
+                double a = Light(palette.Red), b = Light(palette.Paper);
+                Assert.True((Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05) >= 4.5);
+            }
+        }
+
+        [Theory]
+        [InlineData("en", false)]
+        [InlineData("ar", true)]
+        public void Dropdowns_UseThemeColorsWithVisualStyles(string culture, bool dark)
+        {
+            RunInStaWithCulture(culture, () =>
+            {
+                var settings = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.xml");
+                try
+                {
+                    Assert.True(Application.RenderWithVisualStyles);
+                    using var form = new frmMain { SuppressModalDialogsForTesting = true, CustomSettingsFilePath = settings };
+                    form.Show();
+                    if (dark) FindControl<Button>(form, "theme")!.PerformClick();
+                    FindControl<Button>(form, "configure")!.PerformClick();
+                    Application.DoEvents();
+                    foreach (var combo in new[] { form.comboScreens, form.comboAudioDevices, form.comboIPs })
+                    {
+                        Assert.True(combo.Visible);
+                        using var image = new Bitmap(combo.Width, combo.Height);
+                        combo.DrawToBitmap(image, new Rectangle(Point.Empty, combo.Size));
+                        var expected = (dark ? Palette.Dark : Palette.Light).Wash.ToArgb();
+                        Assert.Equal(expected, image.GetPixel(2, 2).ToArgb());
+                        Assert.Equal(expected, image.GetPixel(combo.Width - 3, combo.Height - 3).ToArgb());
+                    }
+                }
+                finally
+                {
+                    File.Delete(settings);
+                }
+            });
+        }
+
+        [Theory]
+        [InlineData("en")]
+        [InlineData("ar")]
+        [InlineData("de")]
+        public void BroadcastWorkspace_ActionsStayAccessibleAtMinimumSize(string culture)
+        {
+            RunInStaWithCulture(culture, () =>
+            {
+                var settings = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.xml");
+                try
+                {
+                    using var form = new frmMain { SuppressModalDialogsForTesting = true, CustomSettingsFilePath = settings };
+                    form.Show();
+                    form.Size = form.MinimumSize;
+                    Application.DoEvents();
+                    Button Action(string id) => Assert.IsAssignableFrom<Button>(FindControl<Button>(form, id));
+                    void Capture(string state)
+                    {
+                        if (Environment.GetEnvironmentVariable("SCREENTASK_UI_IMAGES") is not { } output) return;
+                        Directory.CreateDirectory(output);
+                        using var sample = new Bitmap(640, 360);
+                        using (var g = Graphics.FromImage(sample)) g.Clear(Color.CadetBlue);
+                        form.monitorPreview.UpdatePreview(sample);
+                        using var bitmap = new Bitmap(form.Width, form.Height);
+                        form.DrawToBitmap(bitmap, new Rectangle(Point.Empty, form.Size));
+                        bitmap.Save(Path.Combine(output, $"{culture}-{state}.png"));
+                    }
+                    Assert.True(form.btnStartServer.Visible);
+                    Assert.False(form.picPairingQr.Visible);
+                    Assert.False(form.comboIPs.Visible);
+                    Assert.False(form.btnFreeze.Enabled);
+                    Assert.False(form.CurrentSettings.DarkMode);
+                    Assert.False(form.tabControlMain.TabStop);
+                    var pin = Assert.IsType<Label>(FindControl<Label>(form, "sessionPin"));
+                    Assert.False(pin.Visible);
+                    Assert.False(Action("privacy").Visible);
+                    Capture("ready");
+                    Action("theme").PerformClick();
+                    Assert.True(form.CurrentSettings.DarkMode);
+                    Action("configure").PerformClick();
+                    Assert.True(form.comboIPs.Visible);
+                    Assert.IsType<WorkspaceCombo>(form.comboIPs);
+                    Assert.True(form.comboAudioDevices.Visible);
+                    Assert.False(form.picPairingQr.Visible);
+                    Assert.Equal(LocalizationService.Get(StringKeys.ShareHome), Action("configure").AccessibleName);
+                    Assert.Equal("\uE80F", Assert.IsType<Tile>(Action("configure")).Glyph);
+                    Capture("options");
+                    Assert.True(form.numPort.Visible);
+                    Assert.False(form.txtPassword.Visible);
+                    var adapter = form.comboIPs.Text;
+                    if (adapter.Contains("127.0.0.1"))
+                        Assert.Equal(LocalizationService.Get(StringKeys.ShareLoopback), ActionLabel("accessHint").Text);
+                    else if (!string.IsNullOrEmpty(adapter))
+                        Assert.Equal(LocalizationService.Get(StringKeys.StudioPublic), ActionLabel("accessHint").Text);
+                    Label ActionLabel(string id) => Assert.IsType<Label>(FindControl<Label>(form, id));
+                    form.cbPrivate.Checked = true;
+                    Assert.NotEmpty(form.txtPassword.Text);
+                    Action("configure").PerformClick();
+                    Assert.Equal(LocalizationService.Get(StringKeys.StudioShare), Action("configure").AccessibleName);
+                    Assert.False(Action("privacy").Visible);
+                    Assert.False(pin.Visible);
+                    Capture("private");
+                    Action("viewerCount").PerformClick();
+                    Assert.Equal(1, form.SelectedTabIndex);
+                    form.SelectTab(0);
+                    Action("settings").PerformClick();
+                    Assert.Equal(2, form.SelectedTabIndex);
+                    var tabs = form.tabControlMain;
+                    Assert.False(tabs.TabStop);
+                    Assert.False(form.MainMenuStrip!.Visible);
+                    Assert.False(form.StatusStrip.Visible);
+                    Assert.True(form.btnStartServer.Visible);
+                    Capture("settings");
+                    foreach (string section in new[] { "Appearance", "Video", "Audio", "Network", "Access", "Diagnostics", "About", "General" })
+                    {
+                        Action("nav" + section).PerformClick();
+                        Assert.True(FindControl<WorkspaceSection>(form, "section" + section)!.Visible);
+                        if (section == "Audio") Capture("audio");
+                    }
+                    Action("configure").PerformClick();
+                    Assert.Equal(0, form.SelectedTabIndex);
+                    foreach (var control in new Control[] { form.btnStartServer, form.btnFreeze, FindControl<Label>(form, "localPreviewHint")!, Action("menu") })
+                    {
+                        Assert.True(control.Visible, control.Name);
+                        Assert.True(form.ClientRectangle.Contains(form.RectangleToClient(
+                            control.RectangleToScreen(control.ClientRectangle))), control.Name);
+                    }
+                    form.Close();
+                }
+                finally
+                {
+                    File.Delete(settings);
+                }
+            });
+        }
+
+        [Fact]
         public void MainForm_InitializesWithCompact3TabNativeLayout()
         {
             RunInSta(() =>
@@ -26,7 +172,7 @@ namespace ScreenTask.Tests.UI
                 using var form = new frmMain();
 
                 Assert.NotNull(form);
-                Assert.Contains("ScreenTask 2.3", form.Text);
+                Assert.Contains("ScreenTask 3.0", form.Text);
                 Assert.True(form.ClientSize.Width >= 750, $"Expected ClientSize.Width >= 750, got {form.ClientSize.Width}");
                 Assert.True(form.ClientSize.Height >= 550, $"Expected ClientSize.Height >= 550, got {form.ClientSize.Height}");
                 Assert.True(form.MinimumSize.Width >= 700, $"Expected MinimumSize.Width >= 700, got {form.MinimumSize.Width}");
@@ -36,7 +182,7 @@ namespace ScreenTask.Tests.UI
 
                 // Audio must default to muted / opt-in for presenter
                 Assert.False(form.cbAudio.Checked);
-                Assert.False(form.comboAudioDevices.Enabled);
+                Assert.True(form.comboAudioDevices.Enabled);
                 Assert.False(form.pbAudioMeter.Enabled);
                 Assert.Contains("Unmute", form.btnQuickMute.Text);
                 Assert.Contains("Audio: Off", form.StatusLabelAudio.Text);
@@ -64,7 +210,7 @@ namespace ScreenTask.Tests.UI
 
                 var txtURL = FindControl<TextBox>(form, "txtURL");
                 Assert.NotNull(txtURL);
-                Assert.StartsWith("http://", txtURL.Text);
+                Assert.Empty(txtURL.Text);
 
                 var qualitySlider = FindControl<TrackBar>(form, "qualitySlider");
                 Assert.NotNull(qualitySlider);
@@ -78,6 +224,7 @@ namespace ScreenTask.Tests.UI
                 Assert.NotNull(btnRefreshIPs);
                 Assert.NotNull(btnRefreshAudio);
 
+                FindControl<Button>(form, "configure")!.PerformClick();
                 btnRefreshScreens.PerformClick();
                 btnRefreshIPs.PerformClick();
                 btnRefreshAudio.PerformClick();
@@ -124,8 +271,8 @@ namespace ScreenTask.Tests.UI
                     Assert.NotNull(form.comboIPs.SelectedItem);
                     Assert.Contains("All adapters", form.comboIPs.SelectedItem!.ToString());
                     Assert.Contains("0.0.0.0", form.comboIPs.SelectedItem.ToString());
-                    Assert.StartsWith("http://", form.txtURL.Text);
-                    Assert.DoesNotContain("0.0.0.0", form.txtURL.Text);
+                    Assert.Empty(form.txtURL.Text);
+                    Assert.False(form.btnLaunch.Enabled);
                 }
                 finally
                 {
@@ -170,16 +317,289 @@ namespace ScreenTask.Tests.UI
         }
 
         [Fact]
-        public void MainForm_InlinePairingQr_InitializesWithValidImageOnBroadcastTab()
+        public void Settings_FieldLayoutChangesInvalidateThePreviousOutline()
+        {
+            RunInSta(() =>
+            {
+                using var panel = new Panel { Size = new Size(300, 100) };
+                var field = new NumericUpDown { Location = new Point(10, 10) };
+                panel.Controls.Add(field);
+                panel.CreateControl();
+                WorkspaceStyle.Apply(panel, Palette.Dark);
+                Assert.Equal(Palette.Dark.Wash, field.BackColor);
+
+                bool repainted = false;
+                panel.Invalidated += (_, e) => repainted |= e.InvalidRect.Contains(panel.ClientRectangle);
+                void Check(Action change)
+                {
+                    repainted = false;
+                    change();
+                    Assert.True(repainted);
+                }
+
+                Check(() => field.Left += 30);
+                Check(() => field.Width -= 20);
+                Check(() => field.Hide());
+                Check(() => field.Show());
+                Check(() => panel.Width += 10);
+            });
+        }
+
+        [Fact]
+        public void Settings_FieldsHaveVisibleBordersAcrossThemeChanges()
+        {
+            RunInSta(() =>
+            {
+                var settings = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.xml");
+                using var form = new frmMain { SuppressModalDialogsForTesting = true, CustomSettingsFilePath = settings };
+                form.Disposed += (_, _) => File.Delete(settings);
+                form.Show();
+                void CheckBorder(Control field)
+                {
+                    var parent = field.Parent!;
+                    using var image = new Bitmap(parent.Width, parent.Height);
+                    parent.DrawToBitmap(image, parent.ClientRectangle);
+                    var edge = image.GetPixel(field.Left + field.Width / 2, field.Top - 1);
+                    Assert.Equal((field.ContainsFocus ? form.WorkspacePalette.Action : form.WorkspacePalette.Outline).ToArgb(), edge.ToArgb());
+                    Assert.NotEqual(parent.BackColor.ToArgb(), edge.ToArgb());
+                }
+
+                for (int i = 0; i < 2; i++)
+                {
+                    FindControl<Button>(form, "configure")!.PerformClick();
+                    CheckBorder(form.comboIPs);
+                    CheckBorder(form.numPort);
+                    form.cbPrivate.Checked = true;
+                    CheckBorder(form.txtPassword);
+                    FindControl<Button>(form, "configure")!.PerformClick();
+                    form.SelectTab(2);
+                    FindControl<Button>(form, "navGeneral")!.PerformClick();
+                    CheckBorder(form.comboLanguage);
+                    FindControl<Button>(form, "navVideo")!.PerformClick();
+                    CheckBorder(form.comboFps);
+                    FindControl<Button>(form, "navAudio")!.PerformClick();
+                    CheckBorder(form.comboAudioDevices);
+                    form.SelectTab(0);
+                    FindControl<Button>(form, "theme")!.PerformClick();
+                }
+            });
+        }
+
+        [Fact]
+        public void MainForm_InvitationsOnlyAvailableWhileSharing()
         {
             RunInSta(() =>
             {
                 using var form = new frmMain();
                 form.Show();
 
-                Assert.NotNull(form.picPairingQr);
-                Assert.NotNull(form.picPairingQr.Image);
-                Assert.True(form.picPairingQr.Image.Width > 50);
+                void CheckIdle()
+                {
+                    Assert.False(FindControl<Button>(form, "privacy")!.Visible);
+                    Assert.False(FindControl<Label>(form, "sessionPin")!.Visible);
+                    Assert.False(form.monitorPreview.LiveBadgeLabel.Visible);
+                    Assert.Null(form.picPairingQr.Image);
+                    Assert.False(form.picPairingQr.Visible);
+                    Assert.False(form.btnCopyUrl.Enabled);
+                    Assert.False(form.btnLaunch.Visible);
+                    Assert.False(form.menuFileOpenBrowser.Enabled);
+                    Assert.False(form.menuFileCopyLink.Enabled);
+                    Assert.Empty(form.txtURL.Text);
+                }
+                CheckIdle();
+                Task.Run(() => form.WebServer.StartAsync("127.0.0.1", 0)).GetAwaiter().GetResult();
+                form.SyncPairingInfo();
+                Assert.Equal(form.WebServer.ServerUrl, form.txtURL.Text);
+                Assert.False(form.picPairingQr.Visible);
+                Assert.Null(form.picPairingQr.Image);
+                Assert.True(form.menuFileOpenBrowser.Enabled);
+                Assert.True(form.btnCopyUrl.Enabled);
+                Assert.True(form.monitorPreview.LiveBadgeLabel.Visible);
+                Assert.True(form.monitorPreview.LiveBadgeLabel.BackColor.R > 150);
+                var privacy = FindControl<Button>(form, "privacy")!;
+                Assert.True(privacy.Visible);
+                privacy.PerformClick();
+                Assert.False(form.cbPrivate.Checked);
+                Assert.True(form.cbPrivate.Visible);
+                form.cbPrivate.Checked = true;
+                form.SelectTab(0);
+                Assert.True(form.cbPrivate.Checked);
+                form.txtPassword.Text = "9374";
+                Assert.True(FindControl<Label>(form, "sessionPin")!.Visible);
+                form.txtPassword.Clear();
+                Assert.True(form.WebServer.RequirePin);
+                Assert.Equal("9374", form.WebServer.PinCode);
+                form.cbPrivate.Checked = false;
+                Task.Run(() => form.WebServer.StopAsync()).GetAwaiter().GetResult();
+                form.SyncPairingInfo();
+                CheckIdle();
+            });
+        }
+
+        private sealed class MovingSource : ICaptureSource
+        {
+            public string Id => "local";
+            public string DisplayName => Id;
+            public Rectangle Bounds => new(0, 0, 64, 64);
+            public bool IsValid => true;
+            private int frames;
+            public Bitmap CaptureFrame(bool cursor)
+            {
+                var frame = new Bitmap(64, 64);
+                using var graphics = Graphics.FromImage(frame);
+                graphics.Clear(Color.FromArgb(Interlocked.Increment(ref frames) % 255, 0, 0));
+                return frame;
+            }
+            public void Dispose() { }
+        }
+
+        [Fact]
+        public void ViewerRow_MutesAndDisconnectsOnlyItsOwnSession()
+        {
+            RunInSta(() =>
+            {
+                var settings = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.xml");
+                using var source = new MovingSource();
+                using var form = new frmMain { SuppressModalDialogsForTesting = true, CustomSettingsFilePath = settings };
+                using var first = new System.Net.WebSockets.ClientWebSocket();
+                using var second = new System.Net.WebSockets.ClientWebSocket();
+                void Until(Func<bool> ready)
+                {
+                    var stop = DateTime.UtcNow.AddSeconds(8);
+                    while (!ready())
+                    {
+                        Assert.True(DateTime.UtcNow < stop, "Timed out waiting for the viewer state.");
+                        Application.DoEvents();
+                        Thread.Sleep(5);
+                    }
+                }
+                Button Row(string name) => form.Controls.Find(name, true).OfType<Button>().First();
+                try
+                {
+                    form.Show();
+                    // Use generated frames on loopback. Never expose the developer's desktop.
+                    form.CaptureEngine.SetSource(source);
+                    var server = form.WebServer;
+                    var start = server.StartAsync("127.0.0.1", 0);
+                    Until(() => start.IsCompleted);
+                    form.SelectTab(1);
+                    Assert.Empty(form.Controls.Find("viewerRow", true));
+                    Assert.True(FindControl<Button>(form, "emptyAction")!.Visible);
+                    foreach (var socket in new[] { first, second })
+                    {
+                        var connect = socket.ConnectAsync(new Uri($"ws://127.0.0.1:{server.Port}/stream/ws"), CancellationToken.None);
+                        Until(() => connect.IsCompleted);
+                    }
+                    Until(() => form.Controls.Find("viewerRow", true).Length == 2);
+                    Row("muteViewer").PerformClick();
+                    Assert.Single(form.Broadcaster.ConnectedSessions, session => session.IsAudioMuted);
+                    Assert.Equal(LocalizationService.Get(StringKeys.BtnUnmuteAudio), Row("muteViewer").Text);
+                    Row("disconnectViewer").PerformClick();
+                    Until(() => form.Controls.Find("viewerRow", true).Length == 1);
+                    Assert.False(Assert.Single(form.Broadcaster.ConnectedSessions).IsAudioMuted);
+                    // A normal exit must tell the remaining viewer that sharing ended.
+                    var remaining = new[] { first, second }.Select(socket => Task.Run(async () =>
+                    {
+                        var buffer = new byte[1 << 16];
+                        while ((await socket.ReceiveAsync(buffer, CancellationToken.None)).MessageType !=
+                            System.Net.WebSockets.WebSocketMessageType.Close) { }
+                        return socket.CloseStatusDescription;
+                    })).ToArray();
+                    var exit = form.PerformGracefulShutdownAsync();
+                    Until(() => exit.IsCompleted && remaining.All(task => task.IsCompleted));
+                    Assert.True(remaining.Count(task => task.IsCompletedSuccessfully && task.Result == "Sharing ended") == 1,
+                        string.Join(" | ", remaining.Select(task => task.Exception?.ToString() ?? task.Result)));
+                }
+                finally
+                {
+                    File.Delete(settings);
+                }
+            });
+        }
+
+        [Fact]
+        public void Picker_FilterHidesSelectionAndRequiresExplicitReselection()
+        {
+            RunInSta(() =>
+            {
+                using var source = new MovingSource();
+                using var picker = new SourceSelectionForm([source], source);
+                picker.Show();
+                var search = FindControl<TextBox>(picker, "windowSearch")!;
+                Assert.True(picker.btnSelect.Enabled);
+                search.Text = "missing";
+                Assert.False(picker.btnSelect.Enabled);
+                Assert.Null(picker.SelectedSource);
+                search.Clear();
+                Assert.False(picker.btnSelect.Enabled);
+                var card = Assert.Single(picker.WindowCards);
+                card.PerformClick();
+                Assert.Same(source, picker.SelectedSource);
+                picker.Close();
+            });
+        }
+
+        [Fact]
+        public void LocalPreview_RefreshesWithoutSharing()
+        {
+            RunInSta(() =>
+            {
+                using var form = new frmMain();
+                form.Show();
+                form.CaptureEngine.SetSource(new MovingSource());
+                var stop = DateTime.UtcNow.AddSeconds(3);
+                while (DateTime.UtcNow < stop)
+                {
+                    Application.DoEvents();
+                    if (form.monitorPreview.PreviewBox.Image is Bitmap { Width: 64 } image && image.GetPixel(0, 0).R >= 2) break;
+                    Thread.Sleep(10);
+                }
+                var shown = Assert.IsType<Bitmap>(form.monitorPreview.PreviewBox.Image);
+                Assert.Equal(64, shown.Width);
+                Assert.True(shown.GetPixel(0, 0).R >= 2);
+                Assert.False(form.CaptureEngine.IsRunning);
+                Assert.False(form.WebServer.IsRunning);
+                Assert.False(form.CaptureEngine.AudioService.IsRunning);
+            });
+        }
+
+        [Fact]
+        public void MicTest_UsesIndependentInputWhenStreamingAudioIsOff()
+        {
+            RunInSta(() =>
+            {
+                using var form = new frmMain();
+                form.Show();
+                form.SelectTab(2);
+                FindControl<Button>(form, "navAudio")!.PerformClick();
+                Assert.Equal(["comboAudioDevices"], FindControl<WorkspaceSection>(form, "sectionAudio")!.Controls.OfType<ComboBox>().Select(c => c.Name));
+                void Pick(AudioDeviceDescriptor device)
+                {
+                    form._audioDevices.Add(device);
+                    form.comboAudioDevices.Items.Add(device.Name);
+                    form.comboAudioDevices.SelectedIndex = form._audioDevices.Count - 1;
+                }
+                var testInput = new AudioDeviceDescriptor("test", "Test input", true, null);
+                Pick(testInput);
+                Assert.Equal(LocalizationService.Get(StringKeys.TestInput), form.lblAudioDiagInfo.Text);
+                AudioDeviceDescriptor? used = null;
+                form.RunMicTest = (input, tick, level, _) =>
+                {
+                    used = input;
+                    tick(3);
+                    level(0.50f);
+                    Assert.Equal(50, FindControl<ProgressBar>(form, "testLevel")!.Value);
+                    tick(0);
+                    return Task.CompletedTask;
+                };
+                form.btnTestMic.PerformClick();
+                Assert.Same(testInput, used);
+                Assert.True(form.btnTestMic.Enabled);
+                Assert.False(form.cbAudio.Checked);
+                Assert.False(form.CaptureEngine.AudioService.IsRunning);
+                Pick(new AudioDeviceDescriptor("speaker", "Test output", false, null));
+                Assert.False(form.btnTestMic.Enabled);
+                Assert.Equal(LocalizationService.Get(StringKeys.StudioPickMic), form.lblAudioDiagInfo.Text);
             });
         }
 
@@ -206,7 +626,7 @@ namespace ScreenTask.Tests.UI
                 Assert.NotNull(btnQuickMute);
 
                 cbAudio.Checked = false;
-                Assert.False(comboAudioDevices.Enabled);
+                Assert.True(comboAudioDevices.Enabled);
                 Assert.False(pbAudioMeter.Enabled);
                 Assert.Contains("Unmute", btnQuickMute.Text);
 
@@ -281,10 +701,8 @@ namespace ScreenTask.Tests.UI
                 Assert.False(form.btnMuteSelectedViewer.Enabled);
                 Assert.False(form.btnKickSelectedViewer.Enabled);
 
-                // Announcement with 0 clients
-                form.txtAnnouncement.Text = "Attention viewers!";
-                form.btnSendAnnouncement.PerformClick();
-                Assert.Contains("No viewers connected", form.lblAnnouncementStatus.Text);
+                Assert.False(form.btnSendAnnouncement.Visible);
+                Assert.True(FindControl<Button>(form, "emptyAction")!.Visible);
 
                 // Connect simulated live client session
                 using var dummyWs = new DummyWebSocket();
@@ -314,6 +732,9 @@ namespace ScreenTask.Tests.UI
                 form.RefreshViewerList();
                 Assert.Equal("Touch Zoom 2.0x", form.lvViewers.Items[0].SubItems[3].Text);
 
+                Assert.True(form.btnSendAnnouncement.Visible);
+                Assert.True(FindControl<Button>(form, "muteViewer")!.Visible);
+                FindControl<Button>(form, "viewerDetails")!.PerformClick();
                 // Toggle mute on selected viewer
                 form.btnMuteSelectedViewer.PerformClick();
                 Assert.Equal("Muted", form.lvViewers.Items[0].SubItems[6].Text);
@@ -372,6 +793,7 @@ namespace ScreenTask.Tests.UI
                 Assert.NotNull(btnGenPin);
 
                 cbPrivate.Checked = true;
+                FindControl<Button>(form, "configure")!.PerformClick();
                 btnGenPin.PerformClick();
                 Assert.False(string.IsNullOrWhiteSpace(txtPassword.Text));
                 Assert.True(int.TryParse(txtPassword.Text, out int pinNum));
@@ -427,13 +849,68 @@ namespace ScreenTask.Tests.UI
             });
         }
 
+        [Theory]
+        [InlineData("en", true)]
+        [InlineData("ar", true)]
+        [InlineData("de", false)]
+        public void WorkspaceDialogs_KeepThemeAndSafeDefaults(string culture, bool dark)
+        {
+            RunInStaWithCulture(culture, () =>
+            {
+                using var host = new frmMain { SuppressModalDialogsForTesting = true };
+                host.Show();
+                if (dark) FindControl<Button>(host, "theme")!.PerformClick();
+                var palette = host.WorkspacePalette;
+                void Check(Form dialog, string name)
+                {
+                    dialog.Show(host);
+                    Assert.Equal(palette.Paper, dialog.BackColor);
+                    Assert.Equal(host.RightToLeftLayout, dialog.RightToLeftLayout);
+                    if (Environment.GetEnvironmentVariable("SCREENTASK_UI_IMAGES") is not { } output) return;
+                    Directory.CreateDirectory(output);
+                    using var bitmap = new Bitmap(dialog.Width, dialog.Height);
+                    dialog.DrawToBitmap(bitmap, new Rectangle(Point.Empty, dialog.Size));
+                    bitmap.Save(Path.Combine(output, $"{culture}-{name}.png"));
+                }
+
+                using var picker = new SourceSelectionForm(Array.Empty<ICaptureSource>());
+                Check(picker, "picker");
+                Assert.False(picker.btnSelect.Enabled);
+                Assert.Equal(Style.Primary, Assert.IsType<Tile>(picker.btnSelect).Kind);
+                picker.Close();
+
+                using var feedback = new FeedbackForm();
+                Check(feedback, "feedback");
+                var template = feedback.txtDetails.Text;
+                feedback.cbIncludeDiagnostics.Checked = false;
+                Assert.False(feedback.txtDiagnostics.Visible);
+                var toggle = feedback.cbIncludeDiagnostics;
+                Assert.True(toggle.Parent!.ClientRectangle.Contains(toggle.Bounds));
+                feedback.cbIncludeDiagnostics.Checked = true;
+                Assert.True(feedback.txtDiagnostics.Visible);
+                Assert.Equal(template, feedback.txtDetails.Text);
+                feedback.Close();
+
+                using var confirm = new WorkspacePrompt(LocalizationService.Get(StringKeys.DialogExitConfirmMsg),
+                    LocalizationService.Get(StringKeys.DialogExitConfirmTitle), MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question, MessageBoxDefaultButton.Button2, palette);
+                Check(confirm, "exit");
+                Assert.Same(confirm.CancelButton, confirm.AcceptButton);
+                Assert.Same(confirm.CancelButton, confirm.ActiveControl);
+                var message = FindControl<TextBox>(confirm, "message")!;
+                Assert.Equal(LocalizationService.Get(StringKeys.DialogExitConfirmMsg).ReplaceLineEndings("\r\n"), message.Text);
+                Assert.Equal(DialogResult.No, confirm.AcceptButton!.DialogResult);
+                confirm.Close();
+            });
+        }
+
         [Fact]
         public void SourceSelectionForm_VisualSourcePickerDialog_DisplaysTabsAndCards()
         {
             RunInSta(() =>
             {
                 var sources = new ICaptureSource[] { new ScreenCaptureSource(0) };
-                using var picker = new SourceSelectionForm(sources, sources[0], true);
+                using var picker = new SourceSelectionForm(sources, sources[0]);
                 picker.Show();
 
                 Assert.NotNull(picker.tabControlSources);
@@ -452,6 +929,13 @@ namespace ScreenTask.Tests.UI
                 using var dummyThumb = new Bitmap(180, 100);
                 firstDisplayCard.UpdateThumbnail(dummyThumb);
                 Assert.NotNull(firstDisplayCard.picThumbnail.Image);
+
+                picker.tabControlSources.SelectedTab = picker.tabWindows;
+                Assert.Null(picker.SelectedSource);
+                Assert.False(picker.btnSelect.Enabled);
+                picker.btnRefresh.PerformClick();
+                Assert.Null(picker.SelectedSource);
+                Assert.False(picker.btnSelect.Enabled);
             });
         }
 
@@ -505,7 +989,7 @@ namespace ScreenTask.Tests.UI
                 Assert.NotNull(copyLink);
                 Assert.NotNull(openBrowser);
                 Assert.NotNull(exitItem);
-                Assert.Contains("Start Broadcast", toggleBroadcast!.Text);
+                Assert.Contains("Start sharing", toggleBroadcast!.Text);
                 Assert.Equal(Keys.Control | Keys.B, toggleBroadcast.ShortcutKeys);
 
                 // View menu – 3 tabs
@@ -579,7 +1063,8 @@ namespace ScreenTask.Tests.UI
                     using (var form2 = new frmMain())
                     {
                         form2.CustomSettingsFilePath = tempSettingsFile;
-                        form2.Show();
+                        // Verify persistence without starting a server on the user's preferred adapter.
+                        form2.LoadSettings();
 
                         Assert.False(form2.cbCloseToTray.Checked);
                         Assert.Equal(9191, (int)form2.numPort.Value);
@@ -628,6 +1113,12 @@ namespace ScreenTask.Tests.UI
 
                 Assert.True(form.WebServer.IsRunning, "Web server should be running after start broadcast.");
                 Assert.True(form.CaptureEngine.IsRunning, "Capture engine should be running after start broadcast.");
+
+                Assert.True(form.btnFreeze.Enabled);
+                form.btnFreeze.PerformClick();
+                Assert.True(form.CaptureEngine.IsFrozen);
+                form.btnFreeze.PerformClick();
+                Assert.False(form.CaptureEngine.IsFrozen);
 
                 var shutdownTask = form.PerformGracefulShutdownAsync();
                 bool completed = shutdownTask.Wait(TimeSpan.FromSeconds(5));
@@ -711,7 +1202,7 @@ namespace ScreenTask.Tests.UI
                 Assert.Contains("Report Bug", mainForm.btnReportIssue.Text);
 
                 var snapshot = mainForm.BuildFeedbackDiagnosticsSnapshot();
-                Assert.Equal("2.3.0", snapshot.AppVersion);
+                Assert.Equal("3.0.0", snapshot.AppVersion);
                 Assert.False(snapshot.IsAudioEnabled);
                 Assert.Contains("Sample diagnostic log entry", snapshot.RecentLogLines);
 
@@ -720,9 +1211,11 @@ namespace ScreenTask.Tests.UI
 
                 Assert.True(feedbackForm.rbBugReport.Checked);
                 Assert.False(feedbackForm.rbFeatureRequest.Checked);
-                Assert.True(feedbackForm.cbIncludeDiagnostics.Checked);
-                Assert.Contains("## Bug Description", feedbackForm.txtDetails.Text);
-                Assert.Contains("ScreenTask Version: 2.3.0", feedbackForm.txtDiagnostics.Text);
+                Assert.False(feedbackForm.cbIncludeDiagnostics.Checked);
+                Assert.DoesNotContain("Sample diagnostic log entry", feedbackForm.BuildFullReportText());
+                feedbackForm.cbIncludeDiagnostics.Checked = true;
+                feedbackForm.txtDetails.Text = "Audio stops after one minute.";
+                Assert.Contains("ScreenTask Version: 3.0.0", feedbackForm.txtDiagnostics.Text);
                 Assert.Contains("Sample diagnostic log entry", feedbackForm.txtDiagnostics.Text);
 
                 feedbackForm.txtTitle.Text = "Audio stutters on second monitor";
@@ -735,15 +1228,22 @@ namespace ScreenTask.Tests.UI
                 Assert.StartsWith("mailto:support@eslamx.com?subject=", mailtoUri);
                 Assert.Contains(Uri.EscapeDataString("Audio stutters on second monitor"), mailtoUri);
 
-                // Switch to Feature Request mode (unmodified template should auto-switch)
+                // Preserve the report when changing its type.
                 feedbackForm.rbFeatureRequest.Checked = true;
-                Assert.Contains("## Problem or Use Case", feedbackForm.txtDetails.Text);
+                Assert.Equal("Audio stops after one minute.", feedbackForm.txtDetails.Text);
                 string featureGhUrl = feedbackForm.BuildGitHubIssueUrl();
                 Assert.Contains("labels=enhancement", featureGhUrl);
 
-                // Copy report to clipboard
+                // Exercise both paths without replacing the user's clipboard.
+                string copied = "";
+                feedbackForm.CopyText = text => copied = text;
                 feedbackForm.btnCopyMessage.PerformClick();
                 Assert.Contains("Copied full report", feedbackForm.lblStatus.Text);
+                Assert.Contains(feedbackForm.txtDetails.Text.Trim(), copied);
+                Assert.Contains("Sample diagnostic log entry", copied);
+                feedbackForm.CopyText = _ => throw new System.Runtime.InteropServices.ExternalException();
+                feedbackForm.btnCopyMessage.PerformClick();
+                Assert.Equal(LocalizationService.Get(StringKeys.FeedbackStatusCopyFail), feedbackForm.lblStatus.Text);
             });
         }
 
@@ -760,6 +1260,140 @@ namespace ScreenTask.Tests.UI
                 Assert.Contains("Unhandled InvalidOperationException: Simulated capture pipeline crash", crashDialog.txtTitle.Text);
                 Assert.Contains("Unhandled Exception Details:", crashDialog.txtDiagnostics.Text);
                 Assert.Contains("Simulated capture pipeline crash", crashDialog.txtDiagnostics.Text);
+            });
+        }
+
+        private sealed class FakeGitHub(Func<Uri, HttpResponseMessage> answer) : HttpMessageHandler
+        {
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token) =>
+                Task.FromResult(answer(request.RequestUri!));
+        }
+
+        private static HttpResponseMessage Redirect(string target)
+        {
+            var response = new HttpResponseMessage(System.Net.HttpStatusCode.Found);
+            response.Headers.Location = new Uri(target, UriKind.RelativeOrAbsolute);
+            return response;
+        }
+
+        [Theory]
+        [InlineData("v2.3", false)]
+        [InlineData("v" + ScreenTask.Constants.AppVersion, false)]
+        [InlineData("v3.0.1", true)]
+        [InlineData("v3.10", true)]
+        public void UpdateCheck_FindsOnlyNewerReleases(string tag, bool newer)
+        {
+            RunInSta(() =>
+            {
+                using var form = new frmMain();
+                form.Releases = new ReleaseCheck(new FakeGitHub(address => Redirect(
+                    address.AbsolutePath.EndsWith("/latest") && !address.AbsolutePath.StartsWith("/new/")
+                        ? "https://github.com/new/name/releases/latest" : $"/new/name/releases/tag/{tag}")));
+                var update = form.FindUpdateAsync().GetAwaiter().GetResult();
+                Assert.Equal(newer, update != null);
+                if (newer) Assert.Equal($"https://github.com/new/name/releases/tag/{tag}", update!.Value.Page.AbsoluteUri);
+            });
+        }
+
+        [Theory]
+        [InlineData("https://github.com/EslaMx7/ScreenTask/releases/tag/v9.1", true)]
+        [InlineData("https://example.com/releases/tag/v9.1", false)]
+        public async Task UpdateCheck_UsesTheApiWhenTheLinkChanges(string page, bool trusted)
+        {
+            // The link answers with a page instead of a redirect. The API moves once, as it does for a renamed repository.
+            using var check = new ReleaseCheck(new FakeGitHub(address => address.Host == "github.com"
+                ? new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+                : address.AbsolutePath.StartsWith("/repositories/")
+                    ? new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent($$"""{"tag_name":"v9.1","html_url":"{{page}}"}""") }
+                    : Redirect("https://api.github.com/repositories/1/releases/latest")));
+            if (trusted) Assert.Equal(("v9.1", new Uri(page)), await check.GetLatestAsync());
+            else await Assert.ThrowsAsync<HttpRequestException>(() => check.GetLatestAsync());
+        }
+
+        [Fact]
+        public async Task UpdateCheck_ReportsFailuresAndForeignLinks()
+        {
+            using var blocked = new ReleaseCheck(new FakeGitHub(_ => new HttpResponseMessage(System.Net.HttpStatusCode.Forbidden)));
+            Assert.Contains("403", (await Assert.ThrowsAsync<HttpRequestException>(() => blocked.GetLatestAsync())).Message);
+            using var foreign = new ReleaseCheck(new FakeGitHub(_ => Redirect("https://example.com/releases/tag/v99.0")));
+            await Assert.ThrowsAsync<HttpRequestException>(() => foreign.GetLatestAsync());
+            using var loop = new ReleaseCheck(new FakeGitHub(address => Redirect(address.AbsoluteUri)));
+            await Assert.ThrowsAsync<HttpRequestException>(() => loop.GetLatestAsync());
+        }
+
+        [Fact]
+        public void AppVersion_MatchesTheBuiltAssembly()
+        {
+            Assert.True(frmMain.TryParseNormalizedVersion(ScreenTask.Constants.AppVersion, out var shown));
+            Assert.True(frmMain.TryParseNormalizedVersion(typeof(frmMain).Assembly.GetName().Version!.ToString(), out var built));
+            Assert.Equal(built, shown);
+        }
+
+        [Fact]
+        public void ThemeCards_SelectOneThemeAndFollowTheHeaderButton()
+        {
+            RunInSta(() =>
+            {
+                using var form = new frmMain();
+                form.Show();
+                FindControl<Button>(form, "settings")!.PerformClick();
+                FindControl<Button>(form, "navAppearance")!.PerformClick();
+                var light = FindControl<ThemeCard>(form, "themeLight")!;
+                var dark = FindControl<ThemeCard>(form, "themeDark")!;
+                void Check(bool expected)
+                {
+                    Assert.Equal(expected, form.CurrentSettings.DarkMode);
+                    Assert.Equal(expected, dark.Checked);
+                    Assert.Equal(!expected, light.Checked);
+                }
+                Assert.True(light.Visible && dark.Visible);
+                Check(false);
+                dark.PerformClick();
+                Check(true);
+                dark.PerformClick();
+                Check(true);
+                light.PerformClick();
+                Check(false);
+                FindControl<Button>(form, "theme")!.PerformClick();
+                Check(true);
+            });
+        }
+
+        [Theory]
+        [InlineData("en")]
+        [InlineData("ar")]
+        [InlineData("de")]
+        [InlineData("es")]
+        [InlineData("fr")]
+        [InlineData("zh-Hans")]
+        [InlineData("zh-Hant")]
+        public void OpenLink_FitsBesideCopyLinkAtMinimumSize(string culture)
+        {
+            RunInStaWithCulture(culture, () =>
+            {
+                using var form = new frmMain();
+                form.Show();
+                form.Size = form.MinimumSize;
+                Task.Run(() => form.WebServer.StartAsync("127.0.0.1", 0)).GetAwaiter().GetResult();
+                form.SyncPairingInfo();
+                Application.DoEvents();
+                Assert.True(form.btnLaunch.Visible && form.btnLaunch.Enabled);
+                Assert.Equal(form.btnCopyUrl.Top, form.btnLaunch.Top);
+                Assert.False(form.btnCopyUrl.Bounds.IntersectsWith(form.btnLaunch.Bounds));
+                foreach (var button in new Button[] { form.btnCopyUrl, form.btnLaunch })
+                {
+                    Assert.True(button.Parent!.ClientRectangle.Contains(button.Bounds), button.Name);
+                    Assert.True(TextRenderer.MeasureText(button.Text, button.Font).Width <= button.Width, $"{button.Name}: {button.Text}");
+                }
+                var state = FindControl<Label>(form, "state")!;
+                var site = FindControl<Label>(form, "website")!;
+                Assert.True(TextRenderer.MeasureText(site.Text, site.Font).Width <= site.Width, "website");
+                // Reading order: website, state, viewers, theme, settings, menu at the far edge.
+                Control[] order = [site, state, .. new[] { "viewerCount", "theme", "settings", "menu" }.Select(name => FindControl<Button>(form, name)!)];
+                if (form.RightToLeft == RightToLeft.Yes) Array.Reverse(order);
+                foreach (var (before, after) in order.Zip(order.Skip(1)))
+                    Assert.True(before.Right <= after.Left, $"{before.Name} overlaps {after.Name}");
+                Task.Run(() => form.WebServer.StopAsync()).GetAwaiter().GetResult();
             });
         }
 
@@ -883,7 +1517,7 @@ namespace ScreenTask.Tests.UI
                 Assert.Equal(RightToLeft.No, form.txtLog.RightToLeft);
 
                 var sources = new ICaptureSource[] { new ScreenCaptureSource(0) };
-                using var picker = new SourceSelectionForm(sources, sources[0], true);
+                using var picker = new SourceSelectionForm(sources, sources[0]);
                 picker.Show();
                 Assert.True(picker.RightToLeftLayout);
                 Assert.True(picker.tabControlSources.RightToLeftLayout);

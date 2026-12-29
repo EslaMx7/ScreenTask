@@ -15,7 +15,6 @@
   const btnScreenshot = document.getElementById('btnScreenshot');
   const btnFullscreen = document.getElementById('btnFullscreen');
   const btnAudio = document.getElementById('btnAudio');
-  const audioSlider = document.getElementById('audioSlider');
   const btnAudioDiag = document.getElementById('btnAudioDiag');
   const audioDiagModal = document.getElementById('audioDiagModal');
   const btnCloseAudioDiag = document.getElementById('btnCloseAudioDiag');
@@ -39,7 +38,81 @@
   const i18n = window.ScreenTaskI18n;
   const t = (key, params) => (i18n ? i18n.t(key, params) : key);
   let langSource = 'default';
-  let overlayState = 'connecting'; // 'connecting' | 'disconnected'
+  let overlayState = 'connecting';
+  let frozen = false;
+  let sessionId = '';
+  let reconnectTimer;
+  const retry = document.getElementById('retry');
+  const viewerMenu = document.querySelector('.viewer-menu');
+  document.addEventListener('pointerdown', event => {
+    if (!viewerMenu.contains(event.target)) viewerMenu.open = false;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && viewerMenu.open) {
+      viewerMenu.open = false;
+      viewerMenu.querySelector('summary').focus();
+      event.stopImmediatePropagation();
+    }
+  });
+  const autoConnect = document.getElementById('autoConnect');
+  const RECONNECT_MS = 5000;
+  let reconnectAttempt = 0;
+  // Sharing ended, this viewer was removed, or the connection was lost.
+  const isOffline = () => ['ended', 'removed', 'disconnected'].includes(overlayState);
+
+  autoConnect.checked = localStorage.getItem('st-autoconnect') !== 'off';
+  autoConnect.addEventListener('change', () => {
+    localStorage.setItem('st-autoconnect', autoConnect.checked ? 'on' : 'off');
+    scheduleReconnect();
+  });
+  retry.addEventListener('click', () => reconnect(true));
+
+  function scheduleReconnect() {
+    clearTimeout(reconnectTimer);
+    if (autoConnect.checked && isOffline()) reconnectTimer = setTimeout(() => reconnect(), RECONNECT_MS);
+  }
+
+  // Automatic attempts stay silent until the host answers, so the message on screen does not flicker.
+  async function reconnect(manual = false) {
+    if (!isOffline()) return;
+    clearTimeout(reconnectTimer);
+    const attempt = ++reconnectAttempt;
+    const previous = overlayState;
+    if (manual) {
+      overlayState = 'connecting';
+      updateConnection();
+    }
+    const probe = new AbortController();
+    const deadline = setTimeout(() => probe.abort(), 4000);
+    let reachable = false;
+    try { reachable = (await fetchStatus(probe.signal)).ok; } catch (e) {}
+    clearTimeout(deadline);
+    if (attempt !== reconnectAttempt) return;
+    if (!reachable) {
+      overlayState = previous;
+      if (manual) updateConnection();
+      scheduleReconnect();
+      return;
+    }
+    if (await checkServerStatus() && attempt === reconnectAttempt) connect();
+  }
+
+  function updateConnection() {
+    const state = hasReceivedVideoFrame ? (frozen ? 'frozen' : 'live') : overlayState;
+    const status = document.querySelector('.header-status');
+    status.dataset.state = state;
+    const label = document.getElementById('sourceLabel');
+    label.title = lastSourceName;
+    label.textContent = state === 'live' ? (lastSourceName.replace(/:\s*\d+\s*[×x]\s*\d+/, '') || t('sourceLiveStream')) :
+      t(state === 'disconnected' ? 'disconnectedTitle' : state === 'pin' ? 'pinTitle' : state);
+    document.getElementById('frozenBadge').hidden = state !== 'frozen';
+    retry.hidden = document.getElementById('autoConnectRow').hidden = !isOffline();
+    const stopped = state === 'ended' || state === 'removed';
+    overlayDesc.hidden = stopped;
+    overlayTitle.textContent = t(stopped ? state :
+      state === 'disconnected' ? 'disconnectedTitle' : 'connectingTitle');
+    overlayDesc.textContent = t(state === 'disconnected' ? 'disconnectedDesc' : 'connectingDesc');
+  }
   let audioStreamState = 'waiting'; // 'waiting' | 'streaming' | 'idle'
   let hasReceivedVideoFrame = false;
   let lastSourceName = '';
@@ -56,20 +129,7 @@
   }
 
   function refreshDynamicTranslations() {
-    if (lastSourceName) {
-      const sourceLabel = document.getElementById('sourceLabel');
-      if (sourceLabel) sourceLabel.textContent = lastSourceName;
-    }
-    if (!hasReceivedVideoFrame && resolutionDisplay) {
-      resolutionDisplay.textContent = t('connecting');
-    }
-    if (overlayState === 'disconnected') {
-      overlayTitle.textContent = t('disconnectedTitle');
-      overlayDesc.textContent = t('disconnectedDesc');
-    } else {
-      overlayTitle.textContent = t('connectingTitle');
-      overlayDesc.textContent = t('connectingDesc');
-    }
+    updateConnection();
     if (audioStreamStatus) {
       if (audioStreamState === 'streaming') {
         audioStreamStatus.textContent = t('audioStatusStreaming');
@@ -148,8 +208,7 @@
       if (AudioContextClass) {
         audioCtx = new AudioContextClass();
         audioGain = audioCtx.createGain();
-        const currentVol = audioSlider ? parseFloat(audioSlider.value) : 0.8;
-        audioGain.gain.value = isAudioMuted ? 0 : currentVol;
+        audioGain.gain.value = isAudioMuted ? 0 : 1;
         audioGain.connect(audioCtx.destination);
       }
     }
@@ -217,20 +276,20 @@
   }
 
   function updateAudioBtn() {
-    const currentVol = audioSlider ? parseFloat(audioSlider.value) : 0.8;
+    // Play at full level. The viewer sets the volume on the device.
     if (audioGain) {
-      audioGain.gain.value = isAudioMuted ? 0 : currentVol;
+      audioGain.gain.value = isAudioMuted ? 0 : 1;
     }
 
     if (isAudioMuted) {
       if (btnAudio) {
-        btnAudio.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"></line><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>`;
+        btnAudio.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4zM16 9l6 6M22 9l-6 6"/></svg>`;
         btnAudio.title = t('unmuteAudio');
         btnAudio.setAttribute('aria-label', t('unmuteAudio'));
       }
       if (btnToggleAudioModal) {
         btnToggleAudioModal.textContent = t('unmuteAudioBtn');
-        btnToggleAudioModal.classList.remove('btn-primary');
+        btnToggleAudioModal.classList.add('btn-primary');
       }
     } else {
       if (btnAudio) {
@@ -240,7 +299,7 @@
       }
       if (btnToggleAudioModal) {
         btnToggleAudioModal.textContent = t('muteAudioBtn');
-        btnToggleAudioModal.classList.add('btn-primary');
+        btnToggleAudioModal.classList.remove('btn-primary');
       }
     }
   }
@@ -293,26 +352,34 @@
     if (!isAudioMuted && audioBanner) audioBanner.style.display = 'none';
   });
 
-  audioSlider?.addEventListener('input', (e) => {
-    initAudio();
-    if (isAudioMuted) {
-      isAudioMuted = false;
-      if (audioBanner) audioBanner.style.display = 'none';
+  function setDialogVisible(dialog, visible) {
+    dialog.classList.toggle('hidden', !visible);
+    const blocked = !pinModal.classList.contains('hidden') || !audioDiagModal.classList.contains('hidden');
+    for (const control of [toolbar, audioBanner, document.querySelector('header')]) {
+      if (control) control.inert = blocked;
     }
-    updateAudioBtn();
-  });
+  }
 
   btnAudioDiag?.addEventListener('click', () => {
+    if (!pinModal.classList.contains('hidden')) return;
+    viewerMenu.open = false;
     initAudio();
-    audioDiagModal?.classList.remove('hidden');
+    setDialogVisible(audioDiagModal, true);
+    btnCloseAudioDiag.focus();
     updateAudioInfoUi();
     updateAudioBtn();
     wakeControls();
   });
 
-  btnCloseAudioDiag?.addEventListener('click', () => {
-    audioDiagModal?.classList.add('hidden');
+  function closeDiagnostics(restoreFocus = true) {
+    setDialogVisible(audioDiagModal, false);
+    if (restoreFocus) btnAudioDiag.focus();
     scheduleIdleHide();
+  }
+
+  btnCloseAudioDiag.addEventListener('click', () => closeDiagnostics());
+  audioDiagModal.addEventListener('click', event => {
+    if (event.target === audioDiagModal) closeDiagnostics();
   });
 
   btnPlayChime?.addEventListener('click', () => {
@@ -337,7 +404,7 @@
   function connectAudioOnly() {
     if (!isConnected) return;
     const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const audioWsUrl = `${protocol}//${location.host}/stream/audio${pin ? `?pin=${encodeURIComponent(pin)}` : ''}`;
+    const audioWsUrl = `${protocol}//${location.host}/stream/audio?session=${sessionId}${pin ? `&pin=${encodeURIComponent(pin)}` : ''}`;
 
     if (wsAudio) {
       try { wsAudio.close(); } catch (e) {}
@@ -345,9 +412,11 @@
     }
 
     wsAudio = new WebSocket(audioWsUrl);
+    const audioSocket = wsAudio;
     wsAudio.binaryType = 'arraybuffer';
 
     wsAudio.onmessage = (event) => {
+      if (audioSocket !== wsAudio) return;
       if (!(event.data instanceof ArrayBuffer)) return;
       const data = new Uint8Array(event.data);
       if (data.length === 0) return;
@@ -364,6 +433,7 @@
     };
 
     wsAudio.onclose = (e) => {
+      if (audioSocket !== wsAudio) return;
       if (e.code === 1008 || e.code === 4001) {
         showPinModal();
       } else if (isConnected) {
@@ -376,7 +446,7 @@
     };
 
     wsAudio.onerror = () => {
-      try { wsAudio.close(); } catch (e) {}
+      try { audioSocket.close(); } catch (e) {}
     };
   }
 
@@ -445,9 +515,16 @@
 
   // Connect WebSockets (Video + Audio)
   function connect() {
+    clearTimeout(reconnectTimer);
+    hasReceivedVideoFrame = false;
+    overlayState = 'connecting';
+    updateConnection();
+    overlay.classList.remove('hidden');
     const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const pinParam = pin ? `?pin=${encodeURIComponent(pin)}` : '';
-    const videoWsUrl = `${protocol}//${location.host}/stream/ws${pinParam}`;
+    // crypto.randomUUID is unavailable on plain HTTP addresses.
+    sessionId = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+    const pinParam = pin ? `&pin=${encodeURIComponent(pin)}` : '';
+    const videoWsUrl = `${protocol}//${location.host}/stream/ws?session=${sessionId}${pinParam}`;
 
     if (wsVideo) {
       try { wsVideo.close(); } catch (e) {}
@@ -460,19 +537,22 @@
 
     // 1. Video WebSocket Channel
     wsVideo = new WebSocket(videoWsUrl);
+    const socket = wsVideo;
     wsVideo.binaryType = 'arraybuffer';
 
     wsVideo.onopen = () => {
+      if (wsVideo !== socket) return;
       isConnected = true;
-      overlay.classList.add('hidden');
-      pinModal.classList.add('hidden');
+      setDialogVisible(pinModal, false);
       scheduleIdleHide();
       // Connect audio channel once video connection succeeds
       connectAudioOnly();
       startTelemetryHeartbeat();
+      pollStatus();
     };
 
     wsVideo.onmessage = async (event) => {
+      if (socket !== wsVideo) return;
       // Handle text messages (ping/pong and telemetry)
       if (typeof event.data === 'string') {
         try {
@@ -501,12 +581,19 @@
         const blob = new Blob([frameBytes], { type: 'image/jpeg' });
         try {
           const bitmap = await createImageBitmap(blob);
-          hasReceivedVideoFrame = true;
+          if (wsVideo !== socket || !isConnected) { bitmap.close(); return; }
+          if (!hasReceivedVideoFrame) {
+            hasReceivedVideoFrame = true;
+            overlay.classList.add('hidden');
+            updateConnection();
+            scheduleIdleHide();
+          }
           if (canvas.width !== bitmap.width || canvas.height !== bitmap.height) {
             canvas.width = bitmap.width;
             canvas.height = bitmap.height;
-            resolutionDisplay.textContent = `${bitmap.width}x${bitmap.height}`;
           }
+          const resolution = `${bitmap.width}x${bitmap.height}`;
+          if (resolutionDisplay.textContent !== resolution) resolutionDisplay.textContent = resolution;
           ctx.drawImage(bitmap, 0, 0);
           bitmap.close();
           if (!videoProxyPrimed) primeVideoProxy();
@@ -546,7 +633,14 @@
     };
 
     wsVideo.onclose = (e) => {
+      if (wsVideo !== socket) return;
       isConnected = false;
+      hasReceivedVideoFrame = false;
+      frozen = false;
+      lastSourceName = '';
+      hideAudioBanner();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      closeDiagnostics(false);
       stopTelemetryHeartbeat();
       if (wsAudio) {
         try { wsAudio.close(); } catch (err) {}
@@ -555,20 +649,17 @@
       if (e.code === 1008 || e.code === 4001) {
         showPinModal();
       } else {
-        overlayState = 'disconnected';
+        overlayState = e.code !== 1000 ? 'disconnected' :
+          e.reason === 'Sharing ended' ? 'ended' : e.reason === 'Kicked by host' ? 'removed' : 'disconnected';
         overlay.classList.remove('hidden');
-        overlayTitle.textContent = t('disconnectedTitle');
-        overlayDesc.textContent = t('disconnectedDesc');
+        updateConnection();
         wakeControls();
-        setTimeout(async () => {
-          const ok = await checkServerStatus();
-          if (ok) connect();
-        }, 2000);
+        scheduleReconnect();
       }
     };
 
     wsVideo.onerror = () => {
-      try { wsVideo.close(); } catch (e) {}
+      try { socket.close(); } catch (e) {}
     };
   }
 
@@ -732,46 +823,41 @@
     sendTelemetry();
   }
 
-  function shouldAutoHideChrome() {
-    if (isFullscreenActive()) return true;
-    const isCompactViewport = window.innerWidth <= 768 || (window.innerHeight <= 500 && window.innerWidth > window.innerHeight);
-    return scale > 1 || isCompactViewport;
-  }
-
   function wakeControls() {
     document.body.classList.remove('fs-idle');
-    if (toolbar) toolbar.classList.remove('autohide');
+    toolbar.classList.remove('autohide');
     scheduleIdleHide();
+  }
+
+  function hideControls() {
+    toolbar.classList.add('autohide');
+    document.body.classList.toggle('fs-idle', isFullscreenActive());
   }
 
   function scheduleIdleHide() {
     clearTimeout(idleHideTimeout);
-    idleHideTimeout = null;
-
-    if (hasBlockingOverlay() || (!isFullscreenActive() && isPointerOverToolbar)) {
-      document.body.classList.remove('fs-idle');
-      if (toolbar) toolbar.classList.remove('autohide');
-      return;
-    }
-
-    if (!shouldAutoHideChrome()) {
-      document.body.classList.remove('fs-idle');
-      if (toolbar) toolbar.classList.remove('autohide');
-      return;
-    }
-
     idleHideTimeout = setTimeout(() => {
-      if (hasBlockingOverlay() || (!isFullscreenActive() && isPointerOverToolbar)) return;
-      if (isFullscreenActive()) {
-        document.body.classList.add('fs-idle');
-        if (toolbar) toolbar.classList.add('autohide');
-      } else if (shouldAutoHideChrome()) {
-        if (toolbar) toolbar.classList.add('autohide');
-      }
+      if (viewerMenu.open || hasBlockingOverlay() || (!isFullscreenActive() && isPointerOverToolbar) ||
+          toolbar.querySelector(':focus-visible')) return;
+      hideControls();
     }, IDLE_HIDE_MS);
   }
 
+  toolbar.addEventListener('focusin', wakeControls);
+  toolbar.addEventListener('focusout', scheduleIdleHide);
+  document.getElementById('btnHide').addEventListener('click', () => {
+    isPointerOverToolbar = false;
+    canvas.focus({ preventScroll: true });
+    hideControls();
+  });
+  document.getElementById('btnZoom').addEventListener('click', () => {
+    scale = 2;
+    applyTransform();
+    btnResetZoom.focus({ preventScroll: true });
+  });
+
   function syncFullscreenUi() {
+    isPointerOverToolbar = false;
     const active = isFullscreenActive();
     document.documentElement.classList.toggle('fs-active', active);
     document.body.classList.toggle('fs-active', active);
@@ -1062,6 +1148,7 @@
 
   // Touch Zoom & Pan Handlers
   function applyTransform() {
+    document.getElementById('btnZoom').style.display = scale > 1 ? 'none' : 'inline-flex';
     canvas.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
     if (scale > 1) {
       zoomHud.style.display = 'block';
@@ -1080,6 +1167,7 @@
     panX = 0;
     panY = 0;
     applyTransform();
+    document.getElementById('btnZoom').focus({ preventScroll: true });
   });
 
   // Mouse wheel zoom
@@ -1195,7 +1283,7 @@
 
   async function submitPin() {
     const enteredPin = pinInput.value.trim();
-    if (!enteredPin) return;
+    if (!enteredPin || isSubmittingPin) return;
 
     if (pinError) pinError.style.display = 'none';
     isSubmittingPin = true;
@@ -1212,12 +1300,13 @@
       if (data.success) {
         pin = enteredPin;
         localStorage.setItem('st_pin', pin);
-        pinModal.classList.add('hidden');
+        setDialogVisible(pinModal, false);
         scheduleIdleHide();
         isSubmittingPin = false;
         btnSubmitPin.disabled = false;
         btnSubmitPin.textContent = t('pinSubmit');
-        connect();
+        // Load the session details that were hidden before the PIN was accepted.
+        if (await checkServerStatus()) connect();
       } else {
         if (pinError) {
           pinErrorKey = data.errorCode === 'invalid_pin' || !data.message ? 'pinErrorInvalid' : '';
@@ -1243,6 +1332,17 @@
   }
 
   function showPinModal() {
+    clearTimeout(reconnectTimer);
+    isConnected = false;
+    stopTelemetryHeartbeat();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    overlayState = 'pin';
+    frozen = false;
+    lastSourceName = '';
+    viewerMenu.open = false;
+    hideAudioBanner();
+    hasReceivedVideoFrame = false;
+    updateConnection();
     if (wsVideo) {
       try { wsVideo.close(); } catch (e) {}
       wsVideo = null;
@@ -1252,15 +1352,22 @@
       wsAudio = null;
     }
     overlay.classList.add('hidden');
-    pinModal.classList.remove('hidden');
+    closeDiagnostics(false);
+    setDialogVisible(pinModal, true);
     wakeControls();
     if (pinError) pinError.style.display = 'none';
     pinInput.focus();
   }
 
+  function hideAudioBanner() {
+    if (audioBanner) audioBanner.style.display = 'none';
+  }
+
+  const fetchStatus = signal => fetch('/api/status', { headers: pin ? { 'X-ScreenTask-Pin': pin } : {}, signal });
+
   async function checkServerStatus() {
     try {
-      const res = await fetch('/api/status');
+      const res = await fetchStatus();
       if (!res.ok) return true;
       const status = await res.json();
       if (i18n && langSource === 'default' && status.language) {
@@ -1269,27 +1376,16 @@
           applyLanguageToPage(matchedHost, 'host');
         }
       }
-      if (status.audioEnabled && isAudioMuted) {
-        if (audioBanner) audioBanner.style.display = 'flex';
+      if (status.requirePin && !status.authorized) {
+        localStorage.removeItem('st_pin');
+        pin = '';
+        showPinModal();
+        return false;
       }
-      if (status.requirePin) {
-        if (!pin) {
-          showPinModal();
-          return false;
-        }
-        const authRes = await fetch('/api/auth', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ pin })
-        });
-        const authData = await authRes.json();
-        if (!authData.success) {
-          localStorage.removeItem('st_pin');
-          pin = '';
-          showPinModal();
-          return false;
-        }
-      }
+      frozen = !!status.frozen;
+      lastSourceName = status.sourceName || '';
+      lastAudioEnabled = !!status.audioEnabled;
+      if (status.audioEnabled && isAudioMuted && audioBanner) audioBanner.style.display = 'flex';
       return true;
     } catch (e) {
       return true;
@@ -1302,6 +1398,7 @@
     if (!container) {
       container = document.createElement('div');
       container.id = 'toastContainer';
+      container.setAttribute('role', 'status');
       container.className = 'toast-container';
       (viewerWrap || document.body).appendChild(container);
     }
@@ -1316,18 +1413,20 @@
 
   async function pollStatus() {
     if (!isConnected) return;
+    const socket = wsVideo;
     try {
-      const res = await fetch('/api/status');
+      const res = await fetchStatus();
       if (res.ok) {
         const data = await res.json();
+        if (!isConnected || socket !== wsVideo || data.authorized === false) return;
+        frozen = !!data.frozen;
         if (data.sourceName && data.sourceName !== lastSourceName) {
           if (lastSourceName !== '') {
             showToast(t('toastHostSwitched', { source: data.sourceName }));
           }
           lastSourceName = data.sourceName;
-          const sourceLabel = document.getElementById('sourceLabel');
-          if (sourceLabel) sourceLabel.textContent = data.sourceName;
         }
+        updateConnection();
 
         if (data.audioEnabled !== undefined && data.audioEnabled !== lastAudioEnabled) {
           if (data.audioEnabled && isAudioMuted) {
@@ -1344,7 +1443,7 @@
 
   // One-click Screenshot Capture
   function takeScreenshot() {
-    if (!canvas || canvas.width === 0 || canvas.height === 0) {
+    if (!hasReceivedVideoFrame || !canvas || canvas.width === 0 || canvas.height === 0) {
       showToast(t('toastNoVideoFrame'));
       return;
     }
@@ -1378,6 +1477,22 @@
 
   // Keyboard Shortcuts (F = Fullscreen, M = Mute, Esc = Exit Immersive / Zoom Reset, 0 = Zoom Reset, +/- = Zoom, S = Screenshot)
   window.addEventListener('keydown', (e) => {
+    const enteringPin = !pinModal.classList.contains('hidden');
+    if (enteringPin || !audioDiagModal.classList.contains('hidden')) {
+      if (e.key === 'Escape' && !enteringPin) {
+        e.preventDefault();
+        closeDiagnostics();
+      } else if (e.key === 'Tab') {
+        const dialog = enteringPin ? pinModal : audioDiagModal;
+        const first = enteringPin ? pinInput : btnCloseAudioDiag;
+        const last = enteringPin ? (btnSubmitPin.disabled ? pinInput : btnSubmitPin) : btnPlayChime;
+        if (!dialog.contains(document.activeElement) || document.activeElement === (e.shiftKey ? first : last)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        }
+      }
+      return;
+    }
     const activeEl = document.activeElement;
     if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT')) {
       return;
