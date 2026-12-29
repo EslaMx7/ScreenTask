@@ -642,7 +642,8 @@ Bitte melden Sie dieses Problem unter {2} oder {3}.</value>
   <data name="ShareLive" xml:space="preserve"><value>Live</value></data>
   <data name="ShareFrozen" xml:space="preserve"><value>Pausiert</value></data>
   <data name="ShareInvite" xml:space="preserve"><value>Zuschauer einladen</value></data>
-  <data name="ShareSetup" xml:space="preserve"><value>Vor dem Start</value></data>
+  <data name="ShareSetup" xml:space="preserve"><value>Lokale Vorschau</value></data>
+  <data name="ShareHome" xml:space="preserve"><value>Startseite</value></data>
   <data name="ShareJoin" xml:space="preserve"><value>Im selben Netzwerk öffnen</value></data>
   <data name="ShareChange" xml:space="preserve"><value>Ändern</value></data>
   <data name="ShareOptions" xml:space="preserve"><value>Übertragung einrichten</value></data>

@@ -641,7 +641,8 @@ GitHub：github.com/EslaMx7/ScreenTask</value>
   <data name="ShareLive" xml:space="preserve"><value>直播中</value></data>
   <data name="ShareFrozen" xml:space="preserve"><value>已暂停</value></data>
   <data name="ShareInvite" xml:space="preserve"><value>邀请观看</value></data>
-  <data name="ShareSetup" xml:space="preserve"><value>共享准备</value></data>
+  <data name="ShareSetup" xml:space="preserve"><value>本地预览</value></data>
+  <data name="ShareHome" xml:space="preserve"><value>主页</value></data>
   <data name="ShareJoin" xml:space="preserve"><value>在同一网络中加入</value></data>
   <data name="ShareChange" xml:space="preserve"><value>更改</value></data>
   <data name="ShareOptions" xml:space="preserve"><value>共享设置</value></data>

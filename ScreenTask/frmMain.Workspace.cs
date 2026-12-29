@@ -284,7 +284,7 @@ public partial class frmMain
             int size = Math.Clamp(h - 356, 72, rail - 60);
             int y = Math.Max(4, (h - 124 - size - 224) / 2);
             bool inviting = InvitationAvailable;
-            int top = Math.Max(4, (h - 124 - 246) / 2);
+            int top = Math.Max(4, (h - 124 - 180) / 2);
             Place(_localIcon, 16, inviting ? y + 46 : top, rail - 32, inviting ? size : 58);
             Place(_localOnly, 16, top + 100, rail - 32, 88);
             Place(_invite, 16, inviting ? y : top + 60, rail - 32, 36);
@@ -293,7 +293,7 @@ public partial class frmMain
             Place(_hint, 16, y, rail - 32, 25);
             Place(_address, 16, y + 25, rail - 32, 26);
             Place(btnCopyUrl, 15, y + 59, rail - 30, 42);
-            int privacyY = inviting ? y + 111 : top + 200;
+            int privacyY = y + 111;
             Place(_privacy, 15, privacyY, 98, 38);
             Place(_pin, 119, privacyY, rail - 130, 38);
         }
@@ -351,11 +351,12 @@ public partial class frmMain
                 if (child is ComboBox combo) combo.FlatStyle = FlatStyle.Flat;
                 if (child is Label or CheckBox or Tile or TextBox or ComboBox or NumericUpDown)
                 {
-                    child.BackColor = parent.BackColor;
+                    child.BackColor = child is TextBox or ComboBox or NumericUpDown ? p.Wash : parent.BackColor;
                     child.ForeColor = p.Ink;
                 }
             }
         }
+        WorkspaceStyle.FrameFields(_options);
         _localIcon.ForeColor = p.Action;
         _localOnly.ForeColor = p.Quiet;
         _elapsed.ForeColor = _format.ForeColor = _hint.ForeColor = p.Quiet;
@@ -391,7 +392,8 @@ public partial class frmMain
         lblUrl.Visible = txtURL.Visible = btnLaunch.Visible = btnLaunch.Enabled = inviting;
         _address.Visible = _hint.Visible = btnCopyUrl.Visible = btnCopyUrl.Enabled = inviting;
         _address.Text = txtURL.Text.Replace("http://", "", StringComparison.OrdinalIgnoreCase);
-        bool hasPin = cbPrivate.Checked && !string.IsNullOrWhiteSpace(txtPassword.Text);
+        _privacy.Visible = inviting;
+        bool hasPin = inviting && cbPrivate.Checked && !string.IsNullOrWhiteSpace(txtPassword.Text);
         _pin.Visible = hasPin;
         _pin.Cursor = hasPin ? Cursors.Hand : Cursors.Default;
         toolTipMain.SetToolTip(_pin, hasPin ? Get(StringKeys.MenuNetworkCopyPin) : null);
@@ -413,7 +415,7 @@ public partial class frmMain
         Set(_settings, "\uE713", tabSettings.Text.Replace("&", ""), caption: "");
         Set(_menu, "\uE700", Get(StringKeys.ShareMenu), caption: "");
         Set(_viewerCount, "\uE716", tabViewers.Text, Style.Outline, _broadcaster.ConnectedClientsCount.ToString());
-        Set(_configure, _editingOptions ? "\uE711" : "\uE9E9", _editingOptions ? tabBroadcast.Text : Get(StringKeys.ShareOptions),
+        Set(_configure, _editingOptions ? "\uE80F" : "\uE9E9", Get(_editingOptions ? StringKeys.ShareHome : StringKeys.ShareOptions),
             _editingOptions ? Style.Outline : Style.Plain);
         Set(btnQuickMute, cbAudio.Checked ? "\uE767" : "\uE74F", Get(cbAudio.Checked ? StringKeys.ShareAudioOn : StringKeys.ShareAudioOff));
         Set(btnFreeze, frozen ? "\uE768" : "\uE769", Get(frozen ? StringKeys.ShareResume : StringKeys.ShareFreeze));

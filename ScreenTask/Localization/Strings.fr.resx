@@ -642,7 +642,8 @@ Veuillez signaler ce problème sur {2} ou {3}.</value>
   <data name="ShareLive" xml:space="preserve"><value>En direct</value></data>
   <data name="ShareFrozen" xml:space="preserve"><value>En pause</value></data>
   <data name="ShareInvite" xml:space="preserve"><value>Inviter le public</value></data>
-  <data name="ShareSetup" xml:space="preserve"><value>Avant le partage</value></data>
+  <data name="ShareSetup" xml:space="preserve"><value>Aperçu local</value></data>
+  <data name="ShareHome" xml:space="preserve"><value>Accueil</value></data>
   <data name="ShareJoin" xml:space="preserve"><value>Ouvrir sur le même réseau</value></data>
   <data name="ShareChange" xml:space="preserve"><value>Changer</value></data>
   <data name="ShareOptions" xml:space="preserve"><value>Réglages de diffusion</value></data>

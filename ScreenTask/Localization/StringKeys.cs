@@ -14,6 +14,7 @@ namespace ScreenTask.Localization
         public const string ShareLive = nameof(ShareLive);
         public const string ShareFrozen = nameof(ShareFrozen);
         public const string ShareInvite = nameof(ShareInvite);
+        public const string ShareHome = nameof(ShareHome);
         public const string ShareSetup = nameof(ShareSetup);
         public const string ShareJoin = nameof(ShareJoin);
         public const string ShareChange = nameof(ShareChange);

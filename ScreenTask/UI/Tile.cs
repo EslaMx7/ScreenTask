@@ -10,6 +10,7 @@ internal enum Style { Plain, Outline, Primary, Stop }
 internal sealed record Palette(Color Paper, Color Wash, Color Ink, Color Quiet, Color Line,
     Color Action, Color OnAction, Color Red, Color Stop, Color Live)
 {
+    internal Color Outline => this == Dark ? C(0x829db9) : C(0x748aa3);
     private static Color C(int rgb) => Color.FromArgb(rgb | unchecked((int)0xff000000));
     public static readonly Palette Light = new(Color.White, C(0xf7f9fc), C(0x112d4e), C(0x49617a),
         C(0xd7e0eb), C(0x32659f), Color.White, C(0xad3036), C(0xfcebec), C(0x147351));
@@ -91,7 +92,7 @@ internal sealed class Tile : Button
         TextRenderer.DrawText(g, caption, Font, new Rectangle(rtl ? x : x + iconWidth, 0, Math.Max(1, Width - 2 * x - iconWidth), Height), ink, flags | TextFormatFlags.EndEllipsis | (rtl ? TextFormatFlags.RightToLeft | TextFormatFlags.Right : 0));
         if (Kind == Style.Outline || (Focused && ShowFocusCues))
         {
-            using var pen = new Pen(Focused && ShowFocusCues ? p.Ink : p.Line, Focused && ShowFocusCues ? 2 * unit : unit);
+            using var pen = new Pen(Focused && ShowFocusCues ? p.Ink : p.Outline, Focused && ShowFocusCues ? 2 * unit : unit);
             g.DrawRoundedRectangle(pen, box, radius);
         }
     }

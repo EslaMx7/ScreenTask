@@ -35,10 +35,10 @@ internal static class WorkspaceStyle
             return;
         }
         if (root is PictureBox) return;
+        if (root is WorkspaceSection section) section.Colors = palette;
         if (root is WorkspaceTabs tabs) tabs.Colors = palette;
         if (root is Tile tile) tile.Colors = palette;
         if (root is ComboBox combo) combo.FlatStyle = FlatStyle.Flat;
-        if (root is TextBoxBase field) field.BorderStyle = BorderStyle.FixedSingle;
         if (root is not TabControl)
         {
             root.BackColor = root switch
@@ -51,7 +51,56 @@ internal static class WorkspaceStyle
             root.ForeColor = palette.Ink;
         }
         foreach (Control child in root.Controls) Apply(child, palette);
+        if (root is Panel or WorkspaceSection) FrameFields(root);
         root.Invalidate();
+    }
+
+    // Draw outside the native window so selection, disabled states and dropdown arrows stay intact.
+    private static bool IsField(Control control) => control is ComboBox or NumericUpDown or TextBoxBase or ListView;
+
+    internal static void FrameFields(Control parent)
+    {
+        bool hasFields = false;
+        foreach (Control field in parent.Controls)
+        {
+            if (!IsField(field)) continue;
+            hasFields = true;
+            if (field is TextBoxBase text) text.BorderStyle = BorderStyle.FixedSingle;
+            if (field is NumericUpDown number) number.BorderStyle = BorderStyle.FixedSingle;
+            if (parent is TableLayoutPanel)
+            {
+                var m = field.Margin;
+                field.Margin = new Padding(Math.Max(m.Left, 2), Math.Max(m.Top, 2), Math.Max(m.Right, 2), Math.Max(m.Bottom, 2));
+            }
+            field.Enter -= RefreshFrame;
+            field.Leave -= RefreshFrame;
+            field.Enter += RefreshFrame;
+            field.Leave += RefreshFrame;
+        }
+        if (!hasFields || parent is WorkspaceSection) return;
+        parent.Paint -= PaintFrames;
+        parent.Paint += PaintFrames;
+        parent.Invalidate();
+    }
+
+    private static void RefreshFrame(object? sender, EventArgs e)
+    {
+        if (sender is Control field) field.Parent?.Invalidate(Rectangle.Inflate(field.Bounds, 3, 3));
+    }
+
+    internal static void PaintFrames(object? sender, PaintEventArgs e)
+    {
+        if (sender is not Control parent) return;
+        foreach (Control field in parent.Controls)
+        {
+            if (!IsField(field) || !field.Visible) continue;
+            var palette = field.BackColor == Palette.Dark.Wash ? Palette.Dark : Palette.Light;
+            var color = field.ContainsFocus ? palette.Action : palette.Outline;
+            int width = Math.Clamp(field.LogicalToDeviceUnits(1), 1, 2);
+            ControlPaint.DrawBorder(e.Graphics, Rectangle.Inflate(field.Bounds, width, width),
+                color, width, ButtonBorderStyle.Solid, color, width, ButtonBorderStyle.Solid,
+                color, width, ButtonBorderStyle.Solid, color, width, ButtonBorderStyle.Solid);
+        }
     }
 
     internal static void Menu(ToolStrip strip, Palette palette)
@@ -95,6 +144,8 @@ internal static class WorkspaceStyle
 // Preserve GroupBox layout and accessibility while removing the etched frame.
 internal sealed class WorkspaceSection : GroupBox
 {
+    internal Palette Colors { get; set; } = Palette.Light;
+
     public WorkspaceSection()
     {
         SetStyle(ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
@@ -103,11 +154,13 @@ internal sealed class WorkspaceSection : GroupBox
     protected override void OnPaint(PaintEventArgs e)
     {
         e.Graphics.Clear(BackColor);
+        ControlPaint.DrawBorder(e.Graphics, ClientRectangle, Colors.Outline, ButtonBorderStyle.Solid);
         using var title = new Font("Segoe UI Semibold", Font.SizeInPoints + 0.5f);
         var bounds = new Rectangle(Padding.Left, 0, Math.Max(1, Width - Padding.Horizontal), DisplayRectangle.Top);
         var flags = TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine;
         if (RightToLeft == RightToLeft.Yes) flags |= TextFormatFlags.RightToLeft | TextFormatFlags.Right;
         TextRenderer.DrawText(e.Graphics, Text.Replace("&&", "&"), title, bounds, ForeColor, flags);
+        WorkspaceStyle.PaintFrames(this, e);
     }
 }
 

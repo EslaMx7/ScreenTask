@@ -54,6 +54,7 @@ namespace ScreenTask.Tests.UI
                     Assert.False(form.tabControlMain.TabStop);
                     var pin = Assert.IsType<Label>(FindControl<Label>(form, "sessionPin"));
                     Assert.False(pin.Visible);
+                    Assert.False(Action("privacy").Visible);
                     Capture("ready");
                     Action("theme").PerformClick();
                     Assert.True(form.CurrentSettings.DarkMode);
@@ -62,13 +63,15 @@ namespace ScreenTask.Tests.UI
                     Assert.Equal(FlatStyle.Flat, form.comboIPs.FlatStyle);
                     Assert.True(form.comboAudioDevices.Visible);
                     Assert.False(form.picPairingQr.Visible);
+                    Assert.Equal(LocalizationService.Get(StringKeys.ShareHome), Action("configure").AccessibleName);
+                    Assert.Equal("\uE80F", Assert.IsType<Tile>(Action("configure")).Glyph);
                     Capture("options");
-                    Action("configure").PerformClick();
-                    Action("privacy").PerformClick();
-                    Assert.True(form.cbPrivate.Checked);
+                    form.cbPrivate.Checked = true;
                     Assert.NotEmpty(form.txtPassword.Text);
-                    Assert.True(pin.Visible);
-                    Assert.Equal(form.txtPassword.Text, pin.Text);
+                    Action("configure").PerformClick();
+                    Assert.Equal(LocalizationService.Get(StringKeys.ShareOptions), Action("configure").AccessibleName);
+                    Assert.False(Action("privacy").Visible);
+                    Assert.False(pin.Visible);
                     Capture("private");
                     Action("viewerCount").PerformClick();
                     Assert.Equal(1, form.SelectedTabIndex);
@@ -80,7 +83,7 @@ namespace ScreenTask.Tests.UI
                     Assert.True(tabs.PointToScreen(Point.Empty).Y >= form.MainMenuStrip!.PointToScreen(
                         new Point(0, form.MainMenuStrip!.Height)).Y);
                     form.SelectTab(0);
-                    foreach (var control in new Control[] { form.btnStartServer, form.btnFreeze, FindControl<Label>(form, "localPreviewHint")!, Action("privacy"), Action("menu") })
+                    foreach (var control in new Control[] { form.btnStartServer, form.btnFreeze, FindControl<Label>(form, "localPreviewHint")!, Action("menu") })
                     {
                         Assert.True(control.Visible, control.Name);
                         Assert.True(form.tabBroadcast.ClientRectangle.Contains(form.tabBroadcast.RectangleToClient(
@@ -248,6 +251,42 @@ namespace ScreenTask.Tests.UI
         }
 
         [Fact]
+        public void Settings_FieldsHaveVisibleBordersAcrossThemeChanges()
+        {
+            RunInSta(() =>
+            {
+                var settings = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.xml");
+                using var form = new frmMain { SuppressModalDialogsForTesting = true, CustomSettingsFilePath = settings };
+                form.Disposed += (_, _) => File.Delete(settings);
+                form.Show();
+                void CheckBorder(Control field)
+                {
+                    var parent = field.Parent!;
+                    using var image = new Bitmap(parent.Width, parent.Height);
+                    parent.DrawToBitmap(image, parent.ClientRectangle);
+                    var edge = image.GetPixel(field.Left + field.Width / 2, field.Top - 1);
+                    Assert.Equal((field.ContainsFocus ? form.WorkspacePalette.Action : form.WorkspacePalette.Outline).ToArgb(), edge.ToArgb());
+                    Assert.NotEqual(parent.BackColor.ToArgb(), edge.ToArgb());
+                }
+
+                for (int i = 0; i < 2; i++)
+                {
+                    FindControl<Button>(form, "configure")!.PerformClick();
+                    CheckBorder(form.comboIPs);
+                    CheckBorder(form.numPort);
+                    CheckBorder(form.txtPassword);
+                    FindControl<Button>(form, "configure")!.PerformClick();
+                    form.SelectTab(2);
+                    CheckBorder(form.comboFps);
+                    CheckBorder(form.comboLanguage);
+                    CheckBorder(form.comboTestMic);
+                    form.SelectTab(0);
+                    FindControl<Button>(form, "theme")!.PerformClick();
+                }
+            });
+        }
+
+        [Fact]
         public void MainForm_InvitationsOnlyAvailableWhileSharing()
         {
             RunInSta(() =>
@@ -257,6 +296,8 @@ namespace ScreenTask.Tests.UI
 
                 void CheckIdle()
                 {
+                    Assert.False(FindControl<Button>(form, "privacy")!.Visible);
+                    Assert.False(FindControl<Label>(form, "sessionPin")!.Visible);
                     Assert.False(form.monitorPreview.LiveBadgeLabel.Visible);
                     Assert.Null(form.picPairingQr.Image);
                     Assert.False(form.picPairingQr.Visible);
@@ -275,8 +316,12 @@ namespace ScreenTask.Tests.UI
                 Assert.True(form.btnCopyUrl.Enabled);
                 Assert.True(form.monitorPreview.LiveBadgeLabel.Visible);
                 Assert.True(form.monitorPreview.LiveBadgeLabel.BackColor.R > 150);
-                form.cbPrivate.Checked = true;
+                var privacy = FindControl<Button>(form, "privacy")!;
+                Assert.True(privacy.Visible);
+                privacy.PerformClick();
+                Assert.True(form.cbPrivate.Checked);
                 form.txtPassword.Text = "9374";
+                Assert.True(FindControl<Label>(form, "sessionPin")!.Visible);
                 form.txtPassword.Clear();
                 Assert.True(form.WebServer.RequirePin);
                 Assert.Equal("9374", form.WebServer.PinCode);
