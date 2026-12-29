@@ -43,7 +43,7 @@ internal static class WorkspaceStyle
         {
             root.BackColor = root switch
             {
-                TextBoxBase or ComboBox or ListView => palette.Wash,
+                _ when IsField(root) => palette.Wash,
                 TabPage or FlowLayoutPanel { AutoScroll: true } => palette.Wash,
                 WorkspaceSection or Form => palette.Paper,
                 _ => root.Parent?.BackColor ?? palette.Paper
@@ -76,12 +76,25 @@ internal static class WorkspaceStyle
             field.Leave -= RefreshFrame;
             field.Enter += RefreshFrame;
             field.Leave += RefreshFrame;
+            field.LocationChanged -= RefreshFieldLayout;
+            field.SizeChanged -= RefreshFieldLayout;
+            field.VisibleChanged -= RefreshFieldLayout;
+            field.LocationChanged += RefreshFieldLayout;
+            field.SizeChanged += RefreshFieldLayout;
+            field.VisibleChanged += RefreshFieldLayout;
         }
         if (!hasFields || parent is WorkspaceSection) return;
+        parent.Resize -= RefreshPanel;
+        parent.Resize += RefreshPanel;
         parent.Paint -= PaintFrames;
         parent.Paint += PaintFrames;
         parent.Invalidate();
     }
+
+    private static void RefreshPanel(object? sender, EventArgs e) => (sender as Control)?.Invalidate();
+
+    // The previous outline lies outside both the native field and its new bounds.
+    private static void RefreshFieldLayout(object? sender, EventArgs e) => (sender as Control)?.Parent?.Invalidate();
 
     private static void RefreshFrame(object? sender, EventArgs e)
     {

@@ -251,6 +251,35 @@ namespace ScreenTask.Tests.UI
         }
 
         [Fact]
+        public void Settings_FieldLayoutChangesInvalidateThePreviousOutline()
+        {
+            RunInSta(() =>
+            {
+                using var panel = new Panel { Size = new Size(300, 100) };
+                var field = new NumericUpDown { Location = new Point(10, 10) };
+                panel.Controls.Add(field);
+                panel.CreateControl();
+                WorkspaceStyle.Apply(panel, Palette.Dark);
+                Assert.Equal(Palette.Dark.Wash, field.BackColor);
+
+                bool repainted = false;
+                panel.Invalidated += (_, e) => repainted |= e.InvalidRect.Contains(panel.ClientRectangle);
+                void Check(Action change)
+                {
+                    repainted = false;
+                    change();
+                    Assert.True(repainted);
+                }
+
+                Check(() => field.Left += 30);
+                Check(() => field.Width -= 20);
+                Check(() => field.Hide());
+                Check(() => field.Show());
+                Check(() => panel.Width += 10);
+            });
+        }
+
+        [Fact]
         public void Settings_FieldsHaveVisibleBordersAcrossThemeChanges()
         {
             RunInSta(() =>
