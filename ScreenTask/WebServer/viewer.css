@@ -75,7 +75,7 @@ header {
 }
 
 .brand svg {
-  color: var(--accent);
+  color: var(--text);
 }
 
 .brand span {

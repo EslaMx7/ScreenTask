@@ -217,7 +217,7 @@
     <value>Copied</value>
   </data>
   <data name="BtnOpen" xml:space="preserve">
-    <value>Open</value>
+    <value>Open link</value>
   </data>
   <data name="CbPrivate" xml:space="preserve">
     <value>Require PIN Code</value>
@@ -481,7 +481,7 @@ Would you like to open the download page?</value>
     <value>Update Check</value>
   </data>
   <data name="DialogUpdateCheckFail" xml:space="preserve">
-    <value>Could not check for updates right now. Please verify your internet connection or visit github.com/EslaMx7/ScreenTask/releases.</value>
+    <value>Could not check for updates. Try again later, or open github.com/EslaMx7/ScreenTask/releases.</value>
   </data>
   <data name="DialogExitConfirmTitle" xml:space="preserve">
     <value>Stop sharing and exit?</value>
@@ -624,10 +624,10 @@ Please report this issue at {2} or {3}.</value>
   <data name="DialogNo" xml:space="preserve"><value>No</value></data>
   <data name="SourcePickerEmpty" xml:space="preserve"><value>Nothing to share here. Refresh the list or choose another tab.</value></data>
   <data name="ShareLocal" xml:space="preserve"><value>Only you can see this preview. Start sharing to get a link and QR code.</value></data>
-  <data name="TestInput" xml:space="preserve"><value>Microphone to test</value></data>
+  <data name="TestInput" xml:space="preserve"><value>Test the microphone selected above.</value></data>
   <data name="TestMissing" xml:space="preserve"><value>No microphone found. Connect one to run a test.</value></data>
   <data name="TestFailed" xml:space="preserve"><value>Test failed. Check microphone access and speaker output.</value></data>
-  <data name="TestLive" xml:space="preserve"><value>Microphone to test. Viewers may hear the playback.</value></data>
+  <data name="TestLive" xml:space="preserve"><value>Test the microphone selected above. Viewers may hear the playback.</value></data>
   <data name="ShareLoopback" xml:space="preserve"><value>This computer only</value></data>
   <data name="StudioGeneral" xml:space="preserve"><value>General</value></data>
   <data name="StudioLook" xml:space="preserve"><value>Appearance</value></data>
@@ -668,4 +668,6 @@ Please report this issue at {2} or {3}.</value>
   <data name="StudioSearch" xml:space="preserve"><value>Search windows</value></data>
   <data name="StudioEmptyIdle" xml:space="preserve"><value>Viewers will appear here when you start sharing.</value></data>
   <data name="StudioEmptyLive" xml:space="preserve"><value>Share your link to invite someone.</value></data>
+  <data name="StudioLight" xml:space="preserve"><value>Light theme</value></data>
+  <data name="StudioPickMic" xml:space="preserve"><value>Select a microphone above to test it.</value></data>
 </root>

@@ -626,7 +626,7 @@ Bitte melden Sie dieses Problem unter {2} oder {3}.</value>
   <data name="DialogNo" xml:space="preserve"><value>Nein</value></data>
   <data name="SourcePickerEmpty" xml:space="preserve"><value>Keine Quellen verfügbar. Liste aktualisieren oder anderen Tab wählen.</value></data>
   <data name="ShareLocal" xml:space="preserve"><value>Nur du siehst die Vorschau. Starte die Freigabe für den Link und QR-Code.</value></data>
-  <data name="TestInput" xml:space="preserve"><value>Mikrofon für den Test</value></data>
+  <data name="TestInput" xml:space="preserve"><value>Teste das oben ausgewählte Mikrofon.</value></data>
   <data name="TestMissing" xml:space="preserve"><value>Kein Mikrofon gefunden. Schließe ein Mikrofon an.</value></data>
   <data name="TestFailed" xml:space="preserve"><value>Test fehlgeschlagen. Mikrofonzugriff und Lautsprecher prüfen.</value></data>
   <data name="TestLive" xml:space="preserve"><value>Testmikrofon. Zuschauer können die Wiedergabe hören.</value></data>
@@ -670,4 +670,6 @@ Bitte melden Sie dieses Problem unter {2} oder {3}.</value>
   <data name="StudioSearch" xml:space="preserve"><value>Fenster suchen</value></data>
   <data name="StudioEmptyIdle" xml:space="preserve"><value>Zuschauer erscheinen hier, sobald du teilst.</value></data>
   <data name="StudioEmptyLive" xml:space="preserve"><value>Teile deinen Link, um jemanden einzuladen.</value></data>
+  <data name="StudioLight" xml:space="preserve"><value>Helles Design</value></data>
+  <data name="StudioPickMic" xml:space="preserve"><value>Wähle oben ein Mikrofon für den Test aus.</value></data>
 </root>

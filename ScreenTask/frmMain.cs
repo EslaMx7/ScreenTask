@@ -4,8 +4,6 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
-using System.Net.Http;
-using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Xml.Serialization;
@@ -26,7 +24,7 @@ namespace ScreenTask
         private readonly EmbeddedWebServer _webServer;
         private List<NetworkAdapterInfo> _adapters = new();
         private readonly List<ICaptureSource> _captureSources = new();
-        private List<AudioDeviceDescriptor> _audioDevices = new();
+        internal List<AudioDeviceDescriptor> _audioDevices = new();
         private List<LanguageOption> _languageOptions = new();
         private string _startupLanguageCode = LocalizationService.CurrentLanguageCode;
         private AppSettings _currentSettings = new();
@@ -34,7 +32,7 @@ namespace ScreenTask
         private readonly System.Windows.Forms.Timer _statsTimer = new() { Interval = 1000 };
         private readonly System.Windows.Forms.Timer _deviceChangeTimer = new() { Interval = 600 };
         private readonly Stopwatch _uptimeStopwatch = new();
-        private readonly HttpClient _httpClient = new() { Timeout = TimeSpan.FromSeconds(5) };
+        internal ReleaseCheck Releases { get; set; } = new();
         private const int WM_DEVICECHANGE = 0x0219;
 
         private bool _isExitingExplicitly;
@@ -43,7 +41,7 @@ namespace ScreenTask
         private bool _isGracefulShutdownComplete;
         private bool _isExpandedPreview;
         private readonly CancellationTokenSource _testLifetime = new();
-        internal readonly ComboBox comboTestMic = new WorkspaceCombo { Name = "comboTestMic", Dock = DockStyle.Top };
+        private bool _testingMic;
         internal Func<AudioDeviceDescriptor, Action<int>, Action<float>, CancellationToken, Task> RunMicTest { get; set; } = WasapiAudioCaptureService.TestMicrophoneAsync;
         private readonly string _instanceId = Guid.NewGuid().ToString("N");
 
@@ -74,18 +72,11 @@ namespace ScreenTask
         public frmMain()
         {
             InitializeComponent();
-            comboTestMic.SelectedIndexChanged += (_, _) =>
-            {
-                btnTestMic.Enabled = comboTestMic.Enabled && comboTestMic.SelectedIndex >= 0;
-                toolTipMain.SetToolTip(comboTestMic, comboTestMic.SelectedItem?.ToString());
-                UpdateDiagnosticInfo();
-            };
-            comboTestMic.AccessibleName = LocalizationService.Get(StringKeys.TestInput);
-            tableDiagFirewall.Controls.Add(comboTestMic, 0, 1);
             Disposed += (_, _) =>
             {
                 _testLifetime.Cancel();
                 _testLifetime.Dispose();
+                Releases.Dispose();
             };
 
             _broadcaster = new StreamBroadcaster(80);
@@ -673,7 +664,6 @@ namespace ScreenTask
             using var dialog = new SourceSelectionForm(
                 _captureSources,
                 SelectedSource,
-                cbCaptureMouse.Checked,
                 () =>
                 {
                     PopulateCaptureSources();
@@ -692,7 +682,6 @@ namespace ScreenTask
             }
             if (result == DialogResult.OK)
             {
-                cbCaptureMouse.Checked = dialog.cbCaptureMouse.Checked;
                 if (dialog.SelectedSource != null)
                 {
                     int idx = _captureSources.FindIndex(s => s.Id == dialog.SelectedSource.Id);
@@ -989,10 +978,21 @@ namespace ScreenTask
         // Audio Diagnostics & Firewall Helper (Tab 2)
         // ═════════════════════════════════════════════════════════════════
 
+        // The test uses the same device list as sharing, but never changes the shared audio.
+        internal AudioDeviceDescriptor? SelectedMicrophone =>
+            comboAudioDevices.SelectedIndex >= 0 && comboAudioDevices.SelectedIndex < _audioDevices.Count &&
+            IsMicrophone(_audioDevices[comboAudioDevices.SelectedIndex]) ? _audioDevices[comboAudioDevices.SelectedIndex] : null;
+
+        // The default entry stays in the list without an ID and a device when the PC has no microphone.
+        private static bool IsMicrophone(AudioDeviceDescriptor device) => device.IsInput && (device.Id ?? device.Device?.ID) != null;
+
         private void UpdateDiagnosticInfo()
         {
-            lblAudioDiagInfo.Text = LocalizationService.Get(comboTestMic.SelectedIndex < 0
-                ? StringKeys.TestMissing : _webServer.IsRunning && cbAudio.Checked
+            var input = SelectedMicrophone;
+            btnTestMic.Enabled = input != null && !_testingMic;
+            lblAudioDiagInfo.Text = LocalizationService.Get(input == null
+                ? _audioDevices.Any(IsMicrophone) ? StringKeys.StudioPickMic : StringKeys.TestMissing
+                : _webServer.IsRunning && cbAudio.Checked
                 ? StringKeys.TestLive : StringKeys.TestInput);
         }
 
@@ -1011,8 +1011,8 @@ namespace ScreenTask
 
         private async void btnTestMic_Click(object? sender, EventArgs e)
         {
-            if (!btnTestMic.Enabled || comboTestMic.SelectedItem is not AudioDeviceDescriptor input) return;
-            btnTestMic.Enabled = comboTestMic.Enabled = false;
+            if (_testingMic || SelectedMicrophone is not { } input) return;
+            _testingMic = true;
             _testLevel.Visible = true;
             try
             {
@@ -1039,14 +1039,13 @@ namespace ScreenTask
             }
             finally
             {
+                _testingMic = false;
                 if (!IsDisposed)
                 {
                     _testLevel.Visible = false;
                     _testLevel.Value = 0;
                     btnTestMic.Text = LocalizationService.Get(StringKeys.BtnTestMic);
-                    comboTestMic.Enabled = true;
-                    btnTestMic.Enabled = comboTestMic.SelectedIndex >= 0;
-                    if (!btnTestMic.Enabled) UpdateDiagnosticInfo();
+                    btnTestMic.Enabled = SelectedMicrophone != null;
                 }
             }
         }
@@ -1217,22 +1216,10 @@ namespace ScreenTask
 
         private void PopulateAudioDevices()
         {
-            var previousInput = comboTestMic.SelectedItem as AudioDeviceDescriptor;
             var previous = _captureEngine.SelectedAudioDevice;
 
             comboAudioDevices.Items.Clear();
             _audioDevices = WasapiAudioCaptureService.GetAudioDevices();
-
-            comboTestMic.Items.Clear();
-            foreach (var input in _audioDevices.Where(d => d.IsInput && d.Device != null))
-                comboTestMic.Items.Add(input with { Name = input.Device!.FriendlyName });
-            if (comboTestMic.Items.Count > 0)
-                comboTestMic.SelectedIndex = Math.Max(0, comboTestMic.Items.Cast<AudioDeviceDescriptor>().ToList()
-                    .FindIndex(input => input.Id == previousInput?.Id));
-            btnTestMic.Enabled = comboTestMic.Enabled && comboTestMic.SelectedIndex >= 0;
-            comboTestMic.DropDownWidth = Math.Max(comboTestMic.Width, comboTestMic.Items.Cast<AudioDeviceDescriptor>()
-                .Select(d => TextRenderer.MeasureText(d.Name, comboTestMic.Font).Width + SystemInformation.VerticalScrollBarWidth)
-                .DefaultIfEmpty(0).Max());
 
             int selectedIndex = -1;
             for (int i = 0; i < _audioDevices.Count; i++)
@@ -2133,60 +2120,36 @@ namespace ScreenTask
         {
             try
             {
-                if (_httpClient.DefaultRequestHeaders.UserAgent.Count == 0)
+                var update = await FindUpdateAsync();
+                if (IsDisposed || Disposing || _isShuttingDown || SuppressModalDialogsForTesting) return;
+                if (update is var (latestTag, releasePage))
                 {
-                    _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd(Constants.UserAgent);
-                }
-
-                var response = await _httpClient.GetStringAsync(Constants.GitHubApiLatestReleaseUrl);
-                using var doc = JsonDocument.Parse(response);
-                if (doc.RootElement.TryGetProperty("tag_name", out var tagElem))
-                {
-                    string latestTag = tagElem.GetString() ?? "";
-                    string releaseUrl = Constants.GitHubReleasesUrl;
-                    if (doc.RootElement.TryGetProperty("html_url", out var urlElem) &&
-                        !string.IsNullOrWhiteSpace(urlElem.GetString()))
+                    BeginInvoke(() =>
                     {
-                        releaseUrl = urlElem.GetString()!;
-                    }
-
-                    if (!string.IsNullOrEmpty(latestTag) &&
-                        TryParseNormalizedVersion(latestTag, out var latest) &&
-                        TryParseNormalizedVersion(Constants.AppVersion, out var curr) &&
-                        latest > curr)
-                    {
-                        if (!SuppressModalDialogsForTesting && IsHandleCreated && !IsDisposed)
+                        if (ShowWorkspacePrompt(
+                            this,
+                            LocalizationService.Format(StringKeys.DialogUpdateMsg, latestTag),
+                            LocalizationService.Get(StringKeys.DialogUpdateTitle),
+                            MessageBoxButtons.YesNo,
+                            MessageBoxIcon.Information) == DialogResult.Yes)
                         {
-                            BeginInvoke(() =>
-                            {
-                                if (ShowWorkspacePrompt(
-                                    this,
-                                    LocalizationService.Format(StringKeys.DialogUpdateMsg, latestTag),
-                                    LocalizationService.Get(StringKeys.DialogUpdateTitle),
-                                    MessageBoxButtons.YesNo,
-                                    MessageBoxIcon.Information) == DialogResult.Yes)
-                                {
-                                    try { Process.Start(new ProcessStartInfo(releaseUrl) { UseShellExecute = true }); } catch { }
-                                }
-                            });
+                            try { Process.Start(new ProcessStartInfo(releasePage.AbsoluteUri) { UseShellExecute = true }); } catch { }
                         }
-                    }
-                    else if (manualCheck && IsHandleCreated && !IsDisposed)
-                    {
-                        BeginInvoke(() =>
-                        {
-                            ShowWorkspacePrompt(
-                                this,
-                                LocalizationService.Format(StringKeys.DialogUpToDateMsg, Constants.AppVersion),
-                                LocalizationService.Get(StringKeys.DialogUpToDateTitle),
-                                MessageBoxButtons.OK,
-                                MessageBoxIcon.Information);
-                        });
-                    }
+                    });
+                }
+                else if (manualCheck)
+                {
+                    BeginInvoke(() => ShowWorkspacePrompt(
+                        this,
+                        LocalizationService.Format(StringKeys.DialogUpToDateMsg, Constants.AppVersion),
+                        LocalizationService.Get(StringKeys.DialogUpToDateTitle),
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information));
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                if (!IsDisposed && !Disposing) Log($"Update check failed: {ex.Message}");
                 if (manualCheck && IsHandleCreated && !IsDisposed)
                 {
                     BeginInvoke(() =>
@@ -2200,6 +2163,15 @@ namespace ScreenTask
                     });
                 }
             }
+        }
+
+        // Null means this version is current. A failed check throws, so it never looks like "up to date".
+        internal async Task<(string Tag, Uri Page)?> FindUpdateAsync()
+        {
+            var release = await Releases.GetLatestAsync();
+            if (!TryParseNormalizedVersion(release.Tag, out var latest) || !TryParseNormalizedVersion(Constants.AppVersion, out var current))
+                throw new FormatException($"Unknown release version: {release.Tag}");
+            return latest > current ? release : null;
         }
 
         internal static bool TryParseNormalizedVersion(string? versionText, out Version normalized)

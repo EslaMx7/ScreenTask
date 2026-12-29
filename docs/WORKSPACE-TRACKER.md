@@ -13,7 +13,7 @@ Use sample frames for captures. Never include private desktops, live PINs or rea
 - [x] Share settings with screen, audio, network and access groups
 - [x] Viewers with empty state, per-session actions, latency and group messages
 - [x] Settings with General, Appearance, Video, Audio, Network, Access, Diagnostics and About
-- [x] Independent microphone selector, test feedback, speaker test and firewall request
+- [x] One audio device list for sharing and tests, test feedback, speaker test and firewall request
 - [x] Source picker with screen and window tabs, selection, empty state and refresh
 - [x] Enlarged QR, exit, restart, update, errors, confirmation and information prompts
 - [x] Feedback and crash report with editable details and optional diagnostics
@@ -36,13 +36,33 @@ Use sample frames for captures. Never include private desktops, live PINs or rea
 - [x] Source names lost their bracket order in Arabic
 - [x] Uneven card margins, a crowded firewall button and mixed "broadcast" wording
 
+## Changes from the first test build
+
+- [x] Logo: outline display like the original PNG, in the host header, the viewer header and the browser tab
+- [x] Live: Open link button beside Copy link
+- [x] Settings, Appearance: light and dark theme boxes with a color sample, one selected
+- [x] Settings, Audio: one device list. The microphone test uses it and works with Share audio off
+- [x] Update check: reads the public release link, so the GitHub API hourly limit cannot block it
+- [x] Release workflow: stops when the tag does not match the app version
+- [x] Source picker: pointer option removed. Share settings keeps the only one
+- [x] Header: website link beside the logo, Ready or Live at the far edge
+
+## Defects found in the independent review
+
+- [x] The picture address answered without the PIN
+- [x] Viewer status details showed before the PIN was accepted
+- [x] Viewers did not always get "Sharing ended" when the app closed
+- [x] Mute and disconnect did not reach the audio connection of that viewer
+- [x] A slow viewer could lose the "Sharing ended" message during shutdown
+- [x] Danger text was not readable in the light theme
+
 ## Verification
 
 - [x] Compact window at 150% scaling, light and dark, English and Arabic. German at 100%.
 - [x] Focus, minimum size, localized text and dropdown colors in the test suite
 - [x] Loopback session with two viewers: live, mute, disconnect, freeze, resume and stop
 - [x] Edge viewer: wrong PIN, correct PIN, first frame, freeze, resume and host stop
-- [ ] Independent review
+- [x] Independent review: 9 of 10 findings confirmed and fixed
 - [ ] Standalone package
 
 ## Needs a person or a device

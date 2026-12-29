@@ -12,7 +12,9 @@ public partial class frmMain
     private readonly Tile _back = new() { Name = "back" };
     private readonly Tile _pickSource = new() { Name = "chooseSource", Kind = Style.Outline };
     private readonly Tile _testShortcut = new() { Name = "audioSetup", Kind = Style.Outline };
-    private readonly Tile _appearance = new() { Name = "appearanceTheme", Kind = Style.Outline };
+    private readonly ThemeCard _light = new() { Name = "themeLight", Sample = Palette.Light };
+    private readonly ThemeCard _dark = new() { Name = "themeDark", Sample = Palette.Dark };
+    private readonly Label _website = new() { Name = "website", UseMnemonic = false, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft };
     private readonly Label _heading = Line("", 14, true);
     private readonly ProgressBar _testLevel = new() { Name = "testLevel", Visible = false };
     private readonly Label _portTitle = Line("", 10);
@@ -32,7 +34,7 @@ public partial class frmMain
     private void InitializeStudio()
     {
         Controls.AddRange([_header, _footer]);
-        _header.Controls.AddRange([_logo, _brand, _state, _elapsed, _viewerCount, _theme, _settings, _menu]);
+        _header.Controls.AddRange([_logo, _brand, _website, _viewerCount, _theme, _settings, _menu, _state]);
         _header.Paint += (_, e) => ControlPaint.DrawBorder(e.Graphics, _header.ClientRectangle,
             Theme.Line, 0, ButtonBorderStyle.None, Theme.Line, 0, ButtonBorderStyle.None,
             Theme.Line, 0, ButtonBorderStyle.None, Theme.Line, 1, ButtonBorderStyle.Solid);
@@ -63,13 +65,12 @@ public partial class frmMain
             var g = e.Graphics;
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             g.ScaleTransform(_logo.Width / 32f, _logo.Height / 32f);
-            using var blue = new SolidBrush(Palette.Light.Action);
-            using var pen = new Pen(Color.White, 2);
-            g.FillRoundedRectangle(blue, new Rectangle(0, 0, 32, 32), new Size(16, 16));
-            g.DrawRoundedRectangle(pen, new Rectangle(6, 7, 20, 14), new Size(5, 5));
-            g.DrawLine(pen, 16, 21, 16, 25);
-            g.DrawLine(pen, 12, 25, 20, 25);
-            g.DrawLines(pen, new Point[] { new(12, 16), new(16, 12), new(20, 16) });
+            // The same outline as WebServer/favicon.svg and the original logo_icon.png.
+            using var ink = new SolidBrush(Theme.Ink);
+            using var frame = new Pen(ink, 1.6f) { LineJoin = System.Drawing.Drawing2D.LineJoin.Miter };
+            g.DrawRectangle(frame, 1.4f, 5.9f, 29.2f, 17.6f);
+            g.FillRectangle(ink, 15.2f, 24.3f, 1.6f, 2f);
+            g.FillRectangle(ink, 7.7f, 26.2f, 16.6f, 1.6f);
         };
         _brand.Cursor = _logo.Cursor = Cursors.Hand;
         _brand.Click += (_, _) => GoHome();
@@ -83,7 +84,20 @@ public partial class frmMain
         _pickSource.Click += (_, _) => ShowVisualSourcePicker();
         _testShortcut.Text = Get(StringKeys.BtnTestMic);
         _testShortcut.Click += (_, _) => Navigate(Category.Audio);
-        _appearance.Click += (_, _) => _theme.PerformClick();
+        _light.Text = Get(StringKeys.StudioLight);
+        _dark.Text = Get(StringKeys.StudioDark);
+        _light.CheckedChanged += (_, _) => { if (_light.Checked) SetDarkMode(false); };
+        _dark.CheckedChanged += (_, _) => { if (_dark.Checked) SetDarkMode(true); };
+        _website.Text = new Uri(Constants.WebsiteUrl).Host;
+        _website.Font = new Font("Segoe UI", 9, FontStyle.Underline);
+        _website.RightToLeft = RightToLeft.No;
+        if (RightToLeft == RightToLeft.Yes) _website.TextAlign = ContentAlignment.MiddleRight;
+        _website.Cursor = Cursors.Hand;
+        _website.AccessibleRole = AccessibleRole.Link;
+        toolTipMain.SetToolTip(_website, Constants.WebsiteUrl);
+        _website.Click += (_, _) => menuHelpWebsite.PerformClick();
+        _state.Name = "state";
+        _state.TextAlign = ContentAlignment.MiddleRight;
         ((Tile)btnReportIssue).Caption = Get(StringKeys.StudioFeedback);
         _portTitle.Text = Get(StringKeys.StudioPort);
         cbCaptureMouse.Text = Get(StringKeys.StudioMouse);
@@ -123,10 +137,10 @@ public partial class frmMain
         }
         AddFields(_sections[Category.General], lblLanguageDesc, comboLanguage, lblLanguageRestartHint,
             cbAutoStart, cbMiniStart, cbCloseToTray);
-        AddFields(_sections[Category.Appearance], _appearance);
+        AddFields(_sections[Category.Appearance], _light, _dark);
         AddFields(_sections[Category.Video], lblFpsDesc, comboFps, lblQualityDesc, panelQualityRow);
         AddFields(_sections[Category.Audio], cbAudio, lblAudioDevice, comboAudioDevices, btnRefreshAudio,
-            _testShortcut, pbAudioMeter, lblAudioMeterText, lblAudioDiagInfo, comboTestMic, _testLevel, btnTestMic, btnTestSpeaker);
+            _testShortcut, pbAudioMeter, lblAudioMeterText, lblAudioDiagInfo, _testLevel, btnTestMic, btnTestSpeaker);
         AddFields(_sections[Category.Network], lblAdapter, comboIPs, btnRefreshIPs, _portTitle, numPort,
             lblFirewallDesc, btnFirewallRule);
         AddFields(_sections[Category.Access], cbPrivate, _accessHint, txtPassword, btnGenPin, btnCopyPin);
@@ -143,7 +157,7 @@ public partial class frmMain
             card.Padding = new Padding(LogicalToDeviceUnits(15));
             card.Font = new Font("Segoe UI Semibold", 10);
         }
-        foreach (var combo in new[] { comboAudioDevices, comboScreens, comboIPs, comboTestMic })
+        foreach (var combo in new[] { comboAudioDevices, comboScreens, comboIPs })
             combo.DropDown += (_, _) => combo.DropDownWidth = Math.Min(Screen.FromControl(combo).WorkingArea.Width,
                 Math.Max(combo.Width, combo.Items.Cast<object>().Select(item =>
                     TextRenderer.MeasureText(item.ToString(), combo.Font).Width + LogicalToDeviceUnits(34)).DefaultIfEmpty().Max()));
@@ -288,12 +302,11 @@ public partial class frmMain
         comboAudioDevices.AccessibleName = Get(StringKeys.StudioDevice);
         At(pbAudioMeter, 16, compact ? 143 : 102, span, 9);
         At(lblAudioMeterText, 16, 113, span, 23);
-        At(lblAudioDiagInfo, 16, 136, span, 44);
-        At(comboTestMic, 16, 182, span);
-        At(_testLevel, 16, 212, span, 7);
-        At(btnTestMic, 16, 224, span, 38);
-        At(btnTestSpeaker, 16, 268, span, 38);
-        foreach (var field in new Control[] { lblAudioDiagInfo, comboTestMic, btnTestMic, btnTestSpeaker, lblFirewallDesc, btnFirewallRule })
+        At(lblAudioDiagInfo, 16, 144, span, 44);
+        At(_testLevel, 16, 192, span, 7);
+        At(btnTestMic, 16, 206, span, 38);
+        At(btnTestSpeaker, 16, 252, span, 38);
+        foreach (var field in new Control[] { lblAudioDiagInfo, btnTestMic, btnTestSpeaker, lblFirewallDesc, btnFirewallRule })
             field.Visible = !compact;
         At(lblAdapter, 16, 32, span, 26);
         At(comboIPs, 16, 63, span - 48);
@@ -313,7 +326,9 @@ public partial class frmMain
         At(cbAutoStart, 16, 161, full, 43);
         At(cbMiniStart, 16, 205, full, 40);
         At(cbCloseToTray, 16, 246, full, 46);
-        At(_appearance, 16, 55, full, 42);
+        int theme = Math.Min(260, (full - 16) / 2);
+        At(_light, 16, 44, theme, 178);
+        At(_dark, 32 + theme, 44, theme, 178);
         At(lblFpsDesc, 16, 45, full);
         At(comboFps, 16, 83, full);
         At(lblQualityDesc, 16, 132, full);

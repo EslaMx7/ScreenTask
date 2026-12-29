@@ -261,6 +261,8 @@ namespace ScreenTask.Localization
         public const string StudioOn = nameof(StudioOn);
         public const string StudioOff = nameof(StudioOff);
         public const string StudioDark = nameof(StudioDark);
+        public const string StudioLight = nameof(StudioLight);
+        public const string StudioPickMic = nameof(StudioPickMic);
         public const string StudioManage = nameof(StudioManage);
         public const string StudioPublic = nameof(StudioPublic);
         public const string StudioPort = nameof(StudioPort);

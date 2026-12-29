@@ -28,7 +28,6 @@ namespace ScreenTask.UI
         public FlowLayoutPanel flowDisplays = null!;
         public FlowLayoutPanel flowWindows = null!;
         public Button btnRefresh = null!;
-        public CheckBox cbCaptureMouse = null!;
         public Label lblSelectedSource = null!;
         public Button btnSelect = null!;
         public Button btnCancel = null!;
@@ -43,12 +42,10 @@ namespace ScreenTask.UI
         public SourceSelectionForm(
             IReadOnlyList<ICaptureSource> sources,
             ICaptureSource? currentSource = null,
-            bool captureMouse = true,
             Func<List<ICaptureSource>>? refreshProvider = null)
         {
             _refreshProvider = refreshProvider;
             InitializeCustomComponents();
-            cbCaptureMouse.Checked = captureMouse;
             PopulateSources(sources, currentSource, selectDefault: true);
             tabControlSources.SelectedIndexChanged += (_, _) =>
             {
@@ -97,12 +94,11 @@ namespace ScreenTask.UI
             {
                 Dock = DockStyle.Top,
                 AutoSize = true,
-                ColumnCount = 3,
+                ColumnCount = 2,
                 RowCount = 1,
                 Padding = new Padding(16, 12, 16, 12)
             };
             panelTop.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            panelTop.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             panelTop.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             panelTop.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
@@ -123,7 +119,7 @@ namespace ScreenTask.UI
                 MinimumSize = new Size(95, 28),
                 Padding = new Padding(8, 2, 8, 2),
                 Anchor = AnchorStyles.Right,
-                Margin = new Padding(0, 0, 10, 0),
+                Margin = Padding.Empty,
                 UseVisualStyleBackColor = true
             };
             btnRefresh.Click += (s, e) =>
@@ -139,18 +135,8 @@ namespace ScreenTask.UI
                 }
             };
 
-            cbCaptureMouse = new CheckBox
-            {
-                Text = LocalizationService.Get(StringKeys.CbCaptureMouse),
-                AutoSize = true,
-                Anchor = AnchorStyles.Right,
-                Margin = new Padding(0, 4, 0, 2),
-                Checked = true
-            };
-
             panelTop.Controls.Add(lblTitle, 0, 0);
             panelTop.Controls.Add(btnRefresh, 1, 0);
-            panelTop.Controls.Add(cbCaptureMouse, 2, 0);
             Controls.Add(panelTop);
 
             var panelBottom = new TableLayoutPanel

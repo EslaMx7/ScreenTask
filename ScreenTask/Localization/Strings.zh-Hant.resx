@@ -626,7 +626,7 @@
   <data name="DialogNo" xml:space="preserve"><value>否</value></data>
   <data name="SourcePickerEmpty" xml:space="preserve"><value>沒有可用來源。請重新整理清單或切換分頁。</value></data>
   <data name="ShareLocal" xml:space="preserve"><value>只有你能看到預覽。開始分享後將顯示連結和 QR 碼。</value></data>
-  <data name="TestInput" xml:space="preserve"><value>選擇要測試的麥克風</value></data>
+  <data name="TestInput" xml:space="preserve"><value>測試上方選擇的麥克風。</value></data>
   <data name="TestMissing" xml:space="preserve"><value>找不到麥克風。請連接麥克風後再測試。</value></data>
   <data name="TestFailed" xml:space="preserve"><value>測試失敗。請檢查麥克風權限和音訊輸出。</value></data>
   <data name="TestLive" xml:space="preserve"><value>選擇測試麥克風。觀眾可能會聽到播放聲音。</value></data>
@@ -670,4 +670,6 @@
   <data name="StudioSearch" xml:space="preserve"><value>搜尋視窗</value></data>
   <data name="StudioEmptyIdle" xml:space="preserve"><value>開始分享後，觀看者會顯示在這裡。</value></data>
   <data name="StudioEmptyLive" xml:space="preserve"><value>分享連結以邀請他人。</value></data>
+  <data name="StudioLight" xml:space="preserve"><value>淺色主題</value></data>
+  <data name="StudioPickMic" xml:space="preserve"><value>請在上方選擇麥克風進行測試。</value></data>
 </root>

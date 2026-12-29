@@ -49,6 +49,27 @@ namespace ScreenTask.Tests.Integration
         }
 
         [Fact]
+        public async Task Stop_WaitsForSlowViewerToReceiveTheEndMessage()
+        {
+            using var host = new StreamBroadcaster(80);
+            using var engine = new ScreenCaptureEngine(host);
+            await using var server = new EmbeddedWebServer(host, engine);
+            await server.StartAsync("127.0.0.1", 0);
+            using var viewer = new ClientWebSocket();
+            await viewer.ConnectAsync(new Uri($"ws://127.0.0.1:{server.Port}/stream/ws"), CancellationToken.None);
+            while (host.ConnectedSessions.Count == 0) await Task.Delay(10);
+
+            var stop = server.StopAsync();
+            await Task.Delay(200);
+            Assert.False(stop.IsCompleted);
+            var result = await viewer.ReceiveAsync(new byte[1024], CancellationToken.None);
+            Assert.Equal(WebSocketMessageType.Close, result.MessageType);
+            Assert.Equal("Sharing ended", viewer.CloseStatusDescription);
+            await viewer.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "", CancellationToken.None);
+            await stop.WaitAsync(TimeSpan.FromSeconds(5));
+        }
+
+        [Fact]
         public async Task Viewer_ReceivesFreezeStatusAndExplicitHostStop()
         {
             using var socket = new ClientWebSocket();

@@ -184,6 +184,8 @@ namespace ScreenTask.Core.Streaming
                             await client.Socket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "Sharing ended", deadline.Token);
                     }
                     finally { client.Lock.Release(); }
+                    // The server cancels its connections next. Without this wait, a slow viewer can lose the end message.
+                    while (client.Socket.State == WebSocketState.CloseSent) await Task.Delay(20, deadline.Token);
                 }
                 catch (Exception e) when (e is OperationCanceledException or WebSocketException or ObjectDisposedException or InvalidOperationException)
                 {
