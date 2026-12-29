@@ -106,7 +106,6 @@
     label.textContent = state === 'live' ? (lastSourceName.replace(/:\s*\d+\s*[×x]\s*\d+/, '') || t('sourceLiveStream')) :
       t(state === 'disconnected' ? 'disconnectedTitle' : state === 'pin' ? 'pinTitle' : state);
     document.getElementById('frozenBadge').hidden = state !== 'frozen';
-    document.getElementById('streamStats').hidden = !hasReceivedVideoFrame;
     retry.hidden = document.getElementById('autoConnectRow').hidden = !isOffline();
     const stopped = state === 'ended' || state === 'removed';
     overlayDesc.hidden = stopped;

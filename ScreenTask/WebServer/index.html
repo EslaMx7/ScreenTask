@@ -22,10 +22,7 @@
 
     <div class="header-status" data-state="connecting">
       <div class="pulse-dot"></div>
-      <div>
-        <span id="sourceLabel" role="status" dir="auto" data-i18n="connecting">Connecting...</span>
-        <small id="streamStats" dir="ltr" hidden><span id="resValue"></span> · <span id="fpsValue">0 FPS</span> · <span id="latencyValue" title="Round-trip network latency" data-i18n-title="latencyTitle">-- ms</span></small>
-      </div>
+      <span id="sourceLabel" role="status" dir="auto" data-i18n="connecting">Connecting...</span>
     </div>
 
     <div class="header-actions">
@@ -88,7 +85,7 @@
         <button id="btnAudio" class="btn btn-icon" title="Unmute Audio" data-i18n-title="unmuteAudio" data-i18n-aria="unmuteAudio">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4zM16 9l6 6M22 9l-6 6"/></svg>
         </button>
-        <button id="btnAudioDiag" class="btn btn-icon" title="Audio Diagnostics and Speaker Test" aria-label="Audio Diagnostics" data-i18n-title="audioDiagTitle" data-i18n-aria="audioDiagAria">
+        <button id="btnAudioDiag" class="btn btn-icon" title="Diagnostics" aria-label="Diagnostics" data-i18n-title="diagnostics" data-i18n-aria="diagnostics">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M18 20V10M12 20V4M6 20v-6"/>
           </svg>
@@ -160,11 +157,17 @@
     <div id="audioDiagModal" class="pin-modal hidden" role="dialog" aria-modal="true" aria-labelledby="diagTitle">
       <div class="pin-card audio-card">
         <div class="dialog-heading">
-          <h3 id="diagTitle" data-i18n="audioDiagHeading">Audio Diagnostics</h3>
+          <h3 id="diagTitle" data-i18n="diagnostics">Diagnostics</h3>
           <button id="btnCloseAudioDiag" class="btn btn-icon" title="Close" data-i18n-title="closeTitle" data-i18n-aria="closeTitle">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
           </button>
         </div>
+        <section class="signal">
+          <h4 data-i18n="connectionHeading">Connection</h4>
+          <div><span data-i18n="resolutionLabel">Resolution:</span><strong id="resValue" dir="ltr">--</strong></div>
+          <div><span data-i18n="frameRateLabel">Frame rate:</span><strong id="fpsValue" dir="ltr">0 FPS</strong></div>
+          <div><span data-i18n="latencyLabel">Latency:</span><strong id="latencyValue" dir="ltr">-- ms</strong></div>
+        </section>
         <section class="signal">
           <h4 data-i18n="incomingAudioHeading">Incoming Audio Stream</h4>
           <div><span data-i18n="statusLabel">Status</span><strong id="audioStreamStatus" data-i18n="audioStatusWaiting">Waiting for stream...</strong></div>

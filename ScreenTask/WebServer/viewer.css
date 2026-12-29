@@ -53,11 +53,10 @@ body {
 
 /* Header */
 header {
-  min-height: 70px;
   background: var(--surface);
   border-bottom: 1px solid var(--surface-border);
-  padding: 0.75rem 1.5rem;
-  padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
+  padding: 4px 1rem;
+  padding-top: calc(4px + env(safe-area-inset-top, 0px));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -107,9 +106,6 @@ header {
   background-color: var(--success);
 }
 
-.header-status > div:last-child { min-width: 0; }
-#sourceLabel, #streamStats { display: block; }
-#streamStats { font-size: 0.7rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #autoConnectRow { display: flex; align-items: center; gap: 8px; min-height: 42px; cursor: pointer; }
 #autoConnect { width: 18px; height: 18px; accent-color: var(--accent); }
 
@@ -557,8 +553,8 @@ body.fs-active.fs-idle .floating-toolbar {
 /* Responsive Rules for Mobile */
 @media (max-width: 768px) {
   header {
-    padding: 0.5rem 0.85rem;
-    padding-top: calc(0.5rem + env(safe-area-inset-top, 0px));
+    padding: 4px 0.85rem;
+    padding-top: calc(4px + env(safe-area-inset-top, 0px));
   }
   .brand {
     font-size: 1rem;
@@ -567,7 +563,7 @@ body.fs-active.fs-idle .floating-toolbar {
   .header-status {
     font-size: 0.75rem;
     padding: 0.25rem 0.6rem;
-    max-width: 230px;
+    max-width: 140px;
   }
   .btn {
     min-height: 42px;
@@ -703,4 +699,13 @@ body.fs-active.fs-idle .floating-toolbar {
 @media(max-width: 540px) {
   .header-status { flex: 0 1 auto; max-width: 52%; }
   .brand span { display:none; }
+}
+
+/* Keep the bar thin, so the shared screen gets the space. */
+header .brand { font-size: 1rem; gap: 0.5rem; }
+header .brand svg { width: 24px; height: 24px; }
+header .header-status { padding-block: 3px; font-size: 0.8rem; }
+.header-actions > .btn, .viewer-menu summary { min-height: 32px; min-width: 36px; padding: 4px; border-color: transparent; }
+@media (pointer: coarse) {
+  .header-actions > .btn, .viewer-menu summary { min-height: 36px; min-width: 42px; }
 }

@@ -53,8 +53,8 @@ Use sample frames for captures. Never include private desktops, live PINs or rea
 - [x] Viewer: automatic reconnect every 5 seconds after stop, removal or connection loss. On by default, saved per browser
 - [x] Viewer: a removed viewer sees "Disconnected by the host"
 - [x] Viewer: the menu opens above every status screen
-- [x] Viewer: speaker symbol for muted audio, with the audio test beside it
-- [x] Viewer: resolution, FPS and latency in the header status. No volume slider
+- [x] Viewer: speaker symbol for muted audio, with Diagnostics beside it. No volume slider
+- [x] Viewer: thin header. One Diagnostics dialog holds resolution, frame rate, latency, incoming audio and the speaker test
 - [ ] Decision: a removed viewer can join again. Add a block list if the host needs one
 
 ## Defects found in the independent review
