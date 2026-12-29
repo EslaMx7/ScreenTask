@@ -63,7 +63,7 @@ Use sample frames for captures. Never include private desktops, live PINs or rea
 - [x] Loopback session with two viewers: live, mute, disconnect, freeze, resume and stop
 - [x] Edge viewer: wrong PIN, correct PIN, first frame, freeze, resume and host stop
 - [x] Independent review: 9 of 10 findings confirmed and fixed
-- [ ] Standalone package
+- [x] Standalone package starts alone and holds all seven languages
 
 ## Needs a person or a device
 
