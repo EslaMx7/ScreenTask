@@ -2,8 +2,8 @@ namespace ScreenTask
 {
     internal static class Constants
     {
-        public const string AppVersion = "2.3.0";
-        public const string AppDisplayName = "ScreenTask 2.3";
+        public const string AppVersion = "3.0.0";
+        public const string AppDisplayName = "ScreenTask 3.0";
         public const string AppSettingsFileName = "appsettings.xml";
         public const string GitHubLatestApiUrl = "https://api.github.com/repos/EslaMx7/ScreenTask/releases/latest";
         public const string GitHubReleasesUrl = "https://github.com/EslaMx7/ScreenTask/releases/latest";
@@ -13,6 +13,6 @@ namespace ScreenTask
         public const string SupportEmail = "support@eslamx.com";
         public const string BuyMeACoffeeUrl = "https://www.buymeacoffee.com/eslamx7";
         public const string TwitterUrl = "https://twitter.com/EslaMx7";
-        public const string UserAgent = "ScreenTask-v2";
+        public const string UserAgent = "ScreenTask";
     }
 }

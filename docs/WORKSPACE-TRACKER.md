@@ -1,6 +1,6 @@
 # ScreenTask workspace tracker
 
-Issue #109 • Desktop 01 and embedded viewer 02 • Approved interactive design, 29 December 2026.
+Issue #109 • Desktop 01 and embedded viewer 02 • Approved interactive design, 29 December 2026. Released in version 3.0.
 
 A check means the implementation is in this branch. See verification below for test scope.
 Use sample frames for captures. Never include private desktops, live PINs or real device identifiers in artifacts.
@@ -22,7 +22,7 @@ Use sample frames for captures. Never include private desktops, live PINs or rea
 
 - [x] Viewer header, appearance, language, project links and responsive toolbar
 - [x] First frame, live, freeze, disconnect, retry and host stop
-- [x] PIN, errors, announcements, audio, volume, speaker test and diagnostics
+- [x] PIN, errors, announcements, audio, speaker test and diagnostics
 - [x] Fit, zoom, full screen, snapshot and control visibility
 
 ## Defects found and fixed during verification
@@ -55,7 +55,7 @@ Use sample frames for captures. Never include private desktops, live PINs or rea
 - [x] Viewer: the menu opens above every status screen
 - [x] Viewer: speaker symbol for muted audio, with Diagnostics beside it. No volume slider
 - [x] Viewer: thin header. One Diagnostics dialog holds resolution, frame rate, latency, incoming audio and the speaker test
-- [ ] Decision: a removed viewer can join again. Add a block list if the host needs one
+- [x] Version 3.0 keeps this behavior: a removed viewer can join again. A block list is a possible later feature
 
 ## Defects found in the independent review
 

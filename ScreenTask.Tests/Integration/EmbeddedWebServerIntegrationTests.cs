@@ -187,7 +187,7 @@ namespace ScreenTask.Tests.Integration
             var root = doc.RootElement;
 
             Assert.Equal("ScreenTask", root.GetProperty("appName").GetString());
-            Assert.Equal("2.3.0", root.GetProperty("version").GetString());
+            Assert.Equal("3.0.0", root.GetProperty("version").GetString());
             Assert.True(root.TryGetProperty("viewers", out _));
             Assert.True(root.TryGetProperty("fps", out _));
             Assert.True(root.TryGetProperty("language", out var langProp));

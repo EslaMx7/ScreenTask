@@ -1,6 +1,6 @@
 # Project Overview
 
-ScreenTask 2.3 is a free, open-source, portable Windows desktop application built with modern
+ScreenTask 3.0 is a free, open-source, portable Windows desktop application built with modern
 .NET (targeting .NET 10.0 Windows desktop with C# 14) that provides instant, zero-configuration
 screen and audio sharing over local Wi-Fi, Ethernet LAN, or mobile hotspots without requiring
 internet access. It features low-latency (<50ms) dual-channel binary WebSocket streaming, NAudio 3
@@ -15,9 +15,12 @@ supporting iOS Safari, Android Chrome, and desktop browsers.
   * `Core/` - Core domain engines for audio, screen capture, networking, and streaming.
     * `Audio/` - NAudio 3 WASAPI audio capture service for loopback and microphone devices.
     * `Capture/` - Capture abstraction, Win32 GDI interop, and capture timer engine.
-    * `Network/` - Network adapter enumeration, firewall rule helpers, and QR code generation.
+    * `Network/` - Network adapter enumeration, firewall rule helpers, QR code generation, and the `ReleaseCheck` update check.
     * `Streaming/` - In-memory JPEG encoding, frame-dropping protection, WebSocket broadcaster, and `ViewerSession` fleet telemetry.
-  * `UI/` - Windows Forms single-window host UI and custom components.
+  * `frmMain*.cs` - The workspace shell. Partials: `Workspace` (shell, home, theme), `Studio` (settings pages and menu), `Audience` (viewers page), `LocalPreview` (preview before sharing).
+  * `UI/` - Custom controls and secondary windows for the workspace.
+    * `WorkspaceStyle.cs`, `Tile.cs`, `ThemeCard.cs`, `WorkspaceCombo.cs`, `WorkspaceSwitch.cs` - Palettes and themed controls. Use these for new UI.
+    * `WorkspacePrompt.cs`, `PairingCode.cs` - Themed message dialog and QR code control.
     * `FeedbackForm.cs` - In-app bug report and feature request dialog with auto-diagnostics, GitHub Issues integration, and email/clipboard fallback.
     * `MonitorPreview.cs` - Native confidence monitor panel with live overlay indicators.
     * `SourceCard.cs` - Visual source selection card for displays and application windows.
@@ -116,7 +119,7 @@ dotnet publish ScreenTask/ScreenTask.csproj -c Release -r win-x64 --self-contain
 ```mermaid
 flowchart TD
     subgraph Host["Host PC (ScreenTask.exe)"]
-        UI["frmMain (Single-Window Console UI)"] -->|Embedded Panels| VIEWS["Views (Broadcast, Clients, Sources, Network, Prefs)"]
+        UI["frmMain (Workspace Shell)"] -->|Embedded Panels| VIEWS["Pages (Home, Share settings, Viewers, Settings)"]
         VIEWS -->|Configure| ENGINE["ScreenCaptureEngine"]
         VIEWS -->|Configure| AUDIO["WasapiAudioCaptureService"]
         ENGINE -->|Frames| BROADCASTER["StreamBroadcaster"]
@@ -135,11 +138,10 @@ flowchart TD
 ```
 
 ### Component Breakdown & Data Flow
-1. **Compact 3-Tab Native UI (`frmMain`)**: Unified into a native Windows Forms `TabControl`
-   with 3 organized tabs (`Broadcast`, `Connected Viewers`, `Settings & Logs`) built using native
-   `GroupBox` and `TableLayoutPanel` containers, classic Windows Light theme styling, opt-in
-   audio streaming (muted by default), inline QR code pairing on the main Broadcast tab, and an
-   on-demand visual source picker dialog (`SourceSelectionForm`).
+1. **Workspace shell (`frmMain`)**: One window with a fixed header and footer. The center shows Home,
+   Share settings, Viewers, or Settings. The local preview runs before sharing and sends nothing to the
+   network. The link, QR code, PIN, and LIVE badge show only while sharing. Audio is off by default.
+   Colors come from `Palette.Light` and `Palette.Dark`. Text comes from the `.resx` catalogs.
 2. **ScreenCaptureEngine**: Driven by an asynchronous high-resolution timer loop. Captures frames
    from `ICaptureSource` (`ScreenCaptureSource` or `WindowCaptureSource`) using GDI32 BitBlt or
    PrintWindow, conditionally draws the hardware mouse cursor, and pushes bitmaps to broadcaster.
@@ -159,7 +161,8 @@ flowchart TD
    true fullscreen watch mode (standard Fullscreen API on Android/desktop with Android landscape lock,
    `webkitRequestFullscreen` on iPad, iPhone native video player via a primed `canvas.captureStream()`
    proxy video, CSS immersive fallback, 3 s idle chrome/cursor hide, phone landscape header hide, `F`
-   key and double-click toggle), ping/pong heartbeats, and on-screen broadcast alert toasts.
+   key and double-click toggle), ping/pong heartbeats, on-screen broadcast alert toasts, automatic
+   reconnect every 5 seconds (on by default), and one Diagnostics dialog for connection and audio.
 
 ## Testing Strategy
 
@@ -180,7 +183,7 @@ flowchart TD
    * Run `dotnet test` from repository root.
 5. **CI & Release Execution**:
    * Automated CI workflow (`.github/workflows/ci.yml`) targeting `windows-latest` on pushes and pull requests to `master`.
-   * Automated GitHub Release workflow (`.github/workflows/release.yml`) triggered on `v*` tags (`v2.3`), publishing `ScreenTask-<tag>-win-x64-standalone.exe`, `ScreenTask-<tag>-win-x64-portable.zip`, and `SHA256SUMS.txt`.
+   * Automated GitHub Release workflow (`.github/workflows/release.yml`) triggered on `v*` tags (`v3.0`), publishing `ScreenTask-<tag>-win-x64-standalone.exe`, `ScreenTask-<tag>-win-x64-portable.zip`, and `SHA256SUMS.txt`.
 
 ## Security & Compliance
 
@@ -189,6 +192,7 @@ flowchart TD
   * PIN authentication uses in-memory comparison over `/api/auth` without database persistence.
 * **Network Exposure**:
   * Server binds strictly to the selected adapter IPv4 address plus loopback (`127.0.0.1`), or to `0.0.0.0` only when the user explicitly selects **All adapters**.
+  * `/ScreenTask.jpg` and the details in `/api/status` need an authorized session when the PIN is on.
   * Unauthenticated WebSocket attempts are terminated with `PolicyViolation` (1008) when PIN
     protection is enabled.
 * **Native Interop & Memory**:
@@ -237,7 +241,9 @@ flowchart TD
 
 * [README.md](README.md) - End-user setup guide, feature overview, and version comparison.
 * [Official Project Website](https://screentask.eslamx.com/) - Landing page, user tutorials, and downloads.
-* [ScreenTask 2.0 Release Hub](https://screentask.eslamx.com/v2) - Feature deep-dive and v1.x vs v2.0 comparison.
+* [ScreenTask 3 Release Hub](https://screentask.eslamx.com/v3) - What changed in version 3.
+* [ScreenTask 2 Release History](https://screentask.eslamx.com/v2) - Version 2 features and the comparison with version 1.
+* [Workspace tracker](docs/WORKSPACE-TRACKER.md) - Coverage and checks for each page.
 * [Legacy v1.2 Classic Archive](https://screentask.eslamx.com/v1) - Preserved downloads for Windows Vista/7/8 and 32-bit systems.
 * > TODO: Create `docs/ARCH.md` with binary WebSocket frame header specifications.
 * > TODO: Create `docs/CONTRIBUTING.md` with guidelines for pull requests and code review.

@@ -9,11 +9,11 @@ ScreenTask shares your Windows screen and sound over Wi-Fi or a network cable. P
 [![CI](https://img.shields.io/github/actions/workflow/status/EslaMx7/ScreenTask/ci.yml?branch=master&style=flat-square&label=CI)](https://github.com/EslaMx7/ScreenTask/actions/workflows/ci.yml)
 [![License: GPLv3](https://img.shields.io/badge/license-GPLv3-blue.svg?style=flat-square)](LICENSE)
 
-[![The ScreenTask window: live preview, Start Broadcast button, sound options, web address, PIN, and QR code](https://screentask.eslamx.com/screenshots/v2-main.png)](https://screentask.eslamx.com/)
+[![The ScreenTask window: live preview, QR code, Copy link and Open link buttons, viewer count, and Stop sharing](docs/images/v3-main.png)](https://screentask.eslamx.com/)
 
 ## Download
 
-### [⬇ Download ScreenTask 2.3 for Windows](https://github.com/EslaMx7/ScreenTask/releases/download/v2.3/ScreenTask-v2.3-win-x64-standalone.exe)
+### [⬇ Download ScreenTask 3.0 for Windows](https://github.com/EslaMx7/ScreenTask/releases/download/v3.0/ScreenTask-v3.0-win-x64-standalone.exe)
 
 Free. Windows 10 and 11, 64-bit. No install: download the file and double-click it. Viewers do not download anything.
 
@@ -21,7 +21,7 @@ Free. Windows 10 and 11, 64-bit. No install: download the file and double-click 
 
 Other downloads:
 
-- **Small portable version** ([.zip, about 7 MB](https://github.com/EslaMx7/ScreenTask/releases/download/v2.3/ScreenTask-v2.3-win-x64-portable.zip)): for PCs that already have the Microsoft .NET 10 Desktop Runtime.
+- **Small portable version** ([.zip, about 7 MB](https://github.com/EslaMx7/ScreenTask/releases/download/v3.0/ScreenTask-v3.0-win-x64-portable.zip)): for PCs that already have the Microsoft .NET 10 Desktop Runtime.
 - **Windows Vista, 7, 8, or a 32-bit PC:** get the classic [ScreenTask v1.2](https://screentask.eslamx.com/v1).
 - **Linux and macOS:** try the [community-made Java version](https://github.com/ahmadomar/ScreenTask).
 
@@ -37,10 +37,16 @@ Use **Freeze** to pause the picture. Audio has a separate switch.
 The gear opens Settings. Select Audio to test a microphone without sharing it. Select Diagnostics to view or copy the log.
 Use the three dots or F10 for secondary commands. Press Escape to return home.
 
-See the [workspace tracker](docs/WORKSPACE-TRACKER.md) for page coverage and verification.
+| Share settings | Viewers |
+| :---: | :---: |
+| ![Share settings with screen, audio, network and access groups](docs/images/v3-share-settings.png) | ![Viewers page with three devices and a message box](docs/images/v3-viewers.png) |
 
-In the browser, move the pointer, tap the screen or press Tab to restore the floating controls.
-Open **Stream details** for resolution, frame rate, latency, volume and audio diagnostics.
+### In the browser
+
+![The viewer in a desktop browser with a thin header and floating controls](docs/images/v3-viewer-desktop.png)
+
+Move the pointer, tap the screen or press Tab to show the floating controls. Select the speaker to hear the sound.
+Open **Diagnostics** for resolution, frame rate, latency and a speaker test. The viewer reconnects by itself every 5 seconds when the connection drops.
 
 ## What you get
 
@@ -67,9 +73,11 @@ Open **Stream details** for resolution, frame rate, latency, volume and audio di
 
 Still stuck? Read the [troubleshooting guide](https://screentask.eslamx.com/guides/screentask-troubleshooting-connection-ip-port) or [open an issue](https://github.com/EslaMx7/ScreenTask/issues).
 
-## What's new in 2.3
+## What's new in 3.0
 
-ScreenTask 2.3 runs on .NET 10 LTS, with C# 14 and updated audio and QR libraries. .NET 10 gets security patches until November 2028. The standalone EXE still needs no install. The small portable ZIP now needs the Microsoft .NET 10 Desktop Runtime. Read the [2.3 release notes](docs/release-notes/v2.3.md) or [everything new in version 2](https://screentask.eslamx.com/v2).
+ScreenTask 3 has a new interface on the desktop and in the browser. You get one window for the whole session, a live preview before you share, a page for your viewers, light and dark themes, and a browser viewer that reconnects by itself.
+
+**If you use a PIN, update from version 2.3.** Version 3.0 also protects the picture address and the status details with the PIN. Read the [3.0 release notes](docs/release-notes/v3.0.md) or [what's new in version 3](https://screentask.eslamx.com/v3).
 
 ## Free since 2014
 
@@ -109,11 +117,12 @@ Output: `ScreenTask/bin/Release/net10.0-windows10.0.19041.0/win-x64/publish/Scre
 
 ### Verify a download
 
-Each release is built by GitHub Actions from a `v*` tag and ships a [`SHA256SUMS.txt`](https://github.com/EslaMx7/ScreenTask/releases/latest). Compare with `Get-FileHash .\ScreenTask-v2.3-win-x64-standalone.exe`.
+Each release is built by GitHub Actions from a `v*` tag and ships a [`SHA256SUMS.txt`](https://github.com/EslaMx7/ScreenTask/releases/latest). Compare with `Get-FileHash .\ScreenTask-v3.0-win-x64-standalone.exe`.
 
 ### Feedback and contributing
 
-- Bugs and ideas: [GitHub Issues](https://github.com/EslaMx7/ScreenTask/issues), or **Help → Report a Bug** in the app (it pre-fills system details).
+- Bugs and ideas: [GitHub Issues](https://github.com/EslaMx7/ScreenTask/issues), or the feedback command in the three-dot menu of the app (it pre-fills system details).
+- Design coverage: see the [workspace tracker](docs/WORKSPACE-TRACKER.md) for each page and its checks.
 - Translations: see [docs/TRANSLATING.md](docs/TRANSLATING.md) to improve or add a language.
 - Private logs: [support@eslamx.com](mailto:support@eslamx.com)
 

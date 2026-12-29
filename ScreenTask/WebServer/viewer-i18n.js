@@ -4,7 +4,7 @@
       name: 'English',
       dir: 'ltr',
       strings: {
-        pageTitle: 'ScreenTask 2.3 – Live Screen Viewer',
+        pageTitle: 'ScreenTask 3.0 – Live Screen Viewer',
         brandTitle: 'ScreenTask Website',
         frozen: 'Frozen',
         ended: 'Sharing ended',
@@ -78,7 +78,7 @@
       name: 'العربية',
       dir: 'rtl',
       strings: {
-        pageTitle: 'ScreenTask 2.3 – عارض الشاشة المباشر',
+        pageTitle: 'ScreenTask 3.0 – عارض الشاشة المباشر',
         brandTitle: 'موقع ScreenTask',
         frozen: 'مجمّد',
         ended: 'انتهت المشاركة',
@@ -152,7 +152,7 @@
       name: 'Deutsch',
       dir: 'ltr',
       strings: {
-        pageTitle: 'ScreenTask 2.3 – Live-Bildschirmbetrachter',
+        pageTitle: 'ScreenTask 3.0 – Live-Bildschirmbetrachter',
         brandTitle: 'ScreenTask-Website',
         frozen: 'Eingefroren',
         ended: 'Freigabe beendet',
@@ -226,7 +226,7 @@
       name: 'Español',
       dir: 'ltr',
       strings: {
-        pageTitle: 'ScreenTask 2.3 – Visor de pantalla en vivo',
+        pageTitle: 'ScreenTask 3.0 – Visor de pantalla en vivo',
         brandTitle: 'Sitio web de ScreenTask',
         frozen: 'En pausa',
         ended: 'Fin de la transmisión',
@@ -300,7 +300,7 @@
       name: 'Français',
       dir: 'ltr',
       strings: {
-        pageTitle: 'ScreenTask 2.3 – Visionneuse en direct',
+        pageTitle: 'ScreenTask 3.0 – Visionneuse en direct',
         brandTitle: 'Site Web de ScreenTask',
         frozen: 'En pause',
         ended: 'Partage terminé',
@@ -374,7 +374,7 @@
       name: '简体中文',
       dir: 'ltr',
       strings: {
-        pageTitle: 'ScreenTask 2.3 – 实时屏幕观看器',
+        pageTitle: 'ScreenTask 3.0 – 实时屏幕观看器',
         brandTitle: 'ScreenTask 官网',
         frozen: '已冻结',
         ended: '共享已结束',
@@ -448,7 +448,7 @@
       name: '繁體中文',
       dir: 'ltr',
       strings: {
-        pageTitle: 'ScreenTask 2.3 – 即時螢幕檢視器',
+        pageTitle: 'ScreenTask 3.0 – 即時螢幕檢視器',
         brandTitle: 'ScreenTask 官方網站',
         frozen: '已凍結',
         ended: '分享已結束',

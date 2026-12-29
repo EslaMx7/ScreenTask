@@ -172,7 +172,7 @@ namespace ScreenTask.Tests.UI
                 using var form = new frmMain();
 
                 Assert.NotNull(form);
-                Assert.Contains("ScreenTask 2.3", form.Text);
+                Assert.Contains("ScreenTask 3.0", form.Text);
                 Assert.True(form.ClientSize.Width >= 750, $"Expected ClientSize.Width >= 750, got {form.ClientSize.Width}");
                 Assert.True(form.ClientSize.Height >= 550, $"Expected ClientSize.Height >= 550, got {form.ClientSize.Height}");
                 Assert.True(form.MinimumSize.Width >= 700, $"Expected MinimumSize.Width >= 700, got {form.MinimumSize.Width}");
@@ -1202,7 +1202,7 @@ namespace ScreenTask.Tests.UI
                 Assert.Contains("Report Bug", mainForm.btnReportIssue.Text);
 
                 var snapshot = mainForm.BuildFeedbackDiagnosticsSnapshot();
-                Assert.Equal("2.3.0", snapshot.AppVersion);
+                Assert.Equal("3.0.0", snapshot.AppVersion);
                 Assert.False(snapshot.IsAudioEnabled);
                 Assert.Contains("Sample diagnostic log entry", snapshot.RecentLogLines);
 
@@ -1215,7 +1215,7 @@ namespace ScreenTask.Tests.UI
                 Assert.DoesNotContain("Sample diagnostic log entry", feedbackForm.BuildFullReportText());
                 feedbackForm.cbIncludeDiagnostics.Checked = true;
                 feedbackForm.txtDetails.Text = "Audio stops after one minute.";
-                Assert.Contains("ScreenTask Version: 2.3.0", feedbackForm.txtDiagnostics.Text);
+                Assert.Contains("ScreenTask Version: 3.0.0", feedbackForm.txtDiagnostics.Text);
                 Assert.Contains("Sample diagnostic log entry", feedbackForm.txtDiagnostics.Text);
 
                 feedbackForm.txtTitle.Text = "Audio stutters on second monitor";
@@ -1277,10 +1277,10 @@ namespace ScreenTask.Tests.UI
         }
 
         [Theory]
-        [InlineData("v2.2", false)]
+        [InlineData("v2.3", false)]
         [InlineData("v" + ScreenTask.Constants.AppVersion, false)]
-        [InlineData("v2.10", true)]
-        [InlineData("v99.0", true)]
+        [InlineData("v3.0.1", true)]
+        [InlineData("v3.10", true)]
         public void UpdateCheck_FindsOnlyNewerReleases(string tag, bool newer)
         {
             RunInSta(() =>
