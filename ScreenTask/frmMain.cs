@@ -2251,12 +2251,6 @@ namespace ScreenTask
             }
             catch { }
 
-            try
-            {
-                _broadcaster?.Dispose();
-            }
-            catch { }
-
             if (_webServer != null && _webServer.IsRunning)
             {
                 try
@@ -2280,6 +2274,13 @@ namespace ScreenTask
                 }
                 catch { }
             }
+
+            // Dispose this last, so viewers receive the end message instead of a lost connection.
+            try
+            {
+                _broadcaster?.Dispose();
+            }
+            catch { }
 
             try
             {

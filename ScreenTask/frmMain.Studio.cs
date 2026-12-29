@@ -210,7 +210,12 @@ public partial class frmMain
         _overflow.Items.Add(Get(StringKeys.StudioLogs), null, (_, _) => Navigate(Category.Diagnostics));
         _overflow.Items.Add(Get(StringKeys.StudioFeedback), null, (_, _) => ShowFeedbackDialog(FeedbackType.BugReport));
         WorkspaceStyle.Menu(_overflow, Theme);
-        _overflow.Show(_menu, new Point(0, _menu.Height), ToolStripDropDownDirection.BelowLeft);
+        bool rtl = RightToLeft == RightToLeft.Yes;
+        _overflow.RightToLeft = RightToLeft;
+        // Open toward the center of the window.
+        var anchor = _menu.RectangleToScreen(_menu.ClientRectangle);
+        _overflow.Show(new Point(rtl ? anchor.Left : anchor.Right, anchor.Bottom),
+            rtl ? ToolStripDropDownDirection.BelowRight : ToolStripDropDownDirection.BelowLeft);
     }
 
     private void ArrangeStudio()

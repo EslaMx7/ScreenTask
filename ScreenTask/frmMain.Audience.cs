@@ -15,6 +15,7 @@ public partial class frmMain
     private readonly Tile _details = new() { Name = "viewerDetails", Glyph = "\uE9D9" };
     private readonly Label _messageTitle = Line("", 11, true);
     private readonly Dictionary<string, Panel> _rows = [];
+    private readonly Font _rowName = new("Segoe UI Semibold", 10), _rowInfo = new("Segoe UI", 9), _rowIcon = new("Segoe MDL2 Assets", 15);
     private bool _showDetails;
 
     private void InitializeAudience()
@@ -42,6 +43,12 @@ public partial class frmMain
         grpAnnouncement.Visible = false;
         tableViewers.RowStyles[1].Height = 0;
         _audience.BringToFront();
+        Disposed += (_, _) =>
+        {
+            _rowName.Dispose();
+            _rowInfo.Dispose();
+            _rowIcon.Dispose();
+        };
     }
 
     private void SyncRows(IReadOnlyCollection<ViewerSession> sessions)
@@ -50,6 +57,7 @@ public partial class frmMain
         var ids = sessions.Select(session => session.Id).ToHashSet();
         foreach (var id in _rows.Keys.Where(id => !ids.Contains(id)).ToArray())
         {
+            toolTipMain.SetToolTip(_rows[id].Controls[5], null);
             _rows[id].Dispose();
             _rows.Remove(id);
         }
@@ -60,12 +68,11 @@ public partial class frmMain
             {
                 row = new Panel { Name = "viewerRow", BackColor = Theme.Paper };
                 // GDI text cannot draw the session emoji. Use the same symbol font as the buttons.
-                var icon = Line(session.DeviceIcon switch { "📱" => "\uE8EA", "🌐" => "\uE774", _ => "\uE977" }, 14);
-                icon.Font = new Font("Segoe MDL2 Assets", 15);
+                var icon = RowLabel(session.DeviceIcon switch { "📱" => "\uE8EA", "🌐" => "\uE774", _ => "\uE977" }, _rowIcon);
                 icon.TextAlign = ContentAlignment.MiddleCenter;
-                var name = Line(session.DeviceName, 10, true);
-                var info = Line("", 9);
-                var latency = Line("", 9);
+                var name = RowLabel(session.DeviceName, _rowName);
+                var info = RowLabel("", _rowInfo);
+                var latency = RowLabel("", _rowInfo);
                 var mute = new Tile { Name = "muteViewer", Colors = Theme };
                 var remove = new Tile { Name = "disconnectViewer", Colors = Theme, Glyph = "\uE8F8", Kind = Style.Outline };
                 remove.AccessibleName = Get(StringKeys.BtnKickViewer) + " " + session.DeviceName;
@@ -85,7 +92,7 @@ public partial class frmMain
                 row.Controls.AddRange([icon, name, info, latency, mute, remove]);
                 _sessions.Controls.Add(row);
                 _rows.Add(id, row);
-                WorkspaceStyle.Apply(row, Theme);
+                StyleRow(row);
             }
             row.Controls[2].Text = $"{session.BrowserName}   ·   {session.RemoteIp}   ·   {session.FormattedUptime}";
             row.Controls[3].Text = session.RttMs > 0 ? $"{session.RttMs:0} ms" : "…";
@@ -93,6 +100,24 @@ public partial class frmMain
         }
         if (_rows.Count == 0) _showDetails = false;
         ArrangeAudience();
+    }
+
+    // Rows share the form's fonts, because disposing a control does not dispose its font.
+    private static Label RowLabel(string text, Font font) => new()
+    {
+        Text = text,
+        Font = font,
+        AutoEllipsis = true,
+        UseMnemonic = false,
+        TextAlign = ContentAlignment.MiddleLeft
+    };
+
+    private void StyleRow(Panel row)
+    {
+        WorkspaceStyle.Apply(row, Theme);
+        row.BackColor = Theme.Paper;
+        foreach (Control field in row.Controls) field.BackColor = Theme.Paper;
+        row.Controls[2].ForeColor = row.Controls[3].ForeColor = Theme.Quiet;
     }
 
     private void ArrangeAudience()
@@ -142,7 +167,6 @@ public partial class frmMain
             At(3, width - 322, 14, 74, 38);
             At(4, width - 246, 14, 181, 40);
             At(5, width - 54, 14, 42, 40);
-            row.Controls[2].ForeColor = row.Controls[3].ForeColor = Theme.Quiet;
             y += 73;
         }
         _messageTitle.SetBounds(D(20), D(h - 124), D(w - 40), D(30));

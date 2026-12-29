@@ -19,6 +19,21 @@ namespace ScreenTask.Tests.UI
 {
     public class MainFormUiTests
     {
+        [Fact]
+        public void DangerText_IsReadableInBothThemes()
+        {
+            static double Light(Color c)
+            {
+                static double Part(byte v) => v <= 10 ? v / 3294.6 : Math.Pow((v / 255.0 + 0.055) / 1.055, 2.4);
+                return 0.2126 * Part(c.R) + 0.7152 * Part(c.G) + 0.0722 * Part(c.B);
+            }
+            foreach (var palette in new[] { Palette.Light, Palette.Dark })
+            {
+                double a = Light(palette.Red), b = Light(palette.Paper);
+                Assert.True((Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05) >= 4.5);
+            }
+        }
+
         [Theory]
         [InlineData("en", false)]
         [InlineData("ar", true)]
@@ -480,8 +495,17 @@ namespace ScreenTask.Tests.UI
                     Row("disconnectViewer").PerformClick();
                     Until(() => form.Controls.Find("viewerRow", true).Length == 1);
                     Assert.False(Assert.Single(form.Broadcaster.ConnectedSessions).IsAudioMuted);
-                    var stop = server.StopAsync();
-                    Until(() => stop.IsCompleted);
+                    // A normal exit must tell the remaining viewer that sharing ended.
+                    var remaining = new[] { first, second }.Select(socket => Task.Run(async () =>
+                    {
+                        var buffer = new byte[1 << 16];
+                        while ((await socket.ReceiveAsync(buffer, CancellationToken.None)).MessageType !=
+                            System.Net.WebSockets.WebSocketMessageType.Close) { }
+                        return socket.CloseStatusDescription;
+                    })).ToArray();
+                    var exit = form.PerformGracefulShutdownAsync();
+                    Until(() => exit.IsCompleted && remaining.All(task => task.IsCompleted));
+                    Assert.Single(remaining, task => task.IsCompletedSuccessfully && task.Result == "Sharing ended");
                 }
                 finally
                 {

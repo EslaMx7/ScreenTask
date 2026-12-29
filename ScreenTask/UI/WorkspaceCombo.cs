@@ -6,6 +6,17 @@ internal sealed class WorkspaceCombo : ComboBox
 {
     internal Palette Colors { get; set; } = Palette.Light;
 
+    private Palette Active => SystemInformation.HighContrast
+        ? Colors with
+        {
+            Wash = SystemColors.Window,
+            Ink = SystemColors.WindowText,
+            Quiet = SystemColors.GrayText,
+            Action = SystemColors.Highlight,
+            OnAction = SystemColors.HighlightText
+        }
+        : Colors;
+
     public WorkspaceCombo()
     {
         DropDownStyle = ComboBoxStyle.DropDownList;
@@ -41,8 +52,8 @@ internal sealed class WorkspaceCombo : ComboBox
         var g = e.Graphics;
         int D(int n) => LogicalToDeviceUnits(n);
         bool rtl = RightToLeft == RightToLeft.Yes;
-        var ink = Enabled ? Colors.Ink : Colors.Quiet;
-        g.Clear(Colors.Wash);
+        var ink = Enabled ? Active.Ink : Active.Quiet;
+        g.Clear(Active.Wash);
         int arrow = D(24);
         DrawLabel(g, SelectedIndex < 0 ? "" : GetItemText(SelectedItem),
             new Rectangle(rtl ? arrow : D(4), 0, Math.Max(1, Width - arrow - D(4)), Height), ink);
@@ -61,11 +72,11 @@ internal sealed class WorkspaceCombo : ComboBox
             return;
         }
         bool selected = (e.State & DrawItemState.Selected) != 0;
-        using var fill = new SolidBrush(selected ? Colors.Action : Colors.Wash);
+        using var fill = new SolidBrush(selected ? Active.Action : Active.Wash);
         e.Graphics.FillRectangle(fill, e.Bounds);
-        if (e.Index < 0) return;
+        if (e.Index < 0 || e.Index >= Items.Count) return;
         DrawLabel(e.Graphics, GetItemText(Items[e.Index]),
-            Rectangle.Inflate(e.Bounds, -LogicalToDeviceUnits(4), 0), selected ? Colors.OnAction : Colors.Ink);
+            Rectangle.Inflate(e.Bounds, -LogicalToDeviceUnits(4), 0), selected ? Active.OnAction : Active.Ink);
     }
 
     private void DrawLabel(Graphics g, string? text, Rectangle bounds, Color ink)

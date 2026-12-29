@@ -41,6 +41,7 @@
   let langSource = 'default';
   let overlayState = 'connecting';
   let frozen = false;
+  let sessionId = '';
   let reconnectTimer;
   const retry = document.getElementById('retry');
   const viewerMenu = document.querySelector('.viewer-menu');
@@ -340,6 +341,7 @@
   btnAudioDiag?.addEventListener('click', () => {
     if (!pinModal.classList.contains('hidden')) return;
     setDetails(false);
+    viewerMenu.open = false;
     initAudio();
     setDialogVisible(audioDiagModal, true);
     btnCloseAudioDiag.focus();
@@ -381,7 +383,7 @@
   function connectAudioOnly() {
     if (!isConnected) return;
     const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const audioWsUrl = `${protocol}//${location.host}/stream/audio${pin ? `?pin=${encodeURIComponent(pin)}` : ''}`;
+    const audioWsUrl = `${protocol}//${location.host}/stream/audio?session=${sessionId}${pin ? `&pin=${encodeURIComponent(pin)}` : ''}`;
 
     if (wsAudio) {
       try { wsAudio.close(); } catch (e) {}
@@ -498,8 +500,10 @@
     updateConnection();
     overlay.classList.remove('hidden');
     const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const pinParam = pin ? `?pin=${encodeURIComponent(pin)}` : '';
-    const videoWsUrl = `${protocol}//${location.host}/stream/ws${pinParam}`;
+    // crypto.randomUUID is unavailable on plain HTTP addresses.
+    sessionId = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+    const pinParam = pin ? `&pin=${encodeURIComponent(pin)}` : '';
+    const videoWsUrl = `${protocol}//${location.host}/stream/ws?session=${sessionId}${pinParam}`;
 
     if (wsVideo) {
       try { wsVideo.close(); } catch (e) {}
@@ -523,6 +527,7 @@
       // Connect audio channel once video connection succeeds
       connectAudioOnly();
       startTelemetryHeartbeat();
+      pollStatus();
     };
 
     wsVideo.onmessage = async (event) => {
@@ -612,6 +617,7 @@
       hasReceivedVideoFrame = false;
       frozen = false;
       lastSourceName = '';
+      hideAudioBanner();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       closeDiagnostics(false);
       setDetails(false);
@@ -1293,7 +1299,8 @@
         isSubmittingPin = false;
         btnSubmitPin.disabled = false;
         btnSubmitPin.textContent = t('pinSubmit');
-        connect();
+        // Load the session details that were hidden before the PIN was accepted.
+        if (await checkServerStatus()) connect();
       } else {
         if (pinError) {
           pinErrorKey = data.errorCode === 'invalid_pin' || !data.message ? 'pinErrorInvalid' : '';
@@ -1324,6 +1331,10 @@
     stopTelemetryHeartbeat();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     overlayState = 'pin';
+    frozen = false;
+    lastSourceName = '';
+    viewerMenu.open = false;
+    hideAudioBanner();
     hasReceivedVideoFrame = false;
     updateConnection();
     if (wsVideo) {
@@ -1343,9 +1354,15 @@
     pinInput.focus();
   }
 
+  function hideAudioBanner() {
+    if (audioBanner) audioBanner.style.display = 'none';
+  }
+
+  const fetchStatus = () => fetch('/api/status', { headers: pin ? { 'X-ScreenTask-Pin': pin } : {} });
+
   async function checkServerStatus() {
     try {
-      const res = await fetch('/api/status');
+      const res = await fetchStatus();
       if (!res.ok) return true;
       const status = await res.json();
       if (i18n && langSource === 'default' && status.language) {
@@ -1354,29 +1371,16 @@
           applyLanguageToPage(matchedHost, 'host');
         }
       }
+      if (status.requirePin && !status.authorized) {
+        localStorage.removeItem('st_pin');
+        pin = '';
+        showPinModal();
+        return false;
+      }
       frozen = !!status.frozen;
       lastSourceName = status.sourceName || '';
-      if (status.audioEnabled && isAudioMuted) {
-        if (audioBanner) audioBanner.style.display = 'flex';
-      }
-      if (status.requirePin) {
-        if (!pin) {
-          showPinModal();
-          return false;
-        }
-        const authRes = await fetch('/api/auth', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ pin })
-        });
-        const authData = await authRes.json();
-        if (!authData.success) {
-          localStorage.removeItem('st_pin');
-          pin = '';
-          showPinModal();
-          return false;
-        }
-      }
+      lastAudioEnabled = !!status.audioEnabled;
+      if (status.audioEnabled && isAudioMuted && audioBanner) audioBanner.style.display = 'flex';
       return true;
     } catch (e) {
       return true;
@@ -1406,10 +1410,10 @@
     if (!isConnected) return;
     const socket = wsVideo;
     try {
-      const res = await fetch('/api/status');
+      const res = await fetchStatus();
       if (res.ok) {
         const data = await res.json();
-        if (!isConnected || socket !== wsVideo) return;
+        if (!isConnected || socket !== wsVideo || data.authorized === false) return;
         frozen = !!data.frozen;
         if (data.sourceName && data.sourceName !== lastSourceName) {
           if (lastSourceName !== '') {

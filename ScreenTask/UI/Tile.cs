@@ -13,9 +13,9 @@ internal sealed record Palette(Color Paper, Color Wash, Color Ink, Color Quiet, 
     internal Color Outline => this == Dark ? C(0x829db9) : C(0x748aa3);
     private static Color C(int rgb) => Color.FromArgb(rgb | unchecked((int)0xff000000));
     public static readonly Palette Light = new(Color.White, C(0xf7f9fc), C(0x112d4e), C(0x49617a),
-        C(0xd7e0eb), C(0x205ec3), Color.White, C(0xffffff), C(0xbf253c), C(0x147351));
+        C(0xd7e0eb), C(0x205ec3), Color.White, C(0xad3036), C(0xbf253c), C(0x147351));
     public static readonly Palette Dark = new(C(0x11243b), C(0x162e49), C(0xf9fbff), C(0xb7cbe0),
-        C(0x38516c), C(0xa9d1ff), C(0x112d4e), C(0xffffff), C(0xbf253c), C(0x80e4bd));
+        C(0x38516c), C(0xa9d1ff), C(0x112d4e), C(0xffb7bb), C(0xbf253c), C(0x80e4bd));
 }
 
 // Keep the native button's keyboard and accessibility behavior.
@@ -68,7 +68,7 @@ internal sealed class Tile : Button
             Style.Outline => p.Paper,
             _ => BackColor
         };
-        var ink = Kind switch { Style.Primary => p.OnAction, Style.Stop => p.Red, Style.Selected => p.Action, _ => p.Ink };
+        var ink = Kind switch { Style.Primary => p.OnAction, Style.Stop => Color.White, Style.Selected => p.Action, _ => p.Ink };
         if (!Enabled)
         {
             ink = p.Quiet;

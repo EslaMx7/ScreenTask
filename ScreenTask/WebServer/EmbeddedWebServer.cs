@@ -289,6 +289,17 @@ namespace ScreenTask.WebServer
             await context.Response.WriteAsync($"File {safeFileName} not found");
         }
 
+        // Browsers send the PIN in a header. Other clients can use the query string.
+        private bool IsAuthorized(HttpContext context) => !RequirePin || string.IsNullOrEmpty(PinCode) ||
+            context.Request.Headers["X-ScreenTask-Pin"] == PinCode || context.Request.Query["pin"] == PinCode;
+
+        // The viewer sends one random id on both sockets, so mute and disconnect reach its audio too.
+        private static string? GetViewerId(HttpContext context)
+        {
+            string id = context.Request.Query["session"].ToString();
+            return id.Length == 32 && id.All(char.IsAsciiHexDigitLower) ? id : null;
+        }
+
         private void ConfigureRoutes(WebApplication app)
         {
             // WebSocket stream endpoint (video frames)
@@ -312,7 +323,9 @@ namespace ScreenTask.WebServer
                     }
                 }
 
-                var clientId = Guid.NewGuid().ToString("N");
+                var clientId = GetViewerId(context);
+                if (clientId == null || _broadcaster.ConnectedSessions.Any(session => session.Id == clientId))
+                    clientId = Guid.NewGuid().ToString("N");
                 var remoteIp = context.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1";
                 if (remoteIp == "::1" || remoteIp == "0.0.0.1") remoteIp = "127.0.0.1";
                 var userAgent = context.Request.Headers.UserAgent.ToString();
@@ -384,7 +397,7 @@ namespace ScreenTask.WebServer
                     }
                 }
 
-                var clientId = Guid.NewGuid().ToString("N");
+                var clientId = GetViewerId(context) ?? Guid.NewGuid().ToString("N");
                 _broadcaster.AddAudioClient(clientId, webSocket);
 
                 var buffer = new byte[1024];
@@ -403,13 +416,18 @@ namespace ScreenTask.WebServer
                 catch { }
                 finally
                 {
-                    _broadcaster.RemoveAudioClient(clientId);
+                    _broadcaster.RemoveAudioClient(clientId, webSocket);
                 }
             });
 
             // Backward compatible snapshot endpoint
             app.MapGet("/ScreenTask.jpg", async (HttpContext context) =>
             {
+                if (!IsAuthorized(context))
+                {
+                    context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    return;
+                }
                 context.Response.ContentType = "image/jpeg";
                 context.Response.Headers.CacheControl = "no-cache, no-store, must-revalidate";
                 context.Response.Headers.Pragma = "no-cache";
@@ -428,8 +446,20 @@ namespace ScreenTask.WebServer
             });
 
             // API: Server status
-            app.MapGet("/api/status", () =>
+            app.MapGet("/api/status", (HttpContext context) =>
             {
+                // A window title can be private. Do not show session details before the PIN is accepted.
+                if (!IsAuthorized(context))
+                {
+                    return Results.Json(new
+                    {
+                        appName = "ScreenTask",
+                        version = Constants.AppVersion,
+                        requirePin = true,
+                        authorized = false,
+                        language = LocalizationService.CurrentLanguageCode
+                    });
+                }
                 var stats = new
                 {
                     appName = "ScreenTask",
@@ -441,6 +471,7 @@ namespace ScreenTask.WebServer
                     audioEnabled = _captureEngine.AudioEnabled,
                     sourceName = _captureEngine.CurrentSource.DisplayName,
                     requirePin = RequirePin,
+                    authorized = true,
                     language = LocalizationService.CurrentLanguageCode
                 };
                 return Results.Json(stats);

@@ -317,7 +317,6 @@ public partial class frmMain
         statusLabelCopyright.ActiveLinkColor = p.Ink;
         statusLabelViewers.LinkColor = p.Action;
         lblFleetSummary.ForeColor = lblAnnouncementStatus.ForeColor = p.Quiet;
-        lblAudioDiagInfo.ForeColor = lblFirewallDesc.ForeColor = p.Quiet;
         lblLanguageRestartHint.ForeColor = p.Action;
         tabControlMain.Invalidate();
         BackColor = _header.BackColor = tabBroadcast.BackColor = p.Paper;
@@ -329,7 +328,8 @@ public partial class frmMain
         _heading.ForeColor = p.Ink;
         _sessions.BackColor = p.Wash;
         _appearance.Text = Get(StringKeys.StudioDark) + "   ·   " + Get(_currentSettings.DarkMode ? StringKeys.StudioOn : StringKeys.StudioOff);
-        foreach (var row in _rows.Values) row.BackColor = p.Paper;
+        foreach (var row in _rows.Values) StyleRow(row);
+        lblAudioDiagInfo.ForeColor = lblFirewallDesc.ForeColor = p.Quiet;
         _rail.BackColor = _footer.BackColor = p.Wash;
         foreach (Control parent in new Control[] { tabBroadcast, _rail, _footer, _options })
         {

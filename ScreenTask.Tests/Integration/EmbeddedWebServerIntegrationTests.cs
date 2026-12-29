@@ -354,6 +354,71 @@ namespace ScreenTask.Tests.Integration
         }
 
         [Fact]
+        public async Task PinProtectedSession_HidesPictureAndDetailsUntilAuthorized()
+        {
+            using (var frame = new Bitmap(16, 16)) await _broadcaster.BroadcastBitmapAsync(frame);
+            _server.RequirePin = true;
+            _server.PinCode = "7777";
+            string root = $"http://127.0.0.1:{_testPort}";
+
+            Assert.Equal(HttpStatusCode.Unauthorized, (await _http.GetAsync($"{root}/ScreenTask.jpg")).StatusCode);
+            Assert.Equal(HttpStatusCode.Unauthorized, (await _http.GetAsync($"{root}/ScreenTask.jpg?pin=1111")).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await _http.GetAsync($"{root}/ScreenTask.jpg?pin=7777")).StatusCode);
+
+            using var hidden = JsonDocument.Parse(await _http.GetStringAsync($"{root}/api/status"));
+            Assert.True(hidden.RootElement.GetProperty("requirePin").GetBoolean());
+            Assert.False(hidden.RootElement.GetProperty("authorized").GetBoolean());
+            foreach (string name in new[] { "sourceName", "viewers", "audioEnabled", "frozen" })
+                Assert.False(hidden.RootElement.TryGetProperty(name, out _), name);
+
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"{root}/api/status");
+            request.Headers.Add("X-ScreenTask-Pin", "7777");
+            using var shown = JsonDocument.Parse(await (await _http.SendAsync(request)).Content.ReadAsStringAsync());
+            Assert.True(shown.RootElement.TryGetProperty("sourceName", out _));
+        }
+
+        [Fact]
+        public async Task ViewerMuteAndDisconnect_ReachBothSockets()
+        {
+            _server.RequirePin = false;
+            string id = Guid.NewGuid().ToString("N");
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+            using var video = new ClientWebSocket();
+            using var audio = new ClientWebSocket();
+            await video.ConnectAsync(new Uri($"ws://127.0.0.1:{_testPort}/stream/ws?session={id}"), timeout.Token);
+            await audio.ConnectAsync(new Uri($"ws://127.0.0.1:{_testPort}/stream/audio?session={id}"), timeout.Token);
+            while (_broadcaster.ConnectedClientsCount == 0) await Task.Delay(10, timeout.Token);
+            // The format reply proves that the audio connection is registered.
+            var buffer = new byte[256];
+            var format = audio.ReceiveAsync(new ArraySegment<byte>(buffer), timeout.Token);
+            while (!format.IsCompleted)
+            {
+                await _broadcaster.BroadcastAudioFormatAsync(48000, 2, 16);
+                await Task.Delay(10, timeout.Token);
+            }
+
+            _broadcaster.SetClientAudioMuted(id, true);
+            await _broadcaster.BroadcastAudioChunkAsync([1, 1]);
+            _broadcaster.SetClientAudioMuted(id, false);
+            await _broadcaster.BroadcastAudioChunkAsync([2, 2]);
+            WebSocketReceiveResult next;
+            do next = await audio.ReceiveAsync(new ArraySegment<byte>(buffer), timeout.Token);
+            while (buffer[0] == 0x03);
+            Assert.Equal(0x02, buffer[0]);
+            Assert.Equal(2, buffer[1]);
+
+            var kick = _broadcaster.KickClientAsync(id);
+            foreach (var socket in new[] { video, audio })
+            {
+                do next = await socket.ReceiveAsync(new ArraySegment<byte>(buffer), timeout.Token);
+                while (next.MessageType != WebSocketMessageType.Close);
+                Assert.Equal("Kicked by host", next.CloseStatusDescription);
+            }
+            await kick;
+            Assert.Empty(_broadcaster.ConnectedSessions);
+        }
+
+        [Fact]
         public async Task AudioWebSocket_WithInvalidPin_ClosesWithPolicyViolation()
         {
             _server.RequirePin = true;
