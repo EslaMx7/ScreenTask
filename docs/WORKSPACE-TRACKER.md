@@ -7,25 +7,46 @@ Use sample frames for captures. Never include private desktops, live PINs or rea
 
 ## Windows host
 
-- [ ] Persistent header, footer, overflow menu, keyboard navigation, tray and close behavior
-- [ ] Home with local preview, source details, pointer and audio summary, expand and change source
-- [ ] Live, frozen and stopping states, elapsed time, copy link, invitation, access and loopback
-- [ ] Share settings with screen, audio, network and access groups
-- [ ] Viewers with empty state, per-session actions, latency and group messages
-- [ ] Settings with General, Appearance, Video, Audio, Network, Access, Diagnostics and About
-- [ ] Independent microphone selector, test feedback, speaker test and firewall request
-- [ ] Source picker with screen and window tabs, selection, empty state and refresh
-- [ ] Enlarged QR, exit, restart, update, errors, confirmation and information prompts
-- [ ] Feedback and crash report with editable details and optional diagnostics
+- [x] Persistent header, footer, overflow menu, keyboard navigation, tray and close behavior
+- [x] Home with local preview, source details, pointer and audio summary, expand and change source
+- [x] Live, frozen and stopping states, elapsed time, copy link, invitation, access and loopback
+- [x] Share settings with screen, audio, network and access groups
+- [x] Viewers with empty state, per-session actions, latency and group messages
+- [x] Settings with General, Appearance, Video, Audio, Network, Access, Diagnostics and About
+- [x] Independent microphone selector, test feedback, speaker test and firewall request
+- [x] Source picker with screen and window tabs, selection, empty state and refresh
+- [x] Enlarged QR, exit, restart, update, errors, confirmation and information prompts
+- [x] Feedback and crash report with editable details and optional diagnostics
 
 ## Embedded browser
 
-- [ ] Viewer header, appearance, language, project links and responsive toolbar
-- [ ] First frame, live, freeze, disconnect, retry and host stop
-- [ ] PIN, errors, announcements, audio, volume, speaker test and diagnostics
-- [ ] Fit, zoom, full screen, snapshot and control visibility
+- [x] Viewer header, appearance, language, project links and responsive toolbar
+- [x] First frame, live, freeze, disconnect, retry and host stop
+- [x] PIN, errors, announcements, audio, volume, speaker test and diagnostics
+- [x] Fit, zoom, full screen, snapshot and control visibility
+
+## Defects found and fixed during verification
+
+- [x] Dropdowns stayed white in the dark theme, because Windows visual styles ignore the field color
+- [x] Device symbols in the viewer list showed as empty boxes
+- [x] Disconnect waited without limit for a viewer that stopped responding
+- [x] The viewer panel could show "Connecting" while the picture was live
+- [x] The invitation heading showed "Live" while the picture was frozen
+- [x] The diagnostics table kept an empty message card
+- [x] Source names lost their bracket order in Arabic
+- [x] Uneven card margins, a crowded firewall button and mixed "broadcast" wording
 
 ## Verification
 
-- [ ] Focus, RTL, localized text, theme contrast, compact windows and scaling
-- [ ] Build, tests, local viewer checks, independent review and standalone package
+- [x] Compact window at 150% scaling, light and dark, English and Arabic. German at 100%.
+- [x] Focus, minimum size, localized text and dropdown colors in the test suite
+- [x] Loopback session with two viewers: live, mute, disconnect, freeze, resume and stop
+- [x] Edge viewer: wrong PIN, correct PIN, first frame, freeze, resume and host stop
+- [ ] Independent review
+- [ ] Standalone package
+
+## Needs a person or a device
+
+- [ ] Hear the microphone and speaker tests on real hardware
+- [ ] Open the QR code link on a phone over Wi-Fi
+- [ ] Approve the firewall request in the Windows administrator prompt

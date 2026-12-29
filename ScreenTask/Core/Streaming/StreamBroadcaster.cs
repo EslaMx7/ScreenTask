@@ -206,7 +206,7 @@ namespace ScreenTask.Core.Streaming
                 {
                     kickTasks.Add(Task.Run(async () =>
                     {
-                        try { await socket.CloseAsync(closeStatus, reason, CancellationToken.None); } catch { }
+                        await CloseOrAbortAsync(socket, closeStatus, reason);
                     }));
                 }
             }
@@ -218,7 +218,7 @@ namespace ScreenTask.Core.Streaming
                 {
                     kickTasks.Add(Task.Run(async () =>
                     {
-                        try { await socket.CloseAsync(closeStatus, reason, CancellationToken.None); } catch { }
+                        await CloseOrAbortAsync(socket, closeStatus, reason);
                     }));
                 }
             }
@@ -234,31 +234,31 @@ namespace ScreenTask.Core.Streaming
             }
         }
 
+        // A sleeping device can keep its socket open and never answer the close handshake.
+        private static async Task CloseOrAbortAsync(WebSocket socket, WebSocketCloseStatus closeStatus, string reason)
+        {
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+            try
+            {
+                if (socket.State == WebSocketState.Open) await socket.CloseAsync(closeStatus, reason, deadline.Token);
+            }
+            catch
+            {
+                socket.Abort();
+            }
+        }
+
         public async Task KickClientAsync(string id, WebSocketCloseStatus closeStatus = WebSocketCloseStatus.NormalClosure, string reason = "Kicked by host")
         {
             if (_videoClients.TryRemove(id, out var videoEntry))
             {
-                try
-                {
-                    if (videoEntry.Socket.State == WebSocketState.Open)
-                    {
-                        await videoEntry.Socket.CloseAsync(closeStatus, reason, CancellationToken.None);
-                    }
-                }
-                catch { }
+                await CloseOrAbortAsync(videoEntry.Socket, closeStatus, reason);
                 videoEntry.Lock.Dispose();
             }
 
             if (_audioClients.TryRemove(id, out var audioEntry))
             {
-                try
-                {
-                    if (audioEntry.Socket.State == WebSocketState.Open)
-                    {
-                        await audioEntry.Socket.CloseAsync(closeStatus, reason, CancellationToken.None);
-                    }
-                }
-                catch { }
+                await CloseOrAbortAsync(audioEntry.Socket, closeStatus, reason);
                 audioEntry.Lock.Dispose();
             }
 

@@ -437,6 +437,60 @@ namespace ScreenTask.Tests.UI
         }
 
         [Fact]
+        public void ViewerRow_MutesAndDisconnectsOnlyItsOwnSession()
+        {
+            RunInSta(() =>
+            {
+                var settings = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.xml");
+                using var source = new MovingSource();
+                using var form = new frmMain { SuppressModalDialogsForTesting = true, CustomSettingsFilePath = settings };
+                using var first = new System.Net.WebSockets.ClientWebSocket();
+                using var second = new System.Net.WebSockets.ClientWebSocket();
+                void Until(Func<bool> ready)
+                {
+                    var stop = DateTime.UtcNow.AddSeconds(8);
+                    while (!ready())
+                    {
+                        Assert.True(DateTime.UtcNow < stop, "Timed out waiting for the viewer state.");
+                        Application.DoEvents();
+                        Thread.Sleep(5);
+                    }
+                }
+                Button Row(string name) => form.Controls.Find(name, true).OfType<Button>().First();
+                try
+                {
+                    form.Show();
+                    // Use generated frames on loopback. Never expose the developer's desktop.
+                    form.CaptureEngine.SetSource(source);
+                    var server = form.WebServer;
+                    var start = server.StartAsync("127.0.0.1", 0);
+                    Until(() => start.IsCompleted);
+                    form.SelectTab(1);
+                    Assert.Empty(form.Controls.Find("viewerRow", true));
+                    Assert.True(FindControl<Button>(form, "emptyAction")!.Visible);
+                    foreach (var socket in new[] { first, second })
+                    {
+                        var connect = socket.ConnectAsync(new Uri($"ws://127.0.0.1:{server.Port}/stream/ws"), CancellationToken.None);
+                        Until(() => connect.IsCompleted);
+                    }
+                    Until(() => form.Controls.Find("viewerRow", true).Length == 2);
+                    Row("muteViewer").PerformClick();
+                    Assert.Single(form.Broadcaster.ConnectedSessions, session => session.IsAudioMuted);
+                    Assert.Equal(LocalizationService.Get(StringKeys.BtnUnmuteAudio), Row("muteViewer").Text);
+                    Row("disconnectViewer").PerformClick();
+                    Until(() => form.Controls.Find("viewerRow", true).Length == 1);
+                    Assert.False(Assert.Single(form.Broadcaster.ConnectedSessions).IsAudioMuted);
+                    var stop = server.StopAsync();
+                    Until(() => stop.IsCompleted);
+                }
+                finally
+                {
+                    File.Delete(settings);
+                }
+            });
+        }
+
+        [Fact]
         public void Picker_FilterHidesSelectionAndRequiresExplicitReselection()
         {
             RunInSta(() =>

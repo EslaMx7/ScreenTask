@@ -147,7 +147,7 @@ public partial class frmMain
         }
         _messageTitle.SetBounds(D(20), D(h - 124), D(w - 40), D(30));
         bool rtl = RightToLeft == RightToLeft.Yes;
-        txtAnnouncement.SetBounds(D(rtl ? 166 : 20), D(h - 84), D(w - 186), D(36));
+        txtAnnouncement.SetBounds(D(rtl ? 166 : 20), D(h - 84), D(w - 186), D(27));
         btnSendAnnouncement.SetBounds(D(rtl ? 20 : w - 152), D(h - 90), D(132), D(39));
         lblAnnouncementStatus.SetBounds(D(20), D(h - 47), D(w - 40), D(42));
     }

@@ -299,7 +299,7 @@ public partial class frmMain
         At(btnFirewallRule, 16, 244, span, 44);
         At(cbPrivate, 16, 30, span);
         At(_accessHint, 16, 66, span, 76);
-        At(txtPassword, 16, 65, span);
+        At(txtPassword, 16, 66, span, 26);
         At(btnGenPin, 16, 102, span / 2 - 4, 38);
         At(btnCopyPin, 20 + span / 2, 102, span / 2 - 4, 38);
         At(lblLanguageDesc, 16, 48, full, 25);

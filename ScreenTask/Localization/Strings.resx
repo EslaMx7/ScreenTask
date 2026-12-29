@@ -223,7 +223,7 @@
     <value>Require PIN Code</value>
   </data>
   <data name="BtnGenPin" xml:space="preserve">
-    <value>New</value>
+    <value>Generate PIN</value>
   </data>
   <data name="LblQrHint" xml:space="preserve">
     <value>Scan QR with phone camera
