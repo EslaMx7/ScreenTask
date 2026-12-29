@@ -45,10 +45,13 @@ namespace ScreenTask.Core.Audio
                 {
                     defaultMic = enumerator.GetDefaultAudioEndpoint(DataFlow.Capture, Role.Multimedia);
                 }
-                catch { }
+                catch { } // Throws when no input device is connected
 
-                var defaultMicName = defaultMic != null ? $"🎤 Default Microphone ({defaultMic.FriendlyName})" : "🎤 Default Microphone";
-                list.Add(new(null, defaultMicName, true, defaultMic));
+                // Only offer the default entry when a real input device exists
+                if (defaultMic != null)
+                {
+                    list.Add(new(null, $"🎤 Default Microphone ({defaultMic.FriendlyName})", true, defaultMic));
+                }
 
                 try
                 {
