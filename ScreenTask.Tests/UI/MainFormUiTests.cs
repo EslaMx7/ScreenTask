@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using ScreenTask;
 using ScreenTask.Core.Capture;
+using ScreenTask.Core.Audio;
 using ScreenTask.Localization;
 using ScreenTask.UI;
 using Xunit;
@@ -46,7 +47,7 @@ namespace ScreenTask.Tests.UI
                         bitmap.Save(Path.Combine(output, $"{culture}-{state}.png"));
                     }
                     Assert.True(form.btnStartServer.Visible);
-                    Assert.True(form.picPairingQr.Visible);
+                    Assert.False(form.picPairingQr.Visible);
                     Assert.False(form.comboIPs.Visible);
                     Assert.False(form.btnFreeze.Enabled);
                     Assert.False(form.CurrentSettings.DarkMode);
@@ -79,7 +80,7 @@ namespace ScreenTask.Tests.UI
                     Assert.True(tabs.PointToScreen(Point.Empty).Y >= form.MainMenuStrip!.PointToScreen(
                         new Point(0, form.MainMenuStrip!.Height)).Y);
                     form.SelectTab(0);
-                    foreach (var control in new Control[] { form.btnStartServer, form.btnFreeze, form.picPairingQr, Action("privacy"), Action("menu") })
+                    foreach (var control in new Control[] { form.btnStartServer, form.btnFreeze, FindControl<Label>(form, "localPreviewHint")!, Action("privacy"), Action("menu") })
                     {
                         Assert.True(control.Visible, control.Name);
                         Assert.True(form.tabBroadcast.ClientRectangle.Contains(form.tabBroadcast.RectangleToClient(
@@ -140,7 +141,7 @@ namespace ScreenTask.Tests.UI
 
                 var txtURL = FindControl<TextBox>(form, "txtURL");
                 Assert.NotNull(txtURL);
-                Assert.StartsWith("http://", txtURL.Text);
+                Assert.Empty(txtURL.Text);
 
                 var qualitySlider = FindControl<TrackBar>(form, "qualitySlider");
                 Assert.NotNull(qualitySlider);
@@ -201,8 +202,8 @@ namespace ScreenTask.Tests.UI
                     Assert.NotNull(form.comboIPs.SelectedItem);
                     Assert.Contains("All adapters", form.comboIPs.SelectedItem!.ToString());
                     Assert.Contains("0.0.0.0", form.comboIPs.SelectedItem.ToString());
-                    Assert.StartsWith("http://", form.txtURL.Text);
-                    Assert.DoesNotContain("0.0.0.0", form.txtURL.Text);
+                    Assert.Empty(form.txtURL.Text);
+                    Assert.False(form.btnLaunch.Enabled);
                 }
                 finally
                 {
@@ -247,16 +248,112 @@ namespace ScreenTask.Tests.UI
         }
 
         [Fact]
-        public void MainForm_InlinePairingQr_InitializesWithValidImageOnBroadcastTab()
+        public void MainForm_InvitationsOnlyAvailableWhileSharing()
         {
             RunInSta(() =>
             {
                 using var form = new frmMain();
                 form.Show();
 
-                Assert.NotNull(form.picPairingQr);
-                Assert.NotNull(form.picPairingQr.Image);
-                Assert.True(form.picPairingQr.Image.Width > 50);
+                void CheckIdle()
+                {
+                    Assert.False(form.monitorPreview.LiveBadgeLabel.Visible);
+                    Assert.Null(form.picPairingQr.Image);
+                    Assert.False(form.picPairingQr.Visible);
+                    Assert.False(form.btnCopyUrl.Enabled);
+                    Assert.False(form.menuFileOpenBrowser.Enabled);
+                    Assert.False(form.menuFileCopyLink.Enabled);
+                    Assert.Empty(form.txtURL.Text);
+                }
+                CheckIdle();
+                Task.Run(() => form.WebServer.StartAsync("127.0.0.1", 0)).GetAwaiter().GetResult();
+                form.SyncPairingInfo();
+                Assert.Equal(form.WebServer.ServerUrl, form.txtURL.Text);
+                Assert.False(form.picPairingQr.Visible);
+                Assert.Null(form.picPairingQr.Image);
+                Assert.True(form.menuFileOpenBrowser.Enabled);
+                Assert.True(form.btnCopyUrl.Enabled);
+                Assert.True(form.monitorPreview.LiveBadgeLabel.Visible);
+                Assert.True(form.monitorPreview.LiveBadgeLabel.BackColor.R > 150);
+                form.cbPrivate.Checked = true;
+                form.txtPassword.Text = "9374";
+                form.txtPassword.Clear();
+                Assert.True(form.WebServer.RequirePin);
+                Assert.Equal("9374", form.WebServer.PinCode);
+                form.cbPrivate.Checked = false;
+                Task.Run(() => form.WebServer.StopAsync()).GetAwaiter().GetResult();
+                form.SyncPairingInfo();
+                CheckIdle();
+            });
+        }
+
+        private sealed class MovingSource : ICaptureSource
+        {
+            public string Id => "local";
+            public string DisplayName => Id;
+            public Rectangle Bounds => new(0, 0, 64, 64);
+            public bool IsValid => true;
+            private int frames;
+            public Bitmap CaptureFrame(bool cursor)
+            {
+                var frame = new Bitmap(64, 64);
+                using var graphics = Graphics.FromImage(frame);
+                graphics.Clear(Color.FromArgb(Interlocked.Increment(ref frames) % 255, 0, 0));
+                return frame;
+            }
+            public void Dispose() { }
+        }
+
+        [Fact]
+        public void LocalPreview_RefreshesWithoutSharing()
+        {
+            RunInSta(() =>
+            {
+                using var form = new frmMain();
+                form.Show();
+                form.CaptureEngine.SetSource(new MovingSource());
+                var stop = DateTime.UtcNow.AddSeconds(3);
+                while (DateTime.UtcNow < stop)
+                {
+                    Application.DoEvents();
+                    if (form.monitorPreview.PreviewBox.Image is Bitmap { Width: 64 } image && image.GetPixel(0, 0).R >= 2) break;
+                    Thread.Sleep(10);
+                }
+                var shown = Assert.IsType<Bitmap>(form.monitorPreview.PreviewBox.Image);
+                Assert.Equal(64, shown.Width);
+                Assert.True(shown.GetPixel(0, 0).R >= 2);
+                Assert.False(form.CaptureEngine.IsRunning);
+                Assert.False(form.WebServer.IsRunning);
+                Assert.False(form.CaptureEngine.AudioService.IsRunning);
+            });
+        }
+
+        [Fact]
+        public void MicTest_UsesIndependentInputWhenStreamingAudioIsOff()
+        {
+            RunInSta(() =>
+            {
+                using var form = new frmMain();
+                form.Show();
+                form.SelectTab(2);
+                var streamDevice = form.CaptureEngine.SelectedAudioDevice;
+                var testInput = new AudioDeviceDescriptor("test", "Test input", true, null);
+                form.comboTestMic.Items.Add(testInput);
+                form.comboTestMic.SelectedItem = testInput;
+                AudioDeviceDescriptor? used = null;
+                form.RunMicTest = (input, tick, _) =>
+                {
+                    used = input;
+                    tick(3);
+                    tick(0);
+                    return Task.CompletedTask;
+                };
+                form.btnTestMic.PerformClick();
+                Assert.Same(testInput, used);
+                Assert.True(form.btnTestMic.Enabled);
+                Assert.False(form.cbAudio.Checked);
+                Assert.Same(streamDevice, form.CaptureEngine.SelectedAudioDevice);
+                Assert.False(form.CaptureEngine.AudioService.IsRunning);
             });
         }
 

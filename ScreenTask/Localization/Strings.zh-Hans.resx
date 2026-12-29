@@ -657,4 +657,10 @@ GitHub：github.com/EslaMx7/ScreenTask</value>
   <data name="DialogYes" xml:space="preserve"><value>是</value></data>
   <data name="DialogNo" xml:space="preserve"><value>否</value></data>
   <data name="SourcePickerEmpty" xml:space="preserve"><value>没有可用来源。请刷新列表或切换标签页。</value></data>
+  <data name="ShareLocal" xml:space="preserve"><value>仅你能看到预览。开始共享后将显示链接和二维码。</value></data>
+  <data name="TestInput" xml:space="preserve"><value>选择要测试的麦克风</value></data>
+  <data name="TestMissing" xml:space="preserve"><value>未找到麦克风。请连接麦克风后再测试。</value></data>
+  <data name="TestFailed" xml:space="preserve"><value>测试失败。请检查麦克风权限和音频输出。</value></data>
+  <data name="TestLive" xml:space="preserve"><value>选择测试麦克风。观众可能会听到回放。</value></data>
+  <data name="ShareLoopback" xml:space="preserve"><value>仅限本机</value></data>
 </root>

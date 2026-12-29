@@ -16,6 +16,8 @@ public partial class frmMain
     private readonly Label _elapsed = Line("", 10);
     private readonly Label _source = Line("", 10, true);
     private readonly Label _format = Line("", 9);
+    private readonly Label _localOnly = Line("", 10);
+    private readonly Label _localIcon = new() { Font = new Font("Segoe MDL2 Assets", 30), Text = "\uE7F4", TextAlign = ContentAlignment.MiddleCenter };
     private readonly Label _invite = Line("", 12, true);
     private readonly Label _address = Line("", 10, true);
     private readonly Label _hint = Line("", 9);
@@ -81,7 +83,7 @@ public partial class frmMain
         tabBroadcast.Padding = Padding.Empty;
         tabBroadcast.Controls.AddRange([_logo, _brand, _state, _elapsed, _viewerCount, _theme, _settings, _menu,
             monitorPreview, _source, _format, btnSwitchSource, btnPopout, _rail, _footer, _options]);
-        _rail.Controls.AddRange([_invite, picPairingQr, _hint, _address, btnCopyUrl, _privacy, _pin]);
+        _rail.Controls.AddRange([_localIcon, _localOnly, _invite, picPairingQr, _hint, _address, btnCopyUrl, _privacy, _pin]);
         _footer.Controls.AddRange([btnQuickMute, btnFreeze, _configure, btnStartServer]);
         _options.Controls.AddRange([lblSource, comboScreens, btnRefreshScreens, cbCaptureMouse,
             lblAudioDevice, comboAudioDevices, btnRefreshAudio, cbAudio, pbAudioMeter, lblAudioMeterText,
@@ -114,6 +116,12 @@ public partial class frmMain
         if (RightToLeft == RightToLeft.Yes) _brand.TextAlign = ContentAlignment.MiddleRight;
         _source.RightToLeft = RightToLeft.No;
         _hint.Text = Get(StringKeys.ShareJoin);
+        _localOnly.Name = "localPreviewHint";
+        _localOnly.Text = Get(StringKeys.ShareLocal);
+        _localOnly.TextAlign = ContentAlignment.MiddleCenter;
+        _localIcon.AccessibleRole = AccessibleRole.None;
+        _address.Name = "viewerAddress";
+        InitializeLocalPreview();
         picPairingQr.BorderStyle = BorderStyle.None;
         picPairingQr.AccessibleName = Get(StringKeys.TooltipQrEnlarge);
         monitorPreview.SourceTitleLabel.Visible = monitorPreview.LiveBadgeLabel.Visible = false;
@@ -177,6 +185,7 @@ public partial class frmMain
 
     private void ToggleOptions()
     {
+        if (_editingOptions) RestoreActivePin();
         _editingOptions = !_editingOptions;
         _options.Visible = _editingOptions;
         _options.BringToFront();
@@ -274,14 +283,19 @@ public partial class frmMain
             Place(_rail, left, 60, rail, h - 124);
             int size = Math.Clamp(h - 356, 72, rail - 60);
             int y = Math.Max(4, (h - 124 - size - 224) / 2);
-            Place(_invite, 16, y, rail - 32, 36);
+            bool inviting = InvitationAvailable;
+            int top = Math.Max(4, (h - 124 - 246) / 2);
+            Place(_localIcon, 16, inviting ? y + 46 : top, rail - 32, inviting ? size : 58);
+            Place(_localOnly, 16, top + 100, rail - 32, 88);
+            Place(_invite, 16, inviting ? y : top + 60, rail - 32, 36);
             Place(picPairingQr, (rail - size) / 2, y + 46, size, size);
             y += size + 52;
             Place(_hint, 16, y, rail - 32, 25);
             Place(_address, 16, y + 25, rail - 32, 26);
             Place(btnCopyUrl, 15, y + 59, rail - 30, 42);
-            Place(_privacy, 15, y + 111, 98, 38);
-            Place(_pin, 119, y + 111, rail - 130, 38);
+            int privacyY = inviting ? y + 111 : top + 200;
+            Place(_privacy, 15, privacyY, 98, 38);
+            Place(_pin, 119, privacyY, rail - 130, 38);
         }
         Place(_options, 0, 60, w, h - 124);
         int half = (w - 70) / 2, right = half + 42;
@@ -302,10 +316,11 @@ public partial class frmMain
         Place(lblUrl, right, 96, half, 42);
         Place(txtURL, right, 146, half - 97);
         Place(btnLaunch, right + half - 90, 142, 90, 36);
-        Place(cbPrivate, right, 210, half);
-        Place(txtPassword, right, 266, half - 194);
-        Place(btnGenPin, right + half - 188, 262, 90, 36);
-        Place(btnCopyPin, right + half - 92, 262, 92, 36);
+        int privateY = InvitationAvailable ? 210 : 104;
+        Place(cbPrivate, right, privateY, half);
+        Place(txtPassword, right, privateY + 56, half - 194);
+        Place(btnGenPin, right + half - 188, privateY + 52, 90, 36);
+        Place(btnCopyPin, right + half - 92, privateY + 52, 92, 36);
     }
 
     internal Palette WorkspacePalette => Theme;
@@ -341,6 +356,8 @@ public partial class frmMain
                 }
             }
         }
+        _localIcon.ForeColor = p.Action;
+        _localOnly.ForeColor = p.Quiet;
         _elapsed.ForeColor = _format.ForeColor = _hint.ForeColor = p.Quiet;
         _logo.BackColor = Color.White;
         _brand.ForeColor = p.Ink;
@@ -360,13 +377,25 @@ public partial class frmMain
         var size = monitorPreview.ResolutionText.Replace(" × ", "x");
         _source.Text = monitorPreview.SourceTitle.Replace(": " + size, "");
         _format.Text = monitorPreview.ResolutionText + (live ? $"  ·  {_broadcaster.CurrentFps} FPS" : "");
-        _invite.Text = Get(live ? StringKeys.ShareInvite : StringKeys.ShareSetup);
+        bool inviting = InvitationAvailable;
+        monitorPreview.IsLive = live;
+        _invite.Text = Get(inviting ? (LocalAddress ? StringKeys.ShareLive : StringKeys.ShareInvite) : StringKeys.ShareSetup);
+        _invite.TextAlign = inviting ? ContentAlignment.MiddleLeft : ContentAlignment.MiddleCenter;
+        _localOnly.Visible = !live && !_captureEngine.IsRunning && btnStartServer.Enabled;
+        _localIcon.Visible = _localOnly.Visible || (inviting && picPairingQr.Image == null);
+        _hint.Text = Get(LocalAddress ? StringKeys.ShareLoopback : StringKeys.ShareJoin);
+        if (frozen) monitorPreview.LiveBadgeLabel.Text = "● " + Get(StringKeys.ShareFrozen);
+        picPairingQr.Visible = inviting && picPairingQr.Image != null;
+        btnRefreshIPs.Enabled = !live;
+        lblAudioMeterText.Visible = pbAudioMeter.Visible = live && cbAudio.Checked;
+        lblUrl.Visible = txtURL.Visible = btnLaunch.Visible = btnLaunch.Enabled = inviting;
+        _address.Visible = _hint.Visible = btnCopyUrl.Visible = btnCopyUrl.Enabled = inviting;
         _address.Text = txtURL.Text.Replace("http://", "", StringComparison.OrdinalIgnoreCase);
-        bool hasPin = cbPrivate.Checked && txtPassword.TextLength > 0;
+        bool hasPin = cbPrivate.Checked && !string.IsNullOrWhiteSpace(txtPassword.Text);
         _pin.Visible = hasPin;
         _pin.Cursor = hasPin ? Cursors.Hand : Cursors.Default;
         toolTipMain.SetToolTip(_pin, hasPin ? Get(StringKeys.MenuNetworkCopyPin) : null);
-        _pin.Text = !hasPin ? "" : btnCopyPin.Text == Get(StringKeys.BtnCopied) ? btnCopyPin.Text : txtPassword.Text;
+        _pin.Text = !hasPin ? "" : btnCopyPin.Text == Get(StringKeys.BtnCopied) ? btnCopyPin.Text : txtPassword.Text.Trim();
         toolTipMain.SetToolTip(_address, txtURL.Text);
         toolTipMain.SetToolTip(_source, _source.Text);
         void Set(Button control, string glyph, string title, Style kind = Style.Plain, string? caption = null)

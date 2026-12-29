@@ -658,4 +658,10 @@ Please report this issue at {2} or {3}.</value>
   <data name="DialogYes" xml:space="preserve"><value>Yes</value></data>
   <data name="DialogNo" xml:space="preserve"><value>No</value></data>
   <data name="SourcePickerEmpty" xml:space="preserve"><value>Nothing to share here. Refresh the list or choose another tab.</value></data>
+  <data name="ShareLocal" xml:space="preserve"><value>Only you can see this preview. Start sharing to get a link and QR code.</value></data>
+  <data name="TestInput" xml:space="preserve"><value>Microphone to test</value></data>
+  <data name="TestMissing" xml:space="preserve"><value>No microphone found. Connect one to run a test.</value></data>
+  <data name="TestFailed" xml:space="preserve"><value>Test failed. Check microphone access and speaker output.</value></data>
+  <data name="TestLive" xml:space="preserve"><value>Microphone to test. Viewers may hear the playback.</value></data>
+  <data name="ShareLoopback" xml:space="preserve"><value>This computer only</value></data>
 </root>

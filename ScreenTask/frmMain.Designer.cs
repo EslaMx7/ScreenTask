@@ -1299,15 +1299,16 @@ namespace ScreenTask
             tableDiagFirewall.ColumnCount = 1;
             tableDiagFirewall.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             tableDiagFirewall.Controls.Add(lblAudioDiagInfo, 0, 0);
-            tableDiagFirewall.Controls.Add(panelAudioTestButtons, 0, 1);
-            tableDiagFirewall.Controls.Add(lblFirewallDesc, 0, 2);
-            tableDiagFirewall.Controls.Add(btnFirewallRule, 0, 3);
+            tableDiagFirewall.Controls.Add(panelAudioTestButtons, 0, 2);
+            tableDiagFirewall.Controls.Add(lblFirewallDesc, 0, 3);
+            tableDiagFirewall.Controls.Add(btnFirewallRule, 0, 4);
             tableDiagFirewall.Dock = DockStyle.Fill;
             tableDiagFirewall.Location = new Point(11, 34);
             tableDiagFirewall.Margin = new Padding(4, 5, 4, 5);
             tableDiagFirewall.Name = "tableDiagFirewall";
-            tableDiagFirewall.RowCount = 4;
-            tableDiagFirewall.RowStyles.Add(new RowStyle(SizeType.Absolute, 70F));
+            tableDiagFirewall.RowCount = 5;
+            tableDiagFirewall.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            tableDiagFirewall.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             tableDiagFirewall.RowStyles.Add(new RowStyle(SizeType.Absolute, 60F));
             tableDiagFirewall.RowStyles.Add(new RowStyle(SizeType.Absolute, 77F));
             tableDiagFirewall.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
@@ -1316,6 +1317,7 @@ namespace ScreenTask
             // 
             // lblAudioDiagInfo
             // 
+            lblAudioDiagInfo.AutoSize = true;
             lblAudioDiagInfo.Dock = DockStyle.Fill;
             lblAudioDiagInfo.Font = new Font("Segoe UI", 8.25F);
             lblAudioDiagInfo.ForeColor = SystemColors.GrayText;

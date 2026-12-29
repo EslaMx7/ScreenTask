@@ -658,4 +658,10 @@ Veuillez signaler ce problème sur {2} ou {3}.</value>
   <data name="DialogYes" xml:space="preserve"><value>Oui</value></data>
   <data name="DialogNo" xml:space="preserve"><value>Non</value></data>
   <data name="SourcePickerEmpty" xml:space="preserve"><value>Aucune source. Actualisez la liste ou changez d’onglet.</value></data>
+  <data name="ShareLocal" xml:space="preserve"><value>Vous seul voyez cet aperçu. Démarrez le partage pour obtenir le lien et le code QR.</value></data>
+  <data name="TestInput" xml:space="preserve"><value>Microphone à tester</value></data>
+  <data name="TestMissing" xml:space="preserve"><value>Branchez un microphone pour lancer le test.</value></data>
+  <data name="TestFailed" xml:space="preserve"><value>Échec du test. Vérifiez l’accès au micro et la sortie audio.</value></data>
+  <data name="TestLive" xml:space="preserve"><value>Microphone à tester. Les spectateurs peuvent entendre la lecture.</value></data>
+  <data name="ShareLoopback" xml:space="preserve"><value>Cet ordinateur uniquement</value></data>
 </root>

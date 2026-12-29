@@ -2,6 +2,12 @@ namespace ScreenTask.Localization
 {
     internal static class StringKeys
     {
+        public const string ShareLoopback = nameof(ShareLoopback);
+        public const string ShareLocal = nameof(ShareLocal);
+        public const string TestInput = nameof(TestInput);
+        public const string TestMissing = nameof(TestMissing);
+        public const string TestFailed = nameof(TestFailed);
+        public const string TestLive = nameof(TestLive);
         public const string ShareStart = nameof(ShareStart);
         public const string ShareStop = nameof(ShareStop);
         public const string ShareReady = nameof(ShareReady);

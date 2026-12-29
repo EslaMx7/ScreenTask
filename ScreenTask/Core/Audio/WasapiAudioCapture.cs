@@ -16,13 +16,9 @@ namespace ScreenTask.Core.Audio
     public class WasapiAudioCaptureService : IDisposable
     {
         private WasapiRecorder? _recorder;
-        private readonly List<byte> _testBuffer = new();
-        private bool _isTestRecording;
-        private WasapiPlayer? _testPlayer;
 
         public event Action<byte[]>? AudioDataAvailable;
         public event Action<float>? AudioLevelChanged;
-        public event Action? TestRecordingFinished;
 
         public bool IsRunning { get; private set; }
         public MMDevice? CurrentDevice { get; private set; }
@@ -130,7 +126,11 @@ namespace ScreenTask.Core.Audio
 
                 _recorder = builder.Build();
                 _recorder.DataAvailable += OnAudioDataAvailable;
-                _recorder.RecordingStopped += (s, a) => IsRunning = false;
+                var recorder = _recorder;
+                recorder.RecordingStopped += (_, _) =>
+                {
+                    if (_recorder == recorder) IsRunning = false;
+                };
                 _recorder.StartRecording();
                 IsRunning = true;
             }
@@ -174,45 +174,59 @@ namespace ScreenTask.Core.Audio
             });
         }
 
-        public void StartMicTest(int durationSeconds = 3)
+        // This recorder has no connection to the broadcaster, even during a live session.
+        internal static async Task TestMicrophoneAsync(AudioDeviceDescriptor input, Action<int> countdown, CancellationToken token)
         {
-            lock (_testBuffer)
+            if (!input.IsInput) throw new ArgumentException("Select a microphone.", nameof(input));
+            using var capture = new WasapiAudioCaptureService();
+            using var samples = new MemoryStream();
+            bool stopped = false;
+            void Record(byte[] chunk)
             {
-                _testBuffer.Clear();
-                _isTestRecording = true;
-            }
-
-            Task.Delay(durationSeconds * 1000).ContinueWith(_ =>
-            {
-                lock (_testBuffer)
+                lock (samples)
                 {
-                    _isTestRecording = false;
+                    if (!stopped) samples.Write(chunk);
                 }
-                TestRecordingFinished?.Invoke();
-                PlayTestRecording();
-            });
-        }
-
-        public void PlayTestRecording()
-        {
-            byte[] rawData;
-            lock (_testBuffer)
-            {
-                if (_testBuffer.Count == 0 || _recorder?.WaveFormat == null) return;
-                rawData = _testBuffer.ToArray();
             }
 
+            capture.AudioDataAvailable += Record;
+            byte[] recording;
+            WaveFormat format;
             try
             {
-                var ms = new MemoryStream(rawData);
-                var waveStream = new RawSourceWaveStream(ms, _recorder.WaveFormat);
-
-                _testPlayer?.Dispose();
-                _testPlayer = new WasapiPlayerBuilder().WithSharedMode().WithEventSync().Build();
-                _testPlayer.Init(waveStream);
-                _testPlayer.Play();
+                capture.Start(input.Device, true);
+                if (!capture.IsRunning || capture.AudioFormat == null)
+                    throw new InvalidOperationException("Cannot open the selected microphone.");
+                format = capture.AudioFormat;
+                for (int seconds = 3; seconds > 0; seconds--)
+                {
+                    countdown(seconds);
+                    await Task.Delay(1000, token);
+                }
+                if (!capture.IsRunning) throw new InvalidOperationException("The microphone disconnected.");
+                lock (samples) recording = samples.ToArray();
             }
-            catch { }
+            finally
+            {
+                lock (samples) stopped = true;
+                capture.AudioDataAvailable -= Record;
+                capture.Stop();
+            }
+
+            if (recording.Length == 0) throw new InvalidOperationException("No microphone samples received.");
+            token.ThrowIfCancellationRequested();
+            using var stream = new RawSourceWaveStream(new MemoryStream(recording), format);
+            await using var player = new WasapiPlayerBuilder().WithSharedMode().WithEventSync().Build();
+            var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            player.PlaybackStopped += (_, args) =>
+            {
+                if (args.Exception != null) finished.TrySetException(args.Exception);
+                else finished.TrySetResult();
+            };
+            player.Init(stream);
+            player.Play();
+            countdown(0);
+            await finished.Task.WaitAsync(TimeSpan.FromSeconds(8), token);
         }
 
         private void OnAudioDataAvailable(ReadOnlySpan<byte> buffer, AudioClientBufferFlags flags, long devicePosition, long qpcPosition)
@@ -229,14 +243,6 @@ namespace ScreenTask.Core.Audio
             else
             {
                 CalculatePeakLevel(buffer);
-            }
-
-            lock (_testBuffer)
-            {
-                if (_isTestRecording)
-                {
-                    _testBuffer.AddRange(chunk);
-                }
             }
 
             AudioDataAvailable?.Invoke(chunk);
@@ -275,15 +281,6 @@ namespace ScreenTask.Core.Audio
         public void Dispose()
         {
             Stop();
-            var player = _testPlayer;
-            _testPlayer = null;
-            if (player != null)
-            {
-                Task.Run(() =>
-                {
-                    try { player.Dispose(); } catch { }
-                });
-            }
         }
     }
 }

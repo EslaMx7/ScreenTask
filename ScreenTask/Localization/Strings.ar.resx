@@ -658,4 +658,10 @@ GitHub:  github.com/EslaMx7/ScreenTask</value>
   <data name="DialogYes" xml:space="preserve"><value>نعم</value></data>
   <data name="DialogNo" xml:space="preserve"><value>لا</value></data>
   <data name="SourcePickerEmpty" xml:space="preserve"><value>لا توجد مصادر متاحة هنا. حدّث القائمة أو اختر تبويبًا آخر.</value></data>
+  <data name="ShareLocal" xml:space="preserve"><value>هذه المعاينة لك فقط. ابدأ المشاركة لإظهار الرابط ورمز QR.</value></data>
+  <data name="TestInput" xml:space="preserve"><value>الميكروفون المراد اختباره</value></data>
+  <data name="TestMissing" xml:space="preserve"><value>لم نعثر على ميكروفون. وصّل ميكروفونًا للاختبار.</value></data>
+  <data name="TestFailed" xml:space="preserve"><value>تعذر الاختبار. تحقق من إذن الميكروفون ومخرج الصوت.</value></data>
+  <data name="TestLive" xml:space="preserve"><value>اختر ميكروفونًا للاختبار. قد يسمع المشاهدون التسجيل.</value></data>
+  <data name="ShareLoopback" xml:space="preserve"><value>هذا الكمبيوتر فقط</value></data>
 </root>
