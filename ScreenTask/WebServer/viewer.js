@@ -15,7 +15,6 @@
   const btnScreenshot = document.getElementById('btnScreenshot');
   const btnFullscreen = document.getElementById('btnFullscreen');
   const btnAudio = document.getElementById('btnAudio');
-  const audioSlider = document.getElementById('audioSlider');
   const btnAudioDiag = document.getElementById('btnAudioDiag');
   const audioDiagModal = document.getElementById('audioDiagModal');
   const btnCloseAudioDiag = document.getElementById('btnCloseAudioDiag');
@@ -55,14 +54,47 @@
       event.stopImmediatePropagation();
     }
   });
-  retry.addEventListener('click', reconnect);
+  const autoConnect = document.getElementById('autoConnect');
+  const RECONNECT_MS = 5000;
+  let reconnectAttempt = 0;
+  // Sharing ended, this viewer was removed, or the connection was lost.
+  const isOffline = () => ['ended', 'removed', 'disconnected'].includes(overlayState);
 
-  async function reconnect() {
-    if (overlayState !== 'disconnected') return;
+  autoConnect.checked = localStorage.getItem('st-autoconnect') !== 'off';
+  autoConnect.addEventListener('change', () => {
+    localStorage.setItem('st-autoconnect', autoConnect.checked ? 'on' : 'off');
+    scheduleReconnect();
+  });
+  retry.addEventListener('click', () => reconnect(true));
+
+  function scheduleReconnect() {
     clearTimeout(reconnectTimer);
-    overlayState = 'connecting';
-    updateConnection();
-    if (await checkServerStatus()) connect();
+    if (autoConnect.checked && isOffline()) reconnectTimer = setTimeout(() => reconnect(), RECONNECT_MS);
+  }
+
+  // Automatic attempts stay silent until the host answers, so the message on screen does not flicker.
+  async function reconnect(manual = false) {
+    if (!isOffline()) return;
+    clearTimeout(reconnectTimer);
+    const attempt = ++reconnectAttempt;
+    const previous = overlayState;
+    if (manual) {
+      overlayState = 'connecting';
+      updateConnection();
+    }
+    const probe = new AbortController();
+    const deadline = setTimeout(() => probe.abort(), 4000);
+    let reachable = false;
+    try { reachable = (await fetchStatus(probe.signal)).ok; } catch (e) {}
+    clearTimeout(deadline);
+    if (attempt !== reconnectAttempt) return;
+    if (!reachable) {
+      overlayState = previous;
+      if (manual) updateConnection();
+      scheduleReconnect();
+      return;
+    }
+    if (await checkServerStatus() && attempt === reconnectAttempt) connect();
   }
 
   function updateConnection() {
@@ -74,9 +106,11 @@
     label.textContent = state === 'live' ? (lastSourceName.replace(/:\s*\d+\s*[×x]\s*\d+/, '') || t('sourceLiveStream')) :
       t(state === 'disconnected' ? 'disconnectedTitle' : state === 'pin' ? 'pinTitle' : state);
     document.getElementById('frozenBadge').hidden = state !== 'frozen';
-    retry.hidden = state !== 'disconnected';
-    overlayDesc.hidden = state === 'ended';
-    overlayTitle.textContent = t(state === 'ended' ? 'ended' :
+    document.getElementById('streamStats').hidden = !hasReceivedVideoFrame;
+    retry.hidden = document.getElementById('autoConnectRow').hidden = !isOffline();
+    const stopped = state === 'ended' || state === 'removed';
+    overlayDesc.hidden = stopped;
+    overlayTitle.textContent = t(stopped ? state :
       state === 'disconnected' ? 'disconnectedTitle' : 'connectingTitle');
     overlayDesc.textContent = t(state === 'disconnected' ? 'disconnectedDesc' : 'connectingDesc');
   }
@@ -97,7 +131,6 @@
 
   function refreshDynamicTranslations() {
     updateConnection();
-    if (resolutionDisplay) resolutionDisplay.textContent = hasReceivedVideoFrame ? `${canvas.width}x${canvas.height}` : t('connecting');
     if (audioStreamStatus) {
       if (audioStreamState === 'streaming') {
         audioStreamStatus.textContent = t('audioStatusStreaming');
@@ -176,8 +209,7 @@
       if (AudioContextClass) {
         audioCtx = new AudioContextClass();
         audioGain = audioCtx.createGain();
-        const currentVol = audioSlider ? parseFloat(audioSlider.value) : 0.8;
-        audioGain.gain.value = isAudioMuted ? 0 : currentVol;
+        audioGain.gain.value = isAudioMuted ? 0 : 1;
         audioGain.connect(audioCtx.destination);
       }
     }
@@ -245,14 +277,14 @@
   }
 
   function updateAudioBtn() {
-    const currentVol = audioSlider ? parseFloat(audioSlider.value) : 0.8;
+    // Play at full level. The viewer sets the volume on the device.
     if (audioGain) {
-      audioGain.gain.value = isAudioMuted ? 0 : currentVol;
+      audioGain.gain.value = isAudioMuted ? 0 : 1;
     }
 
     if (isAudioMuted) {
       if (btnAudio) {
-        btnAudio.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"></line><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>`;
+        btnAudio.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4zM16 9l6 6M22 9l-6 6"/></svg>`;
         btnAudio.title = t('unmuteAudio');
         btnAudio.setAttribute('aria-label', t('unmuteAudio'));
       }
@@ -321,15 +353,6 @@
     if (!isAudioMuted && audioBanner) audioBanner.style.display = 'none';
   });
 
-  audioSlider?.addEventListener('input', (e) => {
-    initAudio();
-    if (isAudioMuted) {
-      isAudioMuted = false;
-      if (audioBanner) audioBanner.style.display = 'none';
-    }
-    updateAudioBtn();
-  });
-
   function setDialogVisible(dialog, visible) {
     dialog.classList.toggle('hidden', !visible);
     const blocked = !pinModal.classList.contains('hidden') || !audioDiagModal.classList.contains('hidden');
@@ -340,7 +363,6 @@
 
   btnAudioDiag?.addEventListener('click', () => {
     if (!pinModal.classList.contains('hidden')) return;
-    setDetails(false);
     viewerMenu.open = false;
     initAudio();
     setDialogVisible(audioDiagModal, true);
@@ -352,7 +374,7 @@
 
   function closeDiagnostics(restoreFocus = true) {
     setDialogVisible(audioDiagModal, false);
-    if (restoreFocus) detailsButton.focus();
+    if (restoreFocus) btnAudioDiag.focus();
     scheduleIdleHide();
   }
 
@@ -620,7 +642,6 @@
       hideAudioBanner();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       closeDiagnostics(false);
-      setDetails(false);
       stopTelemetryHeartbeat();
       if (wsAudio) {
         try { wsAudio.close(); } catch (err) {}
@@ -629,12 +650,12 @@
       if (e.code === 1008 || e.code === 4001) {
         showPinModal();
       } else {
-        const ended = e.code === 1000 && (e.reason === 'Sharing ended' || e.reason === 'Kicked by host');
-        overlayState = ended ? 'ended' : 'disconnected';
+        overlayState = e.code !== 1000 ? 'disconnected' :
+          e.reason === 'Sharing ended' ? 'ended' : e.reason === 'Kicked by host' ? 'removed' : 'disconnected';
         overlay.classList.remove('hidden');
         updateConnection();
         wakeControls();
-        if (!ended) reconnectTimer = setTimeout(reconnect, 2000);
+        scheduleReconnect();
       }
     };
 
@@ -803,15 +824,6 @@
     sendTelemetry();
   }
 
-  const detailsButton = document.getElementById('btnDetails');
-  const details = document.getElementById('streamDetails');
-
-  function setDetails(open) {
-    details.hidden = !open;
-    detailsButton.setAttribute('aria-expanded', String(open));
-    if (!open) scheduleIdleHide();
-  }
-
   function wakeControls() {
     document.body.classList.remove('fs-idle');
     toolbar.classList.remove('autohide');
@@ -826,20 +838,15 @@
   function scheduleIdleHide() {
     clearTimeout(idleHideTimeout);
     idleHideTimeout = setTimeout(() => {
-      if (viewerMenu.open || hasBlockingOverlay() || (!isFullscreenActive() && isPointerOverToolbar) || !details.hidden ||
+      if (viewerMenu.open || hasBlockingOverlay() || (!isFullscreenActive() && isPointerOverToolbar) ||
           toolbar.querySelector(':focus-visible')) return;
       hideControls();
     }, IDLE_HIDE_MS);
   }
 
-  detailsButton.addEventListener('click', () => setDetails(details.hidden));
-  document.addEventListener('pointerdown', event => {
-    if (!toolbar.contains(event.target)) setDetails(false);
-  });
   toolbar.addEventListener('focusin', wakeControls);
   toolbar.addEventListener('focusout', scheduleIdleHide);
   document.getElementById('btnHide').addEventListener('click', () => {
-    setDetails(false);
     isPointerOverToolbar = false;
     canvas.focus({ preventScroll: true });
     hideControls();
@@ -1347,7 +1354,6 @@
     }
     overlay.classList.add('hidden');
     closeDiagnostics(false);
-    setDetails(false);
     setDialogVisible(pinModal, true);
     wakeControls();
     if (pinError) pinError.style.display = 'none';
@@ -1358,7 +1364,7 @@
     if (audioBanner) audioBanner.style.display = 'none';
   }
 
-  const fetchStatus = () => fetch('/api/status', { headers: pin ? { 'X-ScreenTask-Pin': pin } : {} });
+  const fetchStatus = signal => fetch('/api/status', { headers: pin ? { 'X-ScreenTask-Pin': pin } : {}, signal });
 
   async function checkServerStatus() {
     try {
@@ -1486,11 +1492,6 @@
           (e.shiftKey ? last : first).focus();
         }
       }
-      return;
-    }
-    if (e.key === 'Escape' && !details.hidden) {
-      setDetails(false);
-      detailsButton.focus();
       return;
     }
     const activeEl = document.activeElement;

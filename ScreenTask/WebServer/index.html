@@ -20,9 +20,12 @@
       <span>ScreenTask</span>
     </a>
 
-    <div class="header-status" role="status" data-state="connecting">
+    <div class="header-status" data-state="connecting">
       <div class="pulse-dot"></div>
-      <span id="sourceLabel" dir="auto" data-i18n="connecting">Connecting...</span>
+      <div>
+        <span id="sourceLabel" role="status" dir="auto" data-i18n="connecting">Connecting...</span>
+        <small id="streamStats" dir="ltr" hidden><span id="resValue"></span> · <span id="fpsValue">0 FPS</span> · <span id="latencyValue" title="Round-trip network latency" data-i18n-title="latencyTitle">-- ms</span></small>
+      </div>
     </div>
 
     <div class="header-actions">
@@ -83,12 +86,11 @@
       <!-- Audio Section -->
       <div class="audio-controls">
         <button id="btnAudio" class="btn btn-icon" title="Unmute Audio" data-i18n-title="unmuteAudio" data-i18n-aria="unmuteAudio">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="1" y1="1" x2="23" y2="23"></line>
-            <path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path>
-            <path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"></path>
-            <line x1="12" y1="19" x2="12" y2="23"></line>
-            <line x1="8" y1="23" x2="16" y2="23"></line>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4zM16 9l6 6M22 9l-6 6"/></svg>
+        </button>
+        <button id="btnAudioDiag" class="btn btn-icon" title="Audio Diagnostics and Speaker Test" aria-label="Audio Diagnostics" data-i18n-title="audioDiagTitle" data-i18n-aria="audioDiagAria">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 20V10M12 20V4M6 20v-6"/>
           </svg>
         </button>
       </div>
@@ -116,35 +118,6 @@
           <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
         </svg>
       </button>
-      <button class="btn btn-icon" id="btnDetails" aria-expanded="false" aria-controls="streamDetails" title="Stream details" aria-label="Stream details" data-i18n-title="streamDetails" data-i18n-aria="streamDetails">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h5m4 0h9M3 18h9m4 0h5M8 3v6m8 6v6"/></svg>
-      </button>
-      <div id="streamDetails" hidden>
-      <div class="stat-tag" dir="ltr">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-        <span id="fpsValue">0 FPS</span>
-      </div>
-
-      <div class="stat-tag" dir="ltr">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect></svg>
-        <span id="resValue" data-i18n="connecting">Connecting...</span>
-      </div>
-
-      <div class="stat-tag" id="latencyTag" title="Round-trip network latency" data-i18n-title="latencyTitle" dir="ltr">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-        <span id="latencyValue">-- ms</span>
-      </div>
-        <div class="audio-controls">
-        <input id="audioSlider" type="range" min="0" max="1" step="0.05" value="0.8" class="volume-slider" title="Volume" data-i18n-title="volumeTitle" data-i18n-aria="volumeTitle" />
-        <button id="btnAudioDiag" class="btn btn-icon" title="Audio Diagnostics and Speaker Test" aria-label="Audio Diagnostics" data-i18n-title="audioDiagTitle" data-i18n-aria="audioDiagAria">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="20" x2="18" y2="10"></line>
-            <line x1="12" y1="20" x2="12" y2="4"></line>
-            <line x1="6" y1="20" x2="6" y2="14"></line>
-          </svg>
-        </button>
-        </div>
-      </div>
       <button class="btn btn-icon" id="btnHide" title="Hide controls" aria-label="Hide controls" data-i18n-title="hideControls" data-i18n-aria="hideControls">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
       </button>
@@ -153,13 +126,14 @@
     <!-- Disconnected Message Overlay -->
     <div id="frozenBadge" hidden data-i18n="frozen">Frozen</div>
     <div id="overlayMessage" class="overlay-message" role="status" aria-live="polite">
-      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="2" y="3" width="20" height="14" rx="2"></rect>
-        <line x1="2" y1="20" x2="22" y2="20"></line>
+      <svg width="56" height="56" viewBox="0 0 512 512" aria-hidden="true">
+        <rect x="20" y="92" width="472" height="287" fill="none" stroke="currentColor" stroke-width="20"/>
+        <path fill="currentColor" d="M246 389h20v31h123v20H123v-20h123z"/>
       </svg>
       <h2 id="overlayTitle" data-i18n="connectingTitle">Connecting to Stream...</h2>
       <p id="overlayDesc" data-i18n="connectingDesc">Connecting directly to host over local network.</p>
       <button id="retry" hidden class="btn btn-primary" data-i18n="retry">Reconnect</button>
+      <label id="autoConnectRow" hidden><input id="autoConnect" type="checkbox" checked /> <span data-i18n="autoConnect">Reconnect automatically every 5 seconds</span></label>
     </div>
 
     <!-- Audio Banner Alert -->

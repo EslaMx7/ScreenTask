@@ -1295,6 +1295,21 @@ namespace ScreenTask.Tests.UI
             });
         }
 
+        [Theory]
+        [InlineData("https://github.com/EslaMx7/ScreenTask/releases/tag/v9.1", true)]
+        [InlineData("https://example.com/releases/tag/v9.1", false)]
+        public async Task UpdateCheck_UsesTheApiWhenTheLinkChanges(string page, bool trusted)
+        {
+            // The link answers with a page instead of a redirect. The API moves once, as it does for a renamed repository.
+            using var check = new ReleaseCheck(new FakeGitHub(address => address.Host == "github.com"
+                ? new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+                : address.AbsolutePath.StartsWith("/repositories/")
+                    ? new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent($$"""{"tag_name":"v9.1","html_url":"{{page}}"}""") }
+                    : Redirect("https://api.github.com/repositories/1/releases/latest")));
+            if (trusted) Assert.Equal(("v9.1", new Uri(page)), await check.GetLatestAsync());
+            else await Assert.ThrowsAsync<HttpRequestException>(() => check.GetLatestAsync());
+        }
+
         [Fact]
         public async Task UpdateCheck_ReportsFailuresAndForeignLinks()
         {
@@ -1373,8 +1388,11 @@ namespace ScreenTask.Tests.UI
                 var state = FindControl<Label>(form, "state")!;
                 var site = FindControl<Label>(form, "website")!;
                 Assert.True(TextRenderer.MeasureText(site.Text, site.Font).Width <= site.Width, "website");
-                foreach (var other in new[] { "theme", "settings", "menu" })
-                    Assert.False(FindControl<Button>(form, other)!.Bounds.IntersectsWith(state.Bounds));
+                // Reading order: website, state, viewers, theme, settings, menu at the far edge.
+                Control[] order = [site, state, .. new[] { "viewerCount", "theme", "settings", "menu" }.Select(name => FindControl<Button>(form, name)!)];
+                if (form.RightToLeft == RightToLeft.Yes) Array.Reverse(order);
+                foreach (var (before, after) in order.Zip(order.Skip(1)))
+                    Assert.True(before.Right <= after.Left, $"{before.Name} overlaps {after.Name}");
                 Task.Run(() => form.WebServer.StopAsync()).GetAwaiter().GetResult();
             });
         }

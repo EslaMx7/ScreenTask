@@ -5,6 +5,7 @@ namespace ScreenTask
         public const string AppVersion = "2.3.0";
         public const string AppDisplayName = "ScreenTask 2.3";
         public const string AppSettingsFileName = "appsettings.xml";
+        public const string GitHubLatestApiUrl = "https://api.github.com/repos/EslaMx7/ScreenTask/releases/latest";
         public const string GitHubReleasesUrl = "https://github.com/EslaMx7/ScreenTask/releases/latest";
         public const string WebsiteUrl = "https://screentask.eslamx.com";
         public const string GitHubUrl = "https://github.com/EslaMx7/ScreenTask";

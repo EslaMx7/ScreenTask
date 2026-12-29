@@ -34,7 +34,7 @@ public partial class frmMain
     private void InitializeStudio()
     {
         Controls.AddRange([_header, _footer]);
-        _header.Controls.AddRange([_logo, _brand, _website, _viewerCount, _theme, _settings, _menu, _state]);
+        _header.Controls.AddRange([_logo, _brand, _website, _state, _viewerCount, _theme, _settings, _menu]);
         _header.Paint += (_, e) => ControlPaint.DrawBorder(e.Graphics, _header.ClientRectangle,
             Theme.Line, 0, ButtonBorderStyle.None, Theme.Line, 0, ButtonBorderStyle.None,
             Theme.Line, 0, ButtonBorderStyle.None, Theme.Line, 1, ButtonBorderStyle.Solid);

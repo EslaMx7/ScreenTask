@@ -42,10 +42,20 @@ Use sample frames for captures. Never include private desktops, live PINs or rea
 - [x] Live: Open link button beside Copy link
 - [x] Settings, Appearance: light and dark theme boxes with a color sample, one selected
 - [x] Settings, Audio: one device list. The microphone test uses it and works with Share audio off
-- [x] Update check: reads the public release link, so the GitHub API hourly limit cannot block it
+- [x] Update check: reads the documented release link first and the GitHub API as a backup
 - [x] Release workflow: stops when the tag does not match the app version
 - [x] Source picker: pointer option removed. Share settings keeps the only one
-- [x] Header: website link beside the logo, Ready or Live at the far edge
+- [x] Header: website link beside the logo
+
+## Changes from the second test build
+
+- [x] Header: Ready or Live before the viewer count. Settings and the menu at the far edge
+- [x] Viewer: automatic reconnect every 5 seconds after stop, removal or connection loss. On by default, saved per browser
+- [x] Viewer: a removed viewer sees "Disconnected by the host"
+- [x] Viewer: the menu opens above every status screen
+- [x] Viewer: speaker symbol for muted audio, with the audio test beside it
+- [x] Viewer: resolution, FPS and latency in the header status. No volume slider
+- [ ] Decision: a removed viewer can join again. Add a block list if the host needs one
 
 ## Defects found in the independent review
 

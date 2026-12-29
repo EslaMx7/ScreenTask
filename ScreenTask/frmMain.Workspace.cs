@@ -263,11 +263,11 @@ public partial class frmMain
         Place(_logo, 18, 18, 26, 26);
         Place(_brand, 52, 9, 116, 44);
         Place(_website, 170, 11, w - 594);
-        Place(_viewerCount, w - 420, 10, 126);
-        Place(_theme, w - 290, 10, 40);
-        Place(_settings, w - 246, 10, 40);
-        Place(_menu, w - 202, 10, 40);
-        Place(_state, w - 158, 10, 144);
+        Place(_state, w - 424, 10, 144);
+        Place(_viewerCount, w - 274, 10, 126);
+        Place(_theme, w - 144, 10, 40);
+        Place(_settings, w - 100, 10, 40);
+        Place(_menu, w - 56, 10, 40);
         Place(btnQuickMute, 12, 10, 136, 44);
         Place(btnFreeze, 154, 10, 145, 44);
         Place(_configure, 309, 10, Math.Min(235, w - 548), 44);

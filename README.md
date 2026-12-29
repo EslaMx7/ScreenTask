@@ -88,7 +88,7 @@ ScreenTask has no ads, no paid tier, and no sign-up. The code is public, so anyo
 | Sound | NAudio WASAPI loopback (system sound) or microphone |
 | Viewer | Plain HTML, JS, and CSS with no build step. Fullscreen API, `webkitRequestFullscreen` on iPad, and a `captureStream()` video proxy on iPhone |
 | Storage | Frames and audio stay in memory (`ArrayPool<byte>`). The app writes nothing to disk |
-| Network | LAN only, no cloud relay, works on air-gapped networks. The only internet call is an update check on the GitHub releases page |
+| Network | LAN only, no cloud relay, works on air-gapped networks. The only internet call is an update check on GitHub |
 
 ### Build from source
 

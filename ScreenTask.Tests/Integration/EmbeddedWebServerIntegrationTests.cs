@@ -97,10 +97,9 @@ namespace ScreenTask.Tests.Integration
             var html = await res.Content.ReadAsStringAsync();
             Assert.Contains("ScreenTask", html);
             Assert.Contains("screenCanvas", html);
-            foreach (string control in new[] { "btnAudio", "btnZoom", "btnResetZoom", "btnScreenshot", "btnFullscreen", "btnDetails", "btnHide", "btnAudioDiag" })
+            foreach (string control in new[] { "btnAudio", "btnZoom", "btnResetZoom", "btnScreenshot", "btnFullscreen", "btnHide", "btnAudioDiag", "streamStats", "autoConnect" })
                 Assert.Contains($"id=\"{control}\"", html);
-            Assert.Contains("aria-controls=\"streamDetails\"", html);
-            Assert.Contains("id=\"streamDetails\" hidden", html);
+            Assert.Contains("id=\"autoConnect\" type=\"checkbox\" checked", html);
         }
 
         [Fact]

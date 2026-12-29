@@ -53,6 +53,7 @@ body {
 
 /* Header */
 header {
+  min-height: 70px;
   background: var(--surface);
   border-bottom: 1px solid var(--surface-border);
   padding: 0.75rem 1.5rem;
@@ -105,6 +106,12 @@ header {
   border-radius: 50%;
   background-color: var(--success);
 }
+
+.header-status > div:last-child { min-width: 0; }
+#sourceLabel, #streamStats { display: block; }
+#streamStats { font-size: 0.7rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#autoConnectRow { display: flex; align-items: center; gap: 8px; min-height: 42px; cursor: pointer; }
+#autoConnect { width: 18px; height: 18px; accent-color: var(--accent); }
 
 #sourceLabel {
   overflow: hidden;
@@ -189,6 +196,8 @@ header {
   background: #000;
   overflow: hidden;
   touch-action: pan-y;
+  /* Keep the layers inside the viewer below the header menu. */
+  isolation: isolate;
 }
 
 #screenCanvas {
@@ -243,19 +252,6 @@ header {
   transform: translateY(18px);
 }
 
-.stat-tag {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  white-space: nowrap;
-}
-
-.stat-tag strong {
-  color: var(--text);
-}
-
 .toolbar-divider {
   width: 1px;
   height: 20px;
@@ -266,12 +262,6 @@ header {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-}
-
-.volume-slider {
-  width: 70px;
-  accent-color: var(--accent);
-  cursor: pointer;
 }
 
 /* Touch & Zoom Overlay for Mobile */
@@ -577,7 +567,7 @@ body.fs-active.fs-idle .floating-toolbar {
   .header-status {
     font-size: 0.75rem;
     padding: 0.25rem 0.6rem;
-    max-width: 140px;
+    max-width: 230px;
   }
   .btn {
     min-height: 42px;
@@ -595,12 +585,6 @@ body.fs-active.fs-idle .floating-toolbar {
     padding: 0.4rem 0.75rem;
     gap: 0.55rem;
     max-width: calc(100% - 1.5rem);
-  }
-  .stat-tag {
-    font-size: 0.75rem;
-  }
-  .volume-slider {
-    display: none;
   }
   .audio-banner {
     width: 90%;
@@ -647,12 +631,6 @@ body.fs-active.fs-idle .floating-toolbar {
     gap: 0.55rem;
     max-width: calc(100% - 1.5rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
   }
-  .stat-tag {
-    font-size: 0.75rem;
-  }
-  .volume-slider {
-    display: none;
-  }
   .audio-banner {
     font-size: 0.8rem;
     padding: 0.55rem 1rem;
@@ -665,8 +643,7 @@ body.fs-active.fs-idle .floating-toolbar {
   min-width: 42px;
   min-height: 42px;
 }
-.floating-toolbar .btn:hover,
-.floating-toolbar .btn[aria-expanded="true"] {
+.floating-toolbar .btn:hover {
   color: var(--accent);
   background: var(--accent-dim);
 }
@@ -674,28 +651,6 @@ body.fs-active.fs-idle .floating-toolbar {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
-#streamDetails {
-  position: absolute;
-  inset-inline-end: 0;
-  bottom: calc(100% + 8px);
-  padding: 14px;
-  width: 232px;
-  max-width: 100%;
-  max-height: calc(100dvh - 160px);
-  overflow-y: auto;
-  background: var(--surface);
-  border: 1px solid var(--surface-border);
-  border-radius: 12px;
-  box-shadow: 0 6px 20px #0003;
-  touch-action: pan-y;
-}
-#streamDetails .stat-tag { padding-block: 5px; }
-#streamDetails .audio-controls {
-  margin-top: 8px;
-  border-top: 1px solid var(--surface-border);
-  padding-top: 8px;
-}
-#streamDetails .volume-slider { display: block; flex: 1; min-width: 0; }
 @media (max-width: 560px) {
   header, .header-actions, .brand { gap: 4px; }
   .brand span { display: none; }
