@@ -464,21 +464,6 @@
   <data name="DialogFirewallAddedMsg" xml:space="preserve">
     <value>تمت إضافة قاعدة جدار حماية Windows Defender لمنفذ TCP {0} بنجاح.</value>
   </data>
-  <data name="DialogAboutTitle" xml:space="preserve">
-    <value>حول {0}</value>
-  </data>
-  <data name="DialogAboutBody" xml:space="preserve">
-    <value>{0}  (v{1})
-
-مشاركة شاشة محلية فورية دون إعداد
-عبر Wi-Fi أو الشبكة السلكية أو نقطة الاتصال.
-
-المؤلف:  Eslam Hamouda
-الرخصة:  GNU General Public License v3.0
-الموقع:  screentask.eslamx.com
-الدعم:   {2}
-GitHub:  github.com/EslaMx7/ScreenTask</value>
-  </data>
   <data name="DialogUpdateTitle" xml:space="preserve">
     <value>تحديث متوفر</value>
   </data>
@@ -549,9 +534,6 @@ GitHub:  github.com/EslaMx7/ScreenTask</value>
   <data name="SourcePickerCancel" xml:space="preserve">
     <value>إلغاء</value>
   </data>
-  <data name="SourcePickerShare" xml:space="preserve">
-    <value>مشاركة المحدد</value>
-  </data>
   <data name="SourceCardSelectedBadge" xml:space="preserve">
     <value>✓ محدد</value>
   </data>
@@ -573,12 +555,6 @@ GitHub:  github.com/EslaMx7/ScreenTask</value>
   <data name="FeedbackCrashTitle" xml:space="preserve">
     <value>خطأ غير متوقع – الإبلاغ عن تعطل ({0})</value>
   </data>
-  <data name="FeedbackIntro" xml:space="preserve">
-    <value>ساعدنا في تحسين {0}! أرسل بلاغاً على GitHub (موصى به للتتبع المفتوح) أو أرسل بريداً إلى {1}.</value>
-  </data>
-  <data name="FeedbackGrpHeader" xml:space="preserve">
-    <value>1. نوع الملاحظة والملخص</value>
-  </data>
   <data name="FeedbackLblType" xml:space="preserve">
     <value>النوع:</value>
   </data>
@@ -596,12 +572,6 @@ GitHub:  github.com/EslaMx7/ScreenTask</value>
   </data>
   <data name="FeedbackPlaceholderFeature" xml:space="preserve">
     <value>فكرة مختصرة للميزة (مثال: إضافة اختصار لتجميد أو استئناف البث)</value>
-  </data>
-  <data name="FeedbackGrpDetails" xml:space="preserve">
-    <value>2. الوصف والتفاصيل (قالب جاهز – قابل للتعديل)</value>
-  </data>
-  <data name="FeedbackGrpDiagnostics" xml:space="preserve">
-    <value>3. معلومات التشخيص (قابلة للتعديل – راجعها قبل الإرسال)</value>
   </data>
   <data name="FeedbackCbDiagnostics" xml:space="preserve">
     <value>تضمين معلومات النظام وسجل الجلسة الأخيرة في التقرير</value>
@@ -642,10 +612,8 @@ GitHub:  github.com/EslaMx7/ScreenTask</value>
   <data name="ShareLive" xml:space="preserve"><value>مباشر</value></data>
   <data name="ShareFrozen" xml:space="preserve"><value>متوقف مؤقتًا</value></data>
   <data name="ShareInvite" xml:space="preserve"><value>دعوة المشاهدين</value></data>
-  <data name="ShareSetup" xml:space="preserve"><value>معاينة محلية</value></data>
   <data name="ShareHome" xml:space="preserve"><value>الرئيسية</value></data>
   <data name="ShareJoin" xml:space="preserve"><value>انضم من الشبكة نفسها</value></data>
-  <data name="ShareChange" xml:space="preserve"><value>تغيير</value></data>
   <data name="ShareOptions" xml:space="preserve"><value>إعدادات البث</value></data>
   <data name="ShareTheme" xml:space="preserve"><value>تغيير المظهر</value></data>
   <data name="ShareMenu" xml:space="preserve"><value>القائمة والحالة</value></data>
@@ -654,8 +622,6 @@ GitHub:  github.com/EslaMx7/ScreenTask</value>
   <data name="ShareResume" xml:space="preserve"><value>متابعة</value></data>
   <data name="ShareAudioOn" xml:space="preserve"><value>الصوت مفعل</value></data>
   <data name="ShareAudioOff" xml:space="preserve"><value>الصوت متوقف</value></data>
-  <data name="SharePinOff" xml:space="preserve"><value>الرمز معطل</value></data>
-  <data name="SharePinOn" xml:space="preserve"><value>الرمز مفعل</value></data>
   <data name="DialogYes" xml:space="preserve"><value>نعم</value></data>
   <data name="DialogNo" xml:space="preserve"><value>لا</value></data>
   <data name="SourcePickerEmpty" xml:space="preserve"><value>لا توجد مصادر متاحة هنا. حدّث القائمة أو اختر تبويبًا آخر.</value></data>
@@ -665,4 +631,43 @@ GitHub:  github.com/EslaMx7/ScreenTask</value>
   <data name="TestFailed" xml:space="preserve"><value>تعذر الاختبار. تحقق من إذن الميكروفون ومخرج الصوت.</value></data>
   <data name="TestLive" xml:space="preserve"><value>اختر ميكروفونًا للاختبار. قد يسمع المشاهدون التسجيل.</value></data>
   <data name="ShareLoopback" xml:space="preserve"><value>هذا الكمبيوتر فقط</value></data>
+  <data name="StudioGeneral" xml:space="preserve"><value>عام</value></data>
+  <data name="StudioLook" xml:space="preserve"><value>المظهر</value></data>
+  <data name="StudioVideo" xml:space="preserve"><value>الفيديو</value></data>
+  <data name="StudioAudio" xml:space="preserve"><value>الصوت</value></data>
+  <data name="StudioNetwork" xml:space="preserve"><value>الشبكة</value></data>
+  <data name="StudioAccess" xml:space="preserve"><value>الوصول</value></data>
+  <data name="StudioLogs" xml:space="preserve"><value>التشخيص</value></data>
+  <data name="StudioAbout" xml:space="preserve"><value>حول</value></data>
+  <data name="StudioSettings" xml:space="preserve"><value>الإعدادات</value></data>
+  <data name="StudioScreen" xml:space="preserve"><value>الشاشة</value></data>
+  <data name="StudioPointer" xml:space="preserve"><value>المؤشر</value></data>
+  <data name="StudioVisible" xml:space="preserve"><value>ظاهر</value></data>
+  <data name="StudioHidden" xml:space="preserve"><value>مخفي</value></data>
+  <data name="StudioOn" xml:space="preserve"><value>مفعّل</value></data>
+  <data name="StudioOff" xml:space="preserve"><value>متوقف</value></data>
+  <data name="StudioDark" xml:space="preserve"><value>المظهر الداكن</value></data>
+  <data name="StudioManage" xml:space="preserve"><value>إدارة الوصول</value></data>
+  <data name="StudioPublic" xml:space="preserve"><value>يمكن لأي شخص على شبكتك لديه الرابط الانضمام.</value></data>
+  <data name="StudioPort" xml:space="preserve"><value>المنفذ</value></data>
+  <data name="StudioViewers" xml:space="preserve"><value>المشاهدون</value></data>
+  <data name="StudioEmpty" xml:space="preserve"><value>لا يوجد مشاهدون متصلون</value></data>
+  <data name="StudioMessage" xml:space="preserve"><value>رسالة للجميع</value></data>
+  <data name="StudioKeep" xml:space="preserve"><value>متابعة المشاركة</value></data>
+  <data name="StudioExit" xml:space="preserve"><value>إيقاف وخروج</value></data>
+  <data name="StudioSwitch" xml:space="preserve"><value>تبديل المصدر</value></data>
+  <data name="StudioSelect" xml:space="preserve"><value>تحديد</value></data>
+  <data name="StudioFeedback" xml:space="preserve"><value>ملاحظات</value></data>
+  <data name="StudioSend" xml:space="preserve"><value>إرسال</value></data>
+  <data name="StudioReady" xml:space="preserve"><value>جاهز للمشاركة</value></data>
+  <data name="StudioShare" xml:space="preserve"><value>إعدادات المشاركة</value></data>
+  <data name="StudioDevice" xml:space="preserve"><value>مصدر الصوت</value></data>
+  <data name="StudioAdapter" xml:space="preserve"><value>محول الشبكة</value></data>
+  <data name="StudioMouse" xml:space="preserve"><value>إظهار المؤشر</value></data>
+  <data name="StudioStream" xml:space="preserve"><value>مشاركة الصوت</value></data>
+  <data name="StudioPin" xml:space="preserve"><value>طلب رمز PIN</value></data>
+  <data name="StudioDetails" xml:space="preserve"><value>الوصف</value></data>
+  <data name="StudioSearch" xml:space="preserve"><value>بحث في النوافذ</value></data>
+  <data name="StudioEmptyIdle" xml:space="preserve"><value>سيظهر المشاهدون هنا عند بدء المشاركة.</value></data>
+  <data name="StudioEmptyLive" xml:space="preserve"><value>شارك الرابط لدعوة شخص ما.</value></data>
 </root>

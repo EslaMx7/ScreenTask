@@ -87,6 +87,16 @@ namespace ScreenTask.UI
             InitializeCustomComponents();
         }
 
+        protected override void OnSizeChanged(EventArgs e)
+        {
+            base.OnSizeChanged(e);
+            if (Width < 20 || Height < 20) return;
+            using var outline = new System.Drawing.Drawing2D.GraphicsPath();
+            int diameter = Math.Min(LogicalToDeviceUnits(16), Math.Min(Width, Height));
+            outline.AddRoundedRectangle(ClientRectangle, new Size(diameter, diameter));
+            Region = new Region(outline);
+        }
+
         private void InitializeCustomComponents()
         {
             this.BackColor = Color.Black;

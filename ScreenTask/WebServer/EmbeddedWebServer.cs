@@ -224,6 +224,7 @@ namespace ScreenTask.WebServer
 
             try
             {
+                if (IsRunning) await _broadcaster.EndViewingAsync();
                 _cts?.Cancel();
                 if (_app != null)
                 {
@@ -435,6 +436,7 @@ namespace ScreenTask.WebServer
                     version = Constants.AppVersion,
                     viewers = _broadcaster.ConnectedClientsCount,
                     fps = _broadcaster.CurrentFps,
+                    frozen = _captureEngine.IsFrozen,
                     bytesTransferred = _broadcaster.TotalBytesTransferred,
                     audioEnabled = _captureEngine.AudioEnabled,
                     sourceName = _captureEngine.CurrentSource.DisplayName,

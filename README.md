@@ -27,14 +27,17 @@ Other downloads:
 
 ## How it works
 
-1. Select **Change** to share a monitor or an app window.
-2. Open **Broadcast settings** to choose a network, port or audio device. Turn on the PIN for a private session.
+1. Select **Change source** to share a monitor or an app window.
+2. Open **Share settings** to choose a network, port or audio device. Turn on the PIN for a private session.
 3. Select **Start sharing**. Audio stays off until you enable it.
 4. Ask viewers on the same network to scan the QR code or open the copied link.
 5. Select the viewer count to mute a viewer, disconnect a device or send an announcement.
 
 Use **Freeze** to pause the picture. Audio has a separate switch.
-The gear opens settings and logs. The menu button shows the Windows menu and status bar.
+The gear opens Settings. Select Audio to test a microphone without sharing it. Select Diagnostics to view or copy the log.
+Use the three dots or F10 for secondary commands. Press Escape to return home.
+
+See the [workspace tracker](docs/WORKSPACE-TRACKER.md) for page coverage and verification.
 
 In the browser, move the pointer, tap the screen or press Tab to restore the floating controls.
 Open **Stream details** for resolution, frame rate, latency, volume and audio diagnostics.

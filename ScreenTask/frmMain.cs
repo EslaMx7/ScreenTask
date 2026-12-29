@@ -43,8 +43,8 @@ namespace ScreenTask
         private bool _isGracefulShutdownComplete;
         private bool _isExpandedPreview;
         private readonly CancellationTokenSource _testLifetime = new();
-        internal readonly ComboBox comboTestMic = new() { Name = "comboTestMic", DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Top };
-        internal Func<AudioDeviceDescriptor, Action<int>, CancellationToken, Task> RunMicTest { get; set; } = WasapiAudioCaptureService.TestMicrophoneAsync;
+        internal readonly ComboBox comboTestMic = new WorkspaceCombo { Name = "comboTestMic", Dock = DockStyle.Top };
+        internal Func<AudioDeviceDescriptor, Action<int>, Action<float>, CancellationToken, Task> RunMicTest { get; set; } = WasapiAudioCaptureService.TestMicrophoneAsync;
         private readonly string _instanceId = Guid.NewGuid().ToString("N");
 
         public StreamBroadcaster Broadcaster => _broadcaster;
@@ -477,7 +477,7 @@ namespace ScreenTask
                 Close();
             };
 
-            menuViewBroadcast.Click += (s, e) => SelectTab(0);
+            menuViewBroadcast.Click += (s, e) => GoHome();
             menuViewViewers.Click += (s, e) => SelectTab(1);
             menuViewSettings.Click += (s, e) => SelectTab(2);
 
@@ -508,7 +508,7 @@ namespace ScreenTask
             {
                 try { Process.Start(new ProcessStartInfo(Constants.BuyMeACoffeeUrl) { UseShellExecute = true }); } catch { }
             };
-            menuHelpAbout.Click += (s, e) => ShowAboutDialog();
+            menuHelpAbout.Click += (s, e) => Navigate(Category.About);
 
             menuStripMain.MenuActivate += (s, e) => UpdateMenuStripState();
         }
@@ -680,6 +680,7 @@ namespace ScreenTask
                     return _captureSources;
                 });
 
+            dialog.btnSelect.Text = LocalizationService.Get(_webServer.IsRunning ? StringKeys.StudioSwitch : StringKeys.StudioSelect);
             _choosingSource = true;
             SyncPreviewTimer();
             DialogResult result;
@@ -718,7 +719,7 @@ namespace ScreenTask
                 count == 1 ? StringKeys.StatusViewersSingular : StringKeys.StatusViewersPlural,
                 count);
             string rttStr = avgRtt > 0 ? $"{avgRtt:0.0} ms" : "<1.0 ms";
-            lblFleetSummary.Text = LocalizationService.Format(
+            lblFleetSummary.Text = count == 0 ? LocalizationService.Get(StringKeys.StudioEmpty) : LocalizationService.Format(
                 count == 1 ? StringKeys.FleetSummarySingular : StringKeys.FleetSummaryPlural,
                 count,
                 rttStr,
@@ -774,6 +775,7 @@ namespace ScreenTask
             }
 
             lvViewers.EndUpdate();
+            SyncRows(sessions);
             UpdateViewerActionButtons();
             SyncFleetMetrics();
         }
@@ -794,6 +796,7 @@ namespace ScreenTask
                 }
             }
             UpdateViewerActionButtons();
+            SyncRows(_broadcaster.ConnectedSessions);
         }
 
         private void UpdateViewerActionButtons()
@@ -1010,6 +1013,7 @@ namespace ScreenTask
         {
             if (!btnTestMic.Enabled || comboTestMic.SelectedItem is not AudioDeviceDescriptor input) return;
             btnTestMic.Enabled = comboTestMic.Enabled = false;
+            _testLevel.Visible = true;
             try
             {
                 UpdateDiagnosticInfo();
@@ -1018,6 +1022,9 @@ namespace ScreenTask
                     if (!IsDisposed) btnTestMic.Text = seconds > 0
                         ? LocalizationService.Format(StringKeys.BtnTestMicSpeak, seconds)
                         : LocalizationService.Get(StringKeys.BtnTestMicPlaying);
+                }, level =>
+                {
+                    if (!IsDisposed) _testLevel.Value = Math.Clamp((int)(level * 100), 0, 100);
                 }, _testLifetime.Token);
                 if (!IsDisposed) UpdateDiagnosticInfo();
             }
@@ -1034,6 +1041,8 @@ namespace ScreenTask
             {
                 if (!IsDisposed)
                 {
+                    _testLevel.Visible = false;
+                    _testLevel.Value = 0;
                     btnTestMic.Text = LocalizationService.Get(StringKeys.BtnTestMic);
                     comboTestMic.Enabled = true;
                     btnTestMic.Enabled = comboTestMic.SelectedIndex >= 0;
@@ -1144,7 +1153,7 @@ namespace ScreenTask
             {
                 var src = new ScreenCaptureSource(i);
                 _captureSources.Add(src);
-                comboScreens.Items.Add(LocalizationService.Format(StringKeys.SourcePrefixDisplay, src.DisplayName));
+                comboScreens.Items.Add(src.DisplayName);
             }
 
             try
@@ -1228,7 +1237,7 @@ namespace ScreenTask
             int selectedIndex = -1;
             for (int i = 0; i < _audioDevices.Count; i++)
             {
-                comboAudioDevices.Items.Add(_audioDevices[i].Name);
+                comboAudioDevices.Items.Add(_audioDevices[i].Name.Replace("🎤 ", "").Replace("🔊 ", ""));
                 if (previous != null && _audioDevices[i].IsInput == previous.IsInput && _audioDevices[i].Id == previous.Id)
                 {
                     selectedIndex = i;
@@ -1328,6 +1337,11 @@ namespace ScreenTask
 
                 _webServer.UpdateSecurity(requirePin, pin);
                 await _webServer.StartAsync(adapter.IpAddress, port, displayHostIp);
+                if (IsDisposed || Disposing || _isShuttingDown)
+                {
+                    await _webServer.StopAsync();
+                    return;
+                }
 
                 int targetFps = comboFps.SelectedIndex switch
                 {
@@ -1357,7 +1371,7 @@ namespace ScreenTask
                     : LocalizationService.Get(StringKeys.PreviewAudioMuted);
 
                 _uptimeStopwatch.Restart();
-                if (_editingOptions) ToggleOptions();
+                GoHome();
                 _statsTimer.Start();
                 RefreshWorkspace();
 
@@ -1564,8 +1578,8 @@ namespace ScreenTask
                 ? LocalizationService.Get(StringKeys.PreviewAudioActive)
                 : LocalizationService.Get(StringKeys.PreviewAudioMuted);
 
-            comboAudioDevices.Enabled = enabled;
-            btnRefreshAudio.Enabled = enabled;
+            comboAudioDevices.Enabled = true;
+            btnRefreshAudio.Enabled = true;
             pbAudioMeter.Enabled = enabled;
 
             if (!enabled) pbAudioMeter.Value = 0;
@@ -1862,20 +1876,6 @@ namespace ScreenTask
             return prompt.ShowDialog(owner);
         }
 
-        private void ShowAboutDialog()
-        {
-            ShowWorkspacePrompt(
-                this,
-                LocalizationService.Format(
-                    StringKeys.DialogAboutBody,
-                    Constants.AppDisplayName,
-                    Constants.AppVersion,
-                    Constants.SupportEmail),
-                LocalizationService.Format(StringKeys.DialogAboutTitle, Constants.AppDisplayName),
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
-        }
-
         // ═════════════════════════════════════════════════════════════════
         // Settings Persistence
         // ═════════════════════════════════════════════════════════════════
@@ -1953,8 +1953,8 @@ namespace ScreenTask
                     // Presenter must explicitly opt-in to audio streaming each session
                     _currentSettings.IsAudioEnabled = false;
                     cbAudio.Checked = false;
-                    comboAudioDevices.Enabled = false;
-                    btnRefreshAudio.Enabled = false;
+                    comboAudioDevices.Enabled = true;
+                    btnRefreshAudio.Enabled = true;
                     pbAudioMeter.Enabled = false;
                     cbAutoStart.Checked = _currentSettings.IsAutoStartServerEnabled;
                     cbMiniStart.Checked = _currentSettings.IsStartMinimizedEnabled;
@@ -2005,8 +2005,8 @@ namespace ScreenTask
                 else
                 {
                     cbAudio.Checked = false;
-                    comboAudioDevices.Enabled = false;
-                    btnRefreshAudio.Enabled = false;
+                    comboAudioDevices.Enabled = true;
+                    btnRefreshAudio.Enabled = true;
                     pbAudioMeter.Enabled = false;
                     comboFps.SelectedIndex = 1;
                     if (comboLanguage.Items.Count > 0)

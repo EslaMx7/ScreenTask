@@ -28,7 +28,6 @@ public partial class frmMain
     private readonly Tile _menu = new() { Name = "menu" };
     private readonly Tile _configure = new() { Name = "configure" };
     private readonly Tile _privacy = new() { Name = "privacy", Kind = Style.Outline };
-    private bool _showMenu;
     private bool _editingOptions;
     private Palette Theme => _currentSettings.DarkMode ? Palette.Dark : Palette.Light;
 
@@ -108,9 +107,6 @@ public partial class frmMain
         }
         _address.RightToLeft = _elapsed.RightToLeft = _pin.RightToLeft = RightToLeft.No;
         _elapsed.Font = new Font("Consolas", 10);
-        using var icon = Icon?.ToBitmap() ?? SystemIcons.Application.ToBitmap();
-        _logo.Image = new Bitmap(icon);
-        _logo.Disposed += (_, _) => _logo.Image?.Dispose();
         _format.RightToLeft = RightToLeft.No;
         _brand.RightToLeft = RightToLeft.No;
         if (RightToLeft == RightToLeft.Yes) _brand.TextAlign = ContentAlignment.MiddleRight;
@@ -118,9 +114,11 @@ public partial class frmMain
         _hint.Text = Get(StringKeys.ShareJoin);
         _localOnly.Name = "localPreviewHint";
         _localOnly.Text = Get(StringKeys.ShareLocal);
-        _localOnly.TextAlign = ContentAlignment.MiddleCenter;
+        _localOnly.TextAlign = ContentAlignment.MiddleLeft;
         _localIcon.AccessibleRole = AccessibleRole.None;
         _address.Name = "viewerAddress";
+        monitorPreview.PreviewBox.Controls.Add(btnPopout);
+        btnPopout.BringToFront();
         InitializeLocalPreview();
         picPairingQr.BorderStyle = BorderStyle.None;
         picPairingQr.AccessibleName = Get(StringKeys.TooltipQrEnlarge);
@@ -129,7 +127,7 @@ public partial class frmMain
 
         _viewerCount.Click += (_, _) => SelectTab(1);
         _settings.Click += (_, _) => SelectTab(2);
-        _menu.Click += (_, _) => { _showMenu = !_showMenu; LayoutPages(); };
+        _menu.Click += (_, _) => ShowOverflow();
         _theme.Click += (_, _) =>
         {
             _currentSettings.DarkMode = !_currentSettings.DarkMode;
@@ -138,19 +136,25 @@ public partial class frmMain
             SaveSettings();
         };
         _configure.Click += (_, _) => ToggleOptions();
-        _privacy.Click += (_, _) => cbPrivate.Checked = !cbPrivate.Checked;
+        _privacy.Click += (_, _) => Navigate(Category.Access);
         _pin.Click += (_, _) => { if (cbPrivate.Checked) btnCopyPin_Click(this, EventArgs.Empty); };
         _address.Click += btnLaunch_Click;
         _pin.Name = "sessionPin";
         _address.Cursor = Cursors.Hand;
         ClientSizeChanged += (_, _) => LayoutPages();
-        tabControlMain.SelectedIndexChanged += (_, _) => LayoutPages();
+        tabControlMain.SelectedIndexChanged += (_, _) =>
+        {
+            RestoreActivePin();
+            _editingOptions = _options.Visible = false;
+            LayoutPages();
+            RefreshWorkspace();
+        };
         tabBroadcast.SizeChanged += (_, _) => LayoutWorkspace();
         Shown += (_, _) => LayoutPages();
         DpiChanged += (_, _) => BeginInvoke(UpdateWorkspaceScale);
         txtURL.TextChanged += (_, _) => RefreshWorkspace();
         txtPassword.TextChanged += (_, _) => RefreshWorkspace();
-        cbPrivate.CheckedChanged += (_, _) => RefreshWorkspace();
+        cbPrivate.CheckedChanged += (_, _) => { LayoutWorkspace(); RefreshWorkspace(); };
         cbAudio.CheckedChanged += (_, _) => RefreshWorkspace();
         btnCopyPin.TextChanged += (_, _) => RefreshWorkspace();
         btnCopyUrl.TextChanged += (_, _) => RefreshWorkspace();
@@ -164,6 +168,7 @@ public partial class frmMain
             e.Graphics.DrawLine(line, x, 0, x, _rail.Height);
         };
         _footer.Paint += (_, e) => { using var line = new Pen(Theme.Line); e.Graphics.DrawLine(line, 0, 0, _footer.Width, 0); };
+        InitializeStudio();
         UpdateWorkspaceScale();
         var area = Screen.FromControl(this).WorkingArea;
         ClientSize = new Size(Math.Min(LogicalToDeviceUnits(930), area.Width - 36),
@@ -178,19 +183,18 @@ public partial class frmMain
     {
         if (Disposing || IsDisposed) return;
         MinimumSize = SizeFromClientSize(new Size(LogicalToDeviceUnits(740), LogicalToDeviceUnits(510)));
-        tabSettings.AutoScrollMinSize = new Size(0, LogicalToDeviceUnits(530));
-        tabViewers.AutoScrollMinSize = new Size(0, LogicalToDeviceUnits(395));
         LayoutPages();
     }
 
     private void ToggleOptions()
     {
+        if (SelectedTabIndex != 0) { GoHome(); return; }
         if (_editingOptions) RestoreActivePin();
         _editingOptions = !_editingOptions;
         _options.Visible = _editingOptions;
         _options.BringToFront();
         if (_editingOptions) _options.AutoScrollPosition = Point.Empty;
-        LayoutWorkspace();
+        LayoutPages();
         RefreshWorkspace();
         if (_editingOptions) comboScreens.Focus();
         else _configure.Focus();
@@ -199,7 +203,7 @@ public partial class frmMain
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
         if (keyData == Keys.Escape && (comboScreens.DroppedDown || comboAudioDevices.DroppedDown ||
-            comboIPs.DroppedDown || comboFps.DroppedDown || comboLanguage.DroppedDown))
+            comboIPs.DroppedDown || comboTestMic.DroppedDown || comboFps.DroppedDown || comboLanguage.DroppedDown))
             return base.ProcessCmdKey(ref msg, keyData);
         if (keyData == Keys.Escape && SelectedTabIndex != 0)
         {
@@ -214,58 +218,51 @@ public partial class frmMain
         }
         if (keyData == Keys.F10)
         {
-            _showMenu = true;
-            LayoutPages();
-            menuStripMain.Focus();
-            menuFile.Select();
+            ShowOverflow();
             return true;
         }
         return base.ProcessCmdKey(ref msg, keyData);
     }
 
-    // Retain native tab navigation and shortcuts on the secondary pages.
+    // Keep WinForms tab selection and shortcuts. Clip the tab strip on every page.
     private void LayoutPages()
     {
-        if (IsDisposed || Disposing || ClientSize.Width < 1) return;
-        bool home = SelectedTabIndex == 0;
-        tabControlMain.TabStop = !home;
-        menuStripMain.Visible = statusStripMain.Visible = !home || _showMenu;
-        int top = !home || _showMenu ? menuStripMain.Height : 0;
-        int bottom = !home || _showMenu ? statusStripMain.Height : 0;
+        if (!_studioReady || IsDisposed || Disposing || ClientSize.Width < 1) return;
+        tabControlMain.TabStop = false;
+        menuStripMain.Visible = statusStripMain.Visible = false;
+        int top = LogicalToDeviceUnits(SelectedTabIndex == 0 && !_editingOptions ? 60 : 110);
+        int bottom = LogicalToDeviceUnits(64);
+        _header.SetBounds(0, 0, ClientSize.Width, LogicalToDeviceUnits(60));
+        _footer.SetBounds(0, ClientSize.Height - bottom, ClientSize.Width, bottom);
         _pageHost.SetBounds(0, top, ClientSize.Width, Math.Max(1, ClientSize.Height - top - bottom));
-        var area = _pageHost.ClientRectangle;
-        if (home)
-        {
-            var page = tabControlMain.DisplayRectangle;
-            area = new Rectangle(-page.Left, -page.Top, area.Width + 2 * page.Left, area.Height + page.Top + page.Left);
-        }
-        tabControlMain.Bounds = area;
+        var page = tabControlMain.DisplayRectangle;
+        tabControlMain.SetBounds(-page.Left, -page.Top, _pageHost.Width + 2 * page.Left, _pageHost.Height + page.Top + page.Left);
+        ArrangeStudio();
         LayoutWorkspace();
     }
 
     private void LayoutWorkspace()
     {
-        if (IsDisposed || Disposing || tabBroadcast.Width < 300) return;
+        if (!_studioReady || IsDisposed || Disposing || _pageHost.Width < 300) return;
         int D(int n) => LogicalToDeviceUnits(n);
-        int w = tabBroadcast.Width * 96 / DeviceDpi, h = tabBroadcast.Height * 96 / DeviceDpi;
+        int w = _pageHost.Width * 96 / DeviceDpi, h = _pageHost.Height * 96 / DeviceDpi + 124;
         int rail = _isExpandedPreview ? 0 : Math.Clamp(w * 31 / 100, 230, 320);
         int left = w - rail;
         void Place(Control c, int x, int y, int width, int height = 40)
         {
-            int offset = c.Parent == _options ? _options.AutoScrollPosition.Y : 0;
+            int offset = c.Parent == tabBroadcast ? -D(60) : 0;
             if (RightToLeft == RightToLeft.Yes && c.Parent is { } parent)
                 x = parent.ClientSize.Width * 96 / DeviceDpi - x - width;
             c.SetBounds(D(x), D(y) + offset, D(Math.Max(width, 1)), D(Math.Max(height, 1)));
         }
         Place(_logo, 18, 18, 26, 26);
         Place(_brand, 54, 9, 136, 44);
-        Place(_state, w - 448, 10, 117);
-        Place(_elapsed, w - 330, 10, 84);
-        Place(_viewerCount, w - 240, 10, 68);
+        Place(_state, 185, 10, 140);
+        Place(_elapsed, 326, 10, 84);
+        Place(_viewerCount, w - 315, 10, 145);
         Place(_theme, w - 162, 10, 44);
         Place(_settings, w - 112, 10, 44);
         Place(_menu, w - 62, 10, 44);
-        Place(_footer, 0, h - 64, w, 64);
         Place(btnQuickMute, 12, 10, 136, 44);
         Place(btnFreeze, 154, 10, 145, 44);
         Place(_configure, 309, 10, Math.Min(235, w - 548), 44);
@@ -274,53 +271,35 @@ public partial class frmMain
         foreach (var control in new Control[] { monitorPreview, _source, _format, btnSwitchSource, btnPopout })
             control.Visible = !_editingOptions;
         Place(monitorPreview, 18, 74, left - 36, h - 214);
-        Place(_source, 20, h - 128, left - 225, 25);
-        Place(_format, 20, h - 103, left - 225, 23);
-        Place(btnPopout, left - 194, h - 122, 44);
-        Place(btnSwitchSource, left - 144, h - 122, 126);
+        Place(_source, 20, h - 128, left - 220, 25);
+        Place(_format, 20, h - 103, left - 220, 23);
+        btnPopout.SetBounds(monitorPreview.Width - D(46), monitorPreview.Height - D(46), D(36), D(36));
+        Place(btnSwitchSource, left - 182, h - 122, 164);
         if (!_isExpandedPreview)
         {
             Place(_rail, left, 60, rail, h - 124);
             int size = Math.Clamp(h - 356, 72, rail - 60);
             int y = Math.Max(4, (h - 124 - size - 224) / 2);
             bool inviting = InvitationAvailable;
-            int top = Math.Max(4, (h - 124 - 180) / 2);
-            Place(_localIcon, 16, inviting ? y + 46 : top, rail - 32, inviting ? size : 58);
-            Place(_localOnly, 16, top + 100, rail - 32, 88);
-            Place(_invite, 16, inviting ? y : top + 60, rail - 32, 36);
+            int top = Math.Max(8, (h - 124 - 296) / 2);
+            Place(_localIcon, 16, y + 46, rail - 32, size);
+            Place(_localOnly, 18, top + 202, rail - 36, 94);
+            Place(_invite, 16, inviting ? y : top, rail - 32, 36);
+            for (int i = 0; i < 3; i++)
+            {
+                Place(_summaryNames[i], 16, top + 43 + i * 49, rail / 2 - 18, 48);
+                Place(_summaryValues[i], rail / 2, top + 43 + i * 49, rail / 2 - 16, 48);
+            }
             Place(picPairingQr, (rail - size) / 2, y + 46, size, size);
             y += size + 52;
             Place(_hint, 16, y, rail - 32, 25);
             Place(_address, 16, y + 25, rail - 32, 26);
             Place(btnCopyUrl, 15, y + 59, rail - 30, 42);
             int privacyY = y + 111;
-            Place(_privacy, 15, privacyY, 98, 38);
-            Place(_pin, 119, privacyY, rail - 130, 38);
+            bool pin = cbPrivate.Checked;
+            Place(_privacy, 15, privacyY, rail - (pin ? 104 : 30), 38);
+            Place(_pin, rail - 84, privacyY, 70, 38);
         }
-        Place(_options, 0, 60, w, h - 124);
-        int half = (w - 70) / 2, right = half + 42;
-        Place(lblSource, 20, 14, half, 30);
-        Place(comboScreens, 20, 50, half - 50);
-        Place(btnRefreshScreens, half - 24, 46, 44, 34);
-        Place(cbCaptureMouse, 20, 88, half, 38);
-        Place(lblAudioDevice, 20, 144, half, 42);
-        Place(comboAudioDevices, 20, 192, half - 50);
-        Place(btnRefreshAudio, half - 24, 188, 44, 34);
-        Place(cbAudio, 20, 230, half, 38);
-        Place(lblAudioMeterText, 20, 274, half, 38);
-        Place(pbAudioMeter, 20, 318, half, 12);
-        Place(lblAdapter, right, 12, half, 34);
-        Place(comboIPs, right, 50, half - 136);
-        Place(numPort, right + half - 130, 50, 80);
-        Place(btnRefreshIPs, right + half - 44, 46, 44, 34);
-        Place(lblUrl, right, 96, half, 42);
-        Place(txtURL, right, 146, half - 97);
-        Place(btnLaunch, right + half - 90, 142, 90, 36);
-        int privateY = InvitationAvailable ? 210 : 104;
-        Place(cbPrivate, right, privateY, half);
-        Place(txtPassword, right, privateY + 56, half - 194);
-        Place(btnGenPin, right + half - 188, privateY + 52, 90, 36);
-        Place(btnCopyPin, right + half - 92, privateY + 52, 92, 36);
     }
 
     internal Palette WorkspacePalette => Theme;
@@ -341,14 +320,23 @@ public partial class frmMain
         lblAudioDiagInfo.ForeColor = lblFirewallDesc.ForeColor = p.Quiet;
         lblLanguageRestartHint.ForeColor = p.Action;
         tabControlMain.Invalidate();
-        tabBroadcast.BackColor = _options.BackColor = p.Paper;
+        BackColor = _header.BackColor = tabBroadcast.BackColor = p.Paper;
+        _options.BackColor = _preferences.BackColor = _audience.BackColor = p.Wash;
+        WorkspaceStyle.Apply(_header, p);
+        WorkspaceStyle.Apply(_options, p);
+        WorkspaceStyle.Apply(_back, p);
+        WorkspaceStyle.Apply(_details, p);
+        _heading.ForeColor = p.Ink;
+        _sessions.BackColor = p.Wash;
+        _appearance.Text = Get(StringKeys.StudioDark) + "   ·   " + Get(_currentSettings.DarkMode ? StringKeys.StudioOn : StringKeys.StudioOff);
+        foreach (var row in _rows.Values) row.BackColor = p.Paper;
         _rail.BackColor = _footer.BackColor = p.Wash;
         foreach (Control parent in new Control[] { tabBroadcast, _rail, _footer, _options })
         {
             foreach (Control child in parent.Controls)
             {
                 if (child is Tile tile) tile.Colors = p;
-                if (child is ComboBox combo) combo.FlatStyle = FlatStyle.Flat;
+                if (child is WorkspaceCombo combo) combo.Colors = p;
                 if (child is Label or CheckBox or Tile or TextBox or ComboBox or NumericUpDown)
                 {
                     child.BackColor = child is TextBox or ComboBox or NumericUpDown ? p.Wash : parent.BackColor;
@@ -360,7 +348,12 @@ public partial class frmMain
         _localIcon.ForeColor = p.Action;
         _localOnly.ForeColor = p.Quiet;
         _elapsed.ForeColor = _format.ForeColor = _hint.ForeColor = p.Quiet;
-        _logo.BackColor = Color.White;
+        _logo.BackColor = p.Paper;
+        ((Tile)btnPopout).Colors = Palette.Dark;
+        _header.Invalidate(true);
+        _footer.Invalidate(true);
+        _rail.Invalidate(true);
+        foreach (var field in _summaryNames) field.ForeColor = p.Quiet;
         _brand.ForeColor = p.Ink;
         WorkspaceStyle.TitleBar(this, p);
         _options.Invalidate(true);
@@ -369,27 +362,47 @@ public partial class frmMain
 
     private void RefreshWorkspace()
     {
-        if (Disposing || IsDisposed) return;
+        if (!_studioReady || Disposing || IsDisposed) return;
         bool live = _webServer.IsRunning;
         bool frozen = live && _captureEngine.IsFrozen;
         _state.Text = "●  " + Get(!live ? StringKeys.ShareReady : frozen ? StringKeys.ShareFrozen : StringKeys.ShareLive);
-        _state.ForeColor = live && !frozen ? Theme.Live : Theme.Quiet;
+        _state.ForeColor = frozen ? (Theme == Palette.Dark ? Color.FromArgb(255, 203, 114) : Color.FromArgb(148, 83, 0))
+            : live ? Theme.Live : Theme.Quiet;
+        _elapsed.Visible = SelectedTabIndex != 0 || _editingOptions;
         _elapsed.Text = live ? _uptimeStopwatch.Elapsed.ToString(@"hh\:mm\:ss") : "";
         var size = monitorPreview.ResolutionText.Replace(" × ", "x");
         _source.Text = monitorPreview.SourceTitle.Replace(": " + size, "");
         _format.Text = monitorPreview.ResolutionText + (live ? $"  ·  {_broadcaster.CurrentFps} FPS" : "");
         bool inviting = InvitationAvailable;
         monitorPreview.IsLive = live;
-        _invite.Text = Get(inviting ? (LocalAddress ? StringKeys.ShareLive : StringKeys.ShareInvite) : StringKeys.ShareSetup);
-        _invite.TextAlign = inviting ? ContentAlignment.MiddleLeft : ContentAlignment.MiddleCenter;
+        _invite.Text = Get(inviting ? (LocalAddress ? frozen ? StringKeys.ShareFrozen : StringKeys.ShareLive : StringKeys.ShareInvite) : StringKeys.StudioReady);
+        _invite.TextAlign = inviting ? ContentAlignment.MiddleCenter : ContentAlignment.MiddleLeft;
+        _stats.Text = $"{statusLabelFps.Text}     ·     {statusLabelData.Text}     ·     {statusLabelUptime.Text}";
         _localOnly.Visible = !live && !_captureEngine.IsRunning && btnStartServer.Enabled;
-        _localIcon.Visible = _localOnly.Visible || (inviting && picPairingQr.Image == null);
+        _localIcon.Visible = inviting && picPairingQr.Image == null;
+        for (int i = 0; i < 3; i++)
+            _summaryNames[i].Visible = _summaryValues[i].Visible = _localOnly.Visible;
+        _summaryValues[0].Text = _source.Text;
+        _summaryValues[1].Text = Get(cbAudio.Checked ? StringKeys.StudioOn : StringKeys.StudioOff);
+        _summaryValues[2].Text = Get(cbCaptureMouse.Checked ? StringKeys.StudioVisible : StringKeys.StudioHidden);
+        _accessHint.Visible = !cbPrivate.Checked;
+        bool loopback = live ? LocalAddress : comboIPs.SelectedIndex >= 0 && comboIPs.SelectedIndex < _adapters.Count &&
+            System.Net.IPAddress.TryParse(_adapters[comboIPs.SelectedIndex].IpAddress, out var selectedIp) && System.Net.IPAddress.IsLoopback(selectedIp);
+        _accessHint.Text = Get(loopback ? StringKeys.ShareLoopback : StringKeys.StudioPublic);
+        txtPassword.Visible = btnCopyPin.Visible = btnGenPin.Visible = cbPrivate.Checked;
+        lblSource.Visible = false;
         _hint.Text = Get(LocalAddress ? StringKeys.ShareLoopback : StringKeys.ShareJoin);
-        if (frozen) monitorPreview.LiveBadgeLabel.Text = "● " + Get(StringKeys.ShareFrozen);
+        if (live)
+        {
+            monitorPreview.LiveBadgeLabel.Text = Get(frozen ? StringKeys.ShareFrozen : StringKeys.PreviewLive) + "  " + _elapsed.Text;
+            monitorPreview.LiveBadgeLabel.BackColor = frozen ? Color.FromArgb(150, 81, 0) : Color.FromArgb(197, 31, 48);
+        }
         picPairingQr.Visible = inviting && picPairingQr.Image != null;
         btnRefreshIPs.Enabled = !live;
-        lblAudioMeterText.Visible = pbAudioMeter.Visible = live && cbAudio.Checked;
-        lblUrl.Visible = txtURL.Visible = btnLaunch.Visible = btnLaunch.Enabled = inviting;
+        pbAudioMeter.Visible = live && cbAudio.Checked;
+        lblAudioMeterText.Visible = !_editingOptions && live && cbAudio.Checked;
+        lblUrl.Visible = txtURL.Visible = btnLaunch.Visible = false;
+        btnLaunch.Enabled = inviting;
         _address.Visible = _hint.Visible = btnCopyUrl.Visible = btnCopyUrl.Enabled = inviting;
         _address.Text = txtURL.Text.Replace("http://", "", StringComparison.OrdinalIgnoreCase);
         _privacy.Visible = inviting;
@@ -412,18 +425,22 @@ public partial class frmMain
             button.Invalidate();
         }
         Set(_theme, _currentSettings.DarkMode ? "\uE706" : "\uE708", Get(StringKeys.ShareTheme), caption: "");
-        Set(_settings, "\uE713", tabSettings.Text.Replace("&", ""), caption: "");
-        Set(_menu, "\uE700", Get(StringKeys.ShareMenu), caption: "");
-        Set(_viewerCount, "\uE716", tabViewers.Text, Style.Outline, _broadcaster.ConnectedClientsCount.ToString());
-        Set(_configure, _editingOptions ? "\uE80F" : "\uE9E9", Get(_editingOptions ? StringKeys.ShareHome : StringKeys.ShareOptions),
-            _editingOptions ? Style.Outline : Style.Plain);
+        Set(_settings, "\uE713", Get(StringKeys.StudioSettings), SelectedTabIndex == 2 ? Style.Selected : Style.Plain, "");
+        Set(_menu, "\uE712", Get(StringKeys.ShareMenu), caption: "");
+        Set(_viewerCount, "\uE716", tabViewers.Text, SelectedTabIndex == 1 ? Style.Selected : Style.Plain, Get(StringKeys.StudioViewers) + "  " + _broadcaster.ConnectedClientsCount);
+        bool secondary = _editingOptions || SelectedTabIndex != 0;
+        Set(_configure, secondary ? "\uE80F" : "\uE9E9", Get(secondary ? StringKeys.ShareHome : StringKeys.StudioShare),
+            secondary ? Style.Outline : Style.Plain);
         Set(btnQuickMute, cbAudio.Checked ? "\uE767" : "\uE74F", Get(cbAudio.Checked ? StringKeys.ShareAudioOn : StringKeys.ShareAudioOff));
         Set(btnFreeze, frozen ? "\uE768" : "\uE769", Get(frozen ? StringKeys.ShareResume : StringKeys.ShareFreeze));
         Set(btnStartServer, live ? "\uE71A" : "\uE768", btnStartServer.Enabled
             ? Get(live ? StringKeys.ShareStop : StringKeys.ShareStart) : btnStartServer.Text, live ? Style.Stop : Style.Primary);
-        Set(btnSwitchSource, "\uE7F4", Get(StringKeys.ShareChange), Style.Outline);
+        Set(btnSwitchSource, "\uE7F4", Get(StringKeys.StudioSwitch), Style.Outline);
         Set(btnPopout, _isExpandedPreview ? "\uE73F" : "\uE740", btnPopout.Text, caption: "");
+        btnPopout.BackColor = Palette.Dark.Paper;
         Set(btnCopyUrl, "\uE8C8", btnCopyUrl.Text == Get(StringKeys.BtnCopied) ? btnCopyUrl.Text : Get(StringKeys.ShareCopy), live ? Style.Primary : Style.Outline);
-        Set(_privacy, "", Get(cbPrivate.Checked ? StringKeys.SharePinOn : StringKeys.SharePinOff), Style.Outline);
+        Set(_privacy, cbPrivate.Checked ? "\uE72E" : "\uE785", Get(StringKeys.StudioManage), Style.Plain,
+            cbPrivate.Checked ? Get(StringKeys.StudioAccess) : Get(StringKeys.StudioManage));
+        if (SelectedTabIndex == 1) ArrangeAudience();
     }
 }

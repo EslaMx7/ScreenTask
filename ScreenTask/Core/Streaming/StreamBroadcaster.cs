@@ -172,6 +172,29 @@ namespace ScreenTask.Core.Streaming
             }
         }
 
+        // A deliberate host stop is different from an interrupted connection.
+        internal async Task EndViewingAsync()
+        {
+            using var deadline = new CancellationTokenSource(TimeSpan.FromMilliseconds(500));
+            await Task.WhenAll(_videoClients.Values.Select(async client =>
+            {
+                try
+                {
+                    await client.Lock.WaitAsync(deadline.Token);
+                    try
+                    {
+                        if (client.Socket.State == WebSocketState.Open)
+                            await client.Socket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "Sharing ended", deadline.Token);
+                    }
+                    finally { client.Lock.Release(); }
+                }
+                catch (Exception e) when (e is OperationCanceledException or WebSocketException or ObjectDisposedException or InvalidOperationException)
+                {
+                    // The peer can leave while shutdown is in progress.
+                }
+            }));
+        }
+
         public async Task KickAllClientsAsync(WebSocketCloseStatus closeStatus, string reason)
         {
             var kickTasks = new List<Task>();

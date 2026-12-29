@@ -175,7 +175,7 @@ namespace ScreenTask.Core.Audio
         }
 
         // This recorder has no connection to the broadcaster, even during a live session.
-        internal static async Task TestMicrophoneAsync(AudioDeviceDescriptor input, Action<int> countdown, CancellationToken token)
+        internal static async Task TestMicrophoneAsync(AudioDeviceDescriptor input, Action<int> countdown, Action<float> level, CancellationToken token)
         {
             if (!input.IsInput) throw new ArgumentException("Select a microphone.", nameof(input));
             using var capture = new WasapiAudioCaptureService();
@@ -201,7 +201,11 @@ namespace ScreenTask.Core.Audio
                 for (int seconds = 3; seconds > 0; seconds--)
                 {
                     countdown(seconds);
-                    await Task.Delay(1000, token);
+                    for (int sample = 0; sample < 20; sample++)
+                    {
+                        await Task.Delay(50, token);
+                        level(capture.CurrentPeakLevel);
+                    }
                 }
                 if (!capture.IsRunning) throw new InvalidOperationException("The microphone disconnected.");
                 lock (samples) recording = samples.ToArray();
@@ -210,7 +214,7 @@ namespace ScreenTask.Core.Audio
             {
                 lock (samples) stopped = true;
                 capture.AudioDataAvailable -= Record;
-                capture.Stop();
+                await Task.Run(capture.Stop);
             }
 
             if (recording.Length == 0) throw new InvalidOperationException("No microphone samples received.");

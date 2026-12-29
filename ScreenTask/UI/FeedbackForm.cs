@@ -43,26 +43,6 @@ namespace ScreenTask.UI
         internal Button btnClose = null!;
         internal Label lblStatus = null!;
 
-        public const string DefaultBugTemplate =
-            "## Bug Description\r\n" +
-            "Describe what went wrong clearly and concisely...\r\n\r\n" +
-            "## Steps to Reproduce\r\n" +
-            "1. Launch " + Constants.AppDisplayName + "\r\n" +
-            "2. Select capture source / settings...\r\n" +
-            "3. Click 'Start sharing'\r\n" +
-            "4. Observe issue...\r\n\r\n" +
-            "## Expected vs. Actual Behavior\r\n" +
-            "- Expected: \r\n" +
-            "- Actual: ";
-
-        public const string DefaultFeatureTemplate =
-            "## Problem or Use Case\r\n" +
-            "What problem or workflow would this feature solve?\r\n\r\n" +
-            "## Proposed Solution\r\n" +
-            "Describe how you would like this feature or UI to work...\r\n\r\n" +
-            "## Additional Context\r\n" +
-            "Any extra notes or examples...";
-
         public FeedbackForm(FeedbackDiagnosticsSnapshot? diagnostics = null, FeedbackType initialType = FeedbackType.BugReport)
         {
             _diagnostics = diagnostics ?? new FeedbackDiagnosticsSnapshot();
@@ -134,20 +114,10 @@ namespace ScreenTask.UI
             rootLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // 4: Status feedback label
             rootLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // 5: Action buttons
 
-            // 0: Intro Header
-            var lblIntro = new Label
-            {
-                AutoSize = true,
-                Dock = DockStyle.Fill,
-                Margin = new Padding(0, 0, 0, 8),
-                Text = LocalizationService.Format(StringKeys.FeedbackIntro, Constants.AppDisplayName, Constants.SupportEmail)
-            };
-            rootLayout.Controls.Add(lblIntro, 0, 0);
-
             // 1: Type & Title Group
             var grpHeader = new WorkspaceSection
             {
-                Text = LocalizationService.Get(StringKeys.FeedbackGrpHeader),
+                Text = LocalizationService.Get(StringKeys.StudioFeedback),
                 Dock = DockStyle.Fill,
                 AutoSize = true,
                 Padding = new Padding(10, 6, 10, 10),
@@ -243,7 +213,7 @@ namespace ScreenTask.UI
             // 2: Editable Template Details
             var grpDetails = new WorkspaceSection
             {
-                Text = LocalizationService.Get(StringKeys.FeedbackGrpDetails),
+                Text = LocalizationService.Get(StringKeys.StudioDetails),
                 Dock = DockStyle.Fill,
                 Padding = new Padding(10, 8, 10, 10),
                 Margin = new Padding(0, 0, 0, 8)
@@ -263,7 +233,7 @@ namespace ScreenTask.UI
             // 3: Diagnostics Section
             var grpDiagnostics = new WorkspaceSection
             {
-                Text = LocalizationService.Get(StringKeys.FeedbackGrpDiagnostics),
+                Text = LocalizationService.Get(StringKeys.StudioLogs),
                 Dock = DockStyle.Fill,
                 Padding = new Padding(10, 6, 10, 10),
                 Margin = new Padding(0, 0, 0, 6)
@@ -398,6 +368,7 @@ namespace ScreenTask.UI
 
             Controls.Add(rootLayout);
             CancelButton = btnClose;
+            cbIncludeDiagnostics.Checked = false;
             LocalizationService.ApplyFormDirection(this, txtDetails, txtDiagnostics);
         }
 
@@ -405,22 +376,11 @@ namespace ScreenTask.UI
         {
             _currentType = type;
 
-            string currentDetails = txtDetails.Text.Trim();
-            bool isUnmodifiedTemplate = string.IsNullOrEmpty(currentDetails) ||
-                                        currentDetails == DefaultBugTemplate.Trim() ||
-                                        currentDetails == DefaultFeatureTemplate.Trim();
-
-            if (forceResetTemplate || isUnmodifiedTemplate)
-            {
-                txtDetails.Text = type == FeedbackType.BugReport
-                    ? DefaultBugTemplate
-                    : DefaultFeatureTemplate;
-            }
-
+            txtDetails.PlaceholderText = LocalizationService.Get(StringKeys.StudioDetails);
+            if (forceResetTemplate) txtDetails.Clear();
             if (type == FeedbackType.BugReport)
             {
                 txtTitle.PlaceholderText = LocalizationService.Get(StringKeys.FeedbackPlaceholderBug);
-                cbIncludeDiagnostics.Checked = true;
             }
             else
             {

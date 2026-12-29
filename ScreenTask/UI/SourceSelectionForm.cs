@@ -16,6 +16,8 @@ namespace ScreenTask.UI
         private readonly List<SourceCard> _displayCards = new();
         private readonly List<SourceCard> _windowCards = new();
         private SourceCard? _selectedCard;
+        private readonly TextBox _search = new() { Name = "windowSearch", Dock = DockStyle.Top };
+        private readonly Label _noMatch = new() { AutoSize = true, Margin = new Padding(16) };
         private bool _isUpdatingThumbnails;
         private readonly System.Windows.Forms.Timer _thumbnailTimer = new();
         private readonly Func<List<ICaptureSource>>? _refreshProvider;
@@ -48,7 +50,11 @@ namespace ScreenTask.UI
             InitializeCustomComponents();
             cbCaptureMouse.Checked = captureMouse;
             PopulateSources(sources, currentSource, selectDefault: true);
-            tabControlSources.SelectedIndexChanged += (_, _) => SelectCard(null);
+            tabControlSources.SelectedIndexChanged += (_, _) =>
+            {
+                SelectCard(null);
+                TriggerThumbnailUpdate();
+            };
 
             _thumbnailTimer.Interval = 2000;
             _thumbnailTimer.Tick += (s, e) => TriggerThumbnailUpdate();
@@ -73,6 +79,7 @@ namespace ScreenTask.UI
             _colors = (Owner as frmMain)?.WorkspacePalette ?? Palette.Light;
             base.OnLoad(e);
             WorkspaceStyle.Dialog(this, _colors);
+            Shown += (_, _) => TriggerThumbnailUpdate();
         }
 
         private void InitializeCustomComponents()
@@ -172,7 +179,7 @@ namespace ScreenTask.UI
             btnSelect = new Tile
             {
                 Kind = Style.Primary,
-                Text = LocalizationService.Get(StringKeys.SourcePickerShare),
+                Text = LocalizationService.Get(StringKeys.StudioSelect),
                 DialogResult = DialogResult.OK,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 AutoSize = true,
@@ -253,6 +260,17 @@ namespace ScreenTask.UI
                 Padding = new Padding(4)
             };
             tabWindows.Controls.Add(flowWindows);
+            _search.AccessibleName = _search.PlaceholderText = LocalizationService.Get(StringKeys.StudioSearch);
+            _search.TextChanged += (_, _) => FilterWindows();
+            _noMatch.Text = LocalizationService.Get(StringKeys.SourcePickerEmpty);
+            var searchBar = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = LogicalToDeviceUnits(46),
+                Padding = new Padding(LogicalToDeviceUnits(10))
+            };
+            searchBar.Controls.Add(_search);
+            tabWindows.Controls.Add(searchBar);
 
             tabControlSources.TabPages.Add(tabDisplays);
             tabControlSources.TabPages.Add(tabWindows);
@@ -278,6 +296,7 @@ namespace ScreenTask.UI
             _windowCards.Clear();
             _selectedCard = null;
 
+            flowWindows.Controls.Remove(_noMatch);
             flowDisplays.SuspendLayout();
             flowWindows.SuspendLayout();
             foreach (var flow in new[] { flowDisplays, flowWindows })
@@ -349,10 +368,29 @@ namespace ScreenTask.UI
                 }
             }
             flowDisplays.ResumeLayout(true);
+            flowWindows.Controls.Add(_noMatch);
+            FilterWindows();
             flowWindows.ResumeLayout(true);
 
             UpdateSelectedLabel();
             TriggerThumbnailUpdate();
+        }
+
+        private void FilterWindows()
+        {
+            string query = _search.Text.Trim();
+            bool found = false;
+            flowWindows.SuspendLayout();
+            foreach (var card in _windowCards)
+            {
+                bool matches = card.lblTitle.Text.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+                    || card.lblSub.Text.Contains(query, StringComparison.CurrentCultureIgnoreCase);
+                card.Visible = matches;
+                found |= matches;
+                if (!matches && _selectedCard == card) SelectCard(null);
+            }
+            _noMatch.Visible = !found && _windowCards.Count > 0;
+            flowWindows.ResumeLayout(true);
         }
 
         private void SelectCard(SourceCard? card)
@@ -384,7 +422,7 @@ namespace ScreenTask.UI
             if (_isUpdatingThumbnails || IsDisposed) return;
             _isUpdatingThumbnails = true;
 
-            var cardsToUpdate = _displayCards.Concat(_windowCards).ToList();
+            var cardsToUpdate = _displayCards.Concat(_windowCards).Where(card => card.Visible).ToList();
             if (cardsToUpdate.Count == 0)
             {
                 _isUpdatingThumbnails = false;

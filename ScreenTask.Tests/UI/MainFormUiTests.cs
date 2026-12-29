@@ -20,6 +20,39 @@ namespace ScreenTask.Tests.UI
     public class MainFormUiTests
     {
         [Theory]
+        [InlineData("en", false)]
+        [InlineData("ar", true)]
+        public void Dropdowns_UseThemeColorsWithVisualStyles(string culture, bool dark)
+        {
+            RunInStaWithCulture(culture, () =>
+            {
+                var settings = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.xml");
+                try
+                {
+                    Assert.True(Application.RenderWithVisualStyles);
+                    using var form = new frmMain { SuppressModalDialogsForTesting = true, CustomSettingsFilePath = settings };
+                    form.Show();
+                    if (dark) FindControl<Button>(form, "theme")!.PerformClick();
+                    FindControl<Button>(form, "configure")!.PerformClick();
+                    Application.DoEvents();
+                    foreach (var combo in new[] { form.comboScreens, form.comboAudioDevices, form.comboIPs })
+                    {
+                        Assert.True(combo.Visible);
+                        using var image = new Bitmap(combo.Width, combo.Height);
+                        combo.DrawToBitmap(image, new Rectangle(Point.Empty, combo.Size));
+                        var expected = (dark ? Palette.Dark : Palette.Light).Wash.ToArgb();
+                        Assert.Equal(expected, image.GetPixel(2, 2).ToArgb());
+                        Assert.Equal(expected, image.GetPixel(combo.Width - 3, combo.Height - 3).ToArgb());
+                    }
+                }
+                finally
+                {
+                    File.Delete(settings);
+                }
+            });
+        }
+
+        [Theory]
         [InlineData("en")]
         [InlineData("ar")]
         [InlineData("de")]
@@ -60,16 +93,24 @@ namespace ScreenTask.Tests.UI
                     Assert.True(form.CurrentSettings.DarkMode);
                     Action("configure").PerformClick();
                     Assert.True(form.comboIPs.Visible);
-                    Assert.Equal(FlatStyle.Flat, form.comboIPs.FlatStyle);
+                    Assert.IsType<WorkspaceCombo>(form.comboIPs);
                     Assert.True(form.comboAudioDevices.Visible);
                     Assert.False(form.picPairingQr.Visible);
                     Assert.Equal(LocalizationService.Get(StringKeys.ShareHome), Action("configure").AccessibleName);
                     Assert.Equal("\uE80F", Assert.IsType<Tile>(Action("configure")).Glyph);
                     Capture("options");
+                    Assert.True(form.numPort.Visible);
+                    Assert.False(form.txtPassword.Visible);
+                    var adapter = form.comboIPs.Text;
+                    if (adapter.Contains("127.0.0.1"))
+                        Assert.Equal(LocalizationService.Get(StringKeys.ShareLoopback), ActionLabel("accessHint").Text);
+                    else if (!string.IsNullOrEmpty(adapter))
+                        Assert.Equal(LocalizationService.Get(StringKeys.StudioPublic), ActionLabel("accessHint").Text);
+                    Label ActionLabel(string id) => Assert.IsType<Label>(FindControl<Label>(form, id));
                     form.cbPrivate.Checked = true;
                     Assert.NotEmpty(form.txtPassword.Text);
                     Action("configure").PerformClick();
-                    Assert.Equal(LocalizationService.Get(StringKeys.ShareOptions), Action("configure").AccessibleName);
+                    Assert.Equal(LocalizationService.Get(StringKeys.StudioShare), Action("configure").AccessibleName);
                     Assert.False(Action("privacy").Visible);
                     Assert.False(pin.Visible);
                     Capture("private");
@@ -79,14 +120,23 @@ namespace ScreenTask.Tests.UI
                     Action("settings").PerformClick();
                     Assert.Equal(2, form.SelectedTabIndex);
                     var tabs = form.tabControlMain;
-                    Assert.True(tabs.TabStop);
-                    Assert.True(tabs.PointToScreen(Point.Empty).Y >= form.MainMenuStrip!.PointToScreen(
-                        new Point(0, form.MainMenuStrip!.Height)).Y);
-                    form.SelectTab(0);
+                    Assert.False(tabs.TabStop);
+                    Assert.False(form.MainMenuStrip!.Visible);
+                    Assert.False(form.StatusStrip.Visible);
+                    Assert.True(form.btnStartServer.Visible);
+                    Capture("settings");
+                    foreach (string section in new[] { "Appearance", "Video", "Audio", "Network", "Access", "Diagnostics", "About", "General" })
+                    {
+                        Action("nav" + section).PerformClick();
+                        Assert.True(FindControl<WorkspaceSection>(form, "section" + section)!.Visible);
+                        if (section == "Audio") Capture("audio");
+                    }
+                    Action("configure").PerformClick();
+                    Assert.Equal(0, form.SelectedTabIndex);
                     foreach (var control in new Control[] { form.btnStartServer, form.btnFreeze, FindControl<Label>(form, "localPreviewHint")!, Action("menu") })
                     {
                         Assert.True(control.Visible, control.Name);
-                        Assert.True(form.tabBroadcast.ClientRectangle.Contains(form.tabBroadcast.RectangleToClient(
+                        Assert.True(form.ClientRectangle.Contains(form.RectangleToClient(
                             control.RectangleToScreen(control.ClientRectangle))), control.Name);
                     }
                     form.Close();
@@ -116,7 +166,7 @@ namespace ScreenTask.Tests.UI
 
                 // Audio must default to muted / opt-in for presenter
                 Assert.False(form.cbAudio.Checked);
-                Assert.False(form.comboAudioDevices.Enabled);
+                Assert.True(form.comboAudioDevices.Enabled);
                 Assert.False(form.pbAudioMeter.Enabled);
                 Assert.Contains("Unmute", form.btnQuickMute.Text);
                 Assert.Contains("Audio: Off", form.StatusLabelAudio.Text);
@@ -303,11 +353,15 @@ namespace ScreenTask.Tests.UI
                     FindControl<Button>(form, "configure")!.PerformClick();
                     CheckBorder(form.comboIPs);
                     CheckBorder(form.numPort);
+                    form.cbPrivate.Checked = true;
                     CheckBorder(form.txtPassword);
                     FindControl<Button>(form, "configure")!.PerformClick();
                     form.SelectTab(2);
-                    CheckBorder(form.comboFps);
+                    FindControl<Button>(form, "navGeneral")!.PerformClick();
                     CheckBorder(form.comboLanguage);
+                    FindControl<Button>(form, "navVideo")!.PerformClick();
+                    CheckBorder(form.comboFps);
+                    FindControl<Button>(form, "navAudio")!.PerformClick();
                     CheckBorder(form.comboTestMic);
                     form.SelectTab(0);
                     FindControl<Button>(form, "theme")!.PerformClick();
@@ -348,6 +402,10 @@ namespace ScreenTask.Tests.UI
                 var privacy = FindControl<Button>(form, "privacy")!;
                 Assert.True(privacy.Visible);
                 privacy.PerformClick();
+                Assert.False(form.cbPrivate.Checked);
+                Assert.True(form.cbPrivate.Visible);
+                form.cbPrivate.Checked = true;
+                form.SelectTab(0);
                 Assert.True(form.cbPrivate.Checked);
                 form.txtPassword.Text = "9374";
                 Assert.True(FindControl<Label>(form, "sessionPin")!.Visible);
@@ -376,6 +434,28 @@ namespace ScreenTask.Tests.UI
                 return frame;
             }
             public void Dispose() { }
+        }
+
+        [Fact]
+        public void Picker_FilterHidesSelectionAndRequiresExplicitReselection()
+        {
+            RunInSta(() =>
+            {
+                using var source = new MovingSource();
+                using var picker = new SourceSelectionForm([source], source);
+                picker.Show();
+                var search = FindControl<TextBox>(picker, "windowSearch")!;
+                Assert.True(picker.btnSelect.Enabled);
+                search.Text = "missing";
+                Assert.False(picker.btnSelect.Enabled);
+                Assert.Null(picker.SelectedSource);
+                search.Clear();
+                Assert.False(picker.btnSelect.Enabled);
+                var card = Assert.Single(picker.WindowCards);
+                card.PerformClick();
+                Assert.Same(source, picker.SelectedSource);
+                picker.Close();
+            });
         }
 
         [Fact]
@@ -410,15 +490,18 @@ namespace ScreenTask.Tests.UI
                 using var form = new frmMain();
                 form.Show();
                 form.SelectTab(2);
+                FindControl<Button>(form, "navAudio")!.PerformClick();
                 var streamDevice = form.CaptureEngine.SelectedAudioDevice;
                 var testInput = new AudioDeviceDescriptor("test", "Test input", true, null);
                 form.comboTestMic.Items.Add(testInput);
                 form.comboTestMic.SelectedItem = testInput;
                 AudioDeviceDescriptor? used = null;
-                form.RunMicTest = (input, tick, _) =>
+                form.RunMicTest = (input, tick, level, _) =>
                 {
                     used = input;
                     tick(3);
+                    level(0.50f);
+                    Assert.Equal(50, FindControl<ProgressBar>(form, "testLevel")!.Value);
                     tick(0);
                     return Task.CompletedTask;
                 };
@@ -454,7 +537,7 @@ namespace ScreenTask.Tests.UI
                 Assert.NotNull(btnQuickMute);
 
                 cbAudio.Checked = false;
-                Assert.False(comboAudioDevices.Enabled);
+                Assert.True(comboAudioDevices.Enabled);
                 Assert.False(pbAudioMeter.Enabled);
                 Assert.Contains("Unmute", btnQuickMute.Text);
 
@@ -529,10 +612,8 @@ namespace ScreenTask.Tests.UI
                 Assert.False(form.btnMuteSelectedViewer.Enabled);
                 Assert.False(form.btnKickSelectedViewer.Enabled);
 
-                // Announcement with 0 clients
-                form.txtAnnouncement.Text = "Attention viewers!";
-                form.btnSendAnnouncement.PerformClick();
-                Assert.Contains("No viewers connected", form.lblAnnouncementStatus.Text);
+                Assert.False(form.btnSendAnnouncement.Visible);
+                Assert.True(FindControl<Button>(form, "emptyAction")!.Visible);
 
                 // Connect simulated live client session
                 using var dummyWs = new DummyWebSocket();
@@ -562,6 +643,9 @@ namespace ScreenTask.Tests.UI
                 form.RefreshViewerList();
                 Assert.Equal("Touch Zoom 2.0x", form.lvViewers.Items[0].SubItems[3].Text);
 
+                Assert.True(form.btnSendAnnouncement.Visible);
+                Assert.True(FindControl<Button>(form, "muteViewer")!.Visible);
+                FindControl<Button>(form, "viewerDetails")!.PerformClick();
                 // Toggle mute on selected viewer
                 form.btnMuteSelectedViewer.PerformClick();
                 Assert.Equal("Muted", form.lvViewers.Items[0].SubItems[6].Text);
@@ -816,7 +900,7 @@ namespace ScreenTask.Tests.UI
                 Assert.NotNull(copyLink);
                 Assert.NotNull(openBrowser);
                 Assert.NotNull(exitItem);
-                Assert.Contains("Start Broadcast", toggleBroadcast!.Text);
+                Assert.Contains("Start sharing", toggleBroadcast!.Text);
                 Assert.Equal(Keys.Control | Keys.B, toggleBroadcast.ShortcutKeys);
 
                 // View menu – 3 tabs
@@ -890,7 +974,8 @@ namespace ScreenTask.Tests.UI
                     using (var form2 = new frmMain())
                     {
                         form2.CustomSettingsFilePath = tempSettingsFile;
-                        form2.Show();
+                        // Verify persistence without starting a server on the user's preferred adapter.
+                        form2.LoadSettings();
 
                         Assert.False(form2.cbCloseToTray.Checked);
                         Assert.Equal(9191, (int)form2.numPort.Value);
@@ -1037,8 +1122,10 @@ namespace ScreenTask.Tests.UI
 
                 Assert.True(feedbackForm.rbBugReport.Checked);
                 Assert.False(feedbackForm.rbFeatureRequest.Checked);
-                Assert.True(feedbackForm.cbIncludeDiagnostics.Checked);
-                Assert.Contains("## Bug Description", feedbackForm.txtDetails.Text);
+                Assert.False(feedbackForm.cbIncludeDiagnostics.Checked);
+                Assert.DoesNotContain("Sample diagnostic log entry", feedbackForm.BuildFullReportText());
+                feedbackForm.cbIncludeDiagnostics.Checked = true;
+                feedbackForm.txtDetails.Text = "Audio stops after one minute.";
                 Assert.Contains("ScreenTask Version: 2.3.0", feedbackForm.txtDiagnostics.Text);
                 Assert.Contains("Sample diagnostic log entry", feedbackForm.txtDiagnostics.Text);
 
@@ -1052,9 +1139,9 @@ namespace ScreenTask.Tests.UI
                 Assert.StartsWith("mailto:support@eslamx.com?subject=", mailtoUri);
                 Assert.Contains(Uri.EscapeDataString("Audio stutters on second monitor"), mailtoUri);
 
-                // Switch to Feature Request mode (unmodified template should auto-switch)
+                // Preserve the report when changing its type.
                 feedbackForm.rbFeatureRequest.Checked = true;
-                Assert.Contains("## Problem or Use Case", feedbackForm.txtDetails.Text);
+                Assert.Equal("Audio stops after one minute.", feedbackForm.txtDetails.Text);
                 string featureGhUrl = feedbackForm.BuildGitHubIssueUrl();
                 Assert.Contains("labels=enhancement", featureGhUrl);
 

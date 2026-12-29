@@ -57,12 +57,13 @@ internal sealed class WorkspacePrompt : Form
             actions.Controls.Add(tile);
             return tile;
         }
-        var primary = Action(question ? StringKeys.DialogYes : StringKeys.DialogClose,
+        bool exiting = question && title == LocalizationService.Get(StringKeys.DialogExitConfirmTitle);
+        var primary = Action(exiting ? StringKeys.StudioExit : question ? StringKeys.DialogYes : StringKeys.DialogClose,
             question ? DialogResult.Yes : DialogResult.OK, Style.Primary);
-        var cancel = question ? Action(StringKeys.DialogNo, DialogResult.No, Style.Outline) : primary;
+        var cancel = question ? Action(exiting ? StringKeys.StudioKeep : StringKeys.DialogNo, DialogResult.No, Style.Outline) : primary;
         if (defaultButton == MessageBoxDefaultButton.Button2 && question)
         {
-            primary.Kind = Style.Outline;
+            primary.Kind = exiting ? Style.Stop : Style.Outline;
             cancel.Kind = Style.Primary;
         }
         AcceptButton = defaultButton == MessageBoxDefaultButton.Button2 ? cancel : primary;

@@ -35,10 +35,11 @@ internal static class WorkspaceStyle
             return;
         }
         if (root is PictureBox) return;
+        if (root is WorkspaceSwitch toggle) toggle.Colors = palette;
         if (root is WorkspaceSection section) section.Colors = palette;
         if (root is WorkspaceTabs tabs) tabs.Colors = palette;
         if (root is Tile tile) tile.Colors = palette;
-        if (root is ComboBox combo) combo.FlatStyle = FlatStyle.Flat;
+        if (root is WorkspaceCombo combo) combo.Colors = palette;
         if (root is not TabControl)
         {
             root.BackColor = root switch
@@ -167,7 +168,10 @@ internal sealed class WorkspaceSection : GroupBox
     protected override void OnPaint(PaintEventArgs e)
     {
         e.Graphics.Clear(BackColor);
-        ControlPaint.DrawBorder(e.Graphics, ClientRectangle, Colors.Outline, ButtonBorderStyle.Solid);
+        e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        using var pen = new Pen(Colors.Line, LogicalToDeviceUnits(1));
+        int diameter = LogicalToDeviceUnits(14);
+        e.Graphics.DrawRoundedRectangle(pen, new Rectangle(0, 0, Width - 1, Height - 1), new Size(diameter, diameter));
         using var title = new Font("Segoe UI Semibold", Font.SizeInPoints + 0.5f);
         var bounds = new Rectangle(Padding.Left, 0, Math.Max(1, Width - Padding.Horizontal), DisplayRectangle.Top);
         var flags = TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine;

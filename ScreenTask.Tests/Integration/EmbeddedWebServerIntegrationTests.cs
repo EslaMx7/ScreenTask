@@ -49,6 +49,23 @@ namespace ScreenTask.Tests.Integration
         }
 
         [Fact]
+        public async Task Viewer_ReceivesFreezeStatusAndExplicitHostStop()
+        {
+            using var socket = new ClientWebSocket();
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+            await socket.ConnectAsync(new Uri($"ws://127.0.0.1:{_testPort}/stream/ws"), timeout.Token);
+            _captureEngine.IsFrozen = true;
+            using var status = JsonDocument.Parse(await _http.GetStringAsync($"http://127.0.0.1:{_testPort}/api/status", timeout.Token));
+            Assert.True(status.RootElement.GetProperty("frozen").GetBoolean());
+            while (_broadcaster.ConnectedClientsCount == 0) await Task.Delay(10, timeout.Token);
+            var closed = socket.ReceiveAsync(new ArraySegment<byte>(new byte[256]), timeout.Token);
+            await _server.StopAsync();
+            var result = await closed;
+            Assert.Equal(WebSocketMessageType.Close, result.MessageType);
+            Assert.Equal("Sharing ended", result.CloseStatusDescription);
+        }
+
+        [Fact]
         public async Task GetIndexPage_ReturnsHttp200AndValidHtml()
         {
             var res = await _http.GetAsync($"http://127.0.0.1:{_testPort}/");

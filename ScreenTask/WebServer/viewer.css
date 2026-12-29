@@ -1,6 +1,6 @@
 :root {
-  --bg: #162d40;
-  --surface: #203c52;
+  --bg: #0d1d31;
+  --surface: #14263c;
   --surface-border: #3b596f;
   --text: #f8fafc;
   --text-muted: #bed6e6;
@@ -22,7 +22,7 @@
   --surface-border: #e2e8f0;
   --text: #162d40;
   --text-muted: #48647a;
-  --accent: #355872;
+  --accent: #205ec3;
   --accent-hover: #28455d;
   --accent-dim: rgba(53, 88, 114, 0.1);
 }
@@ -709,4 +709,43 @@ body.fs-active.fs-idle .floating-toolbar {
 }
 @media (prefers-reduced-motion: reduce) {
   .floating-toolbar, #screenCanvas, .btn { transition: none; }
+}
+
+/* Connection feedback remains visible even after the playback controls fade. */
+[hidden] { display: none !important; }
+.header-status:not([data-state="live"]) .pulse-dot { background: var(--text-muted); }
+.header-status[data-state="frozen"] .pulse-dot { background: #ec9d28; }
+#frozenBadge {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+  z-index: 12;
+  border-radius: 6px;
+  background: #934e00;
+  color: white;
+  padding: 6px 12px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.viewer-menu { position: relative; }
+.viewer-menu summary { list-style: none; cursor: pointer; }
+.viewer-menu summary::-webkit-details-marker { display: none; }
+.menu-body {
+  display: flex;
+  gap: 10px;
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 8px);
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+  box-shadow: 0 6px 24px #0002;
+}
+.menu-body select, .pin-input { border-color: var(--text-muted); }
+.header-actions { flex-shrink: 0; }
+.brand span { color: var(--text); }
+@media(max-width: 540px) {
+  .header-status { flex: 0 1 auto; max-width: 52%; }
+  .brand span { display:none; }
 }
