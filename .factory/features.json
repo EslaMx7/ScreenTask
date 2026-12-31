@@ -83,7 +83,7 @@
       "id": "F-006",
       "title": "Move desktop UI strings to resource files",
       "priority": 4,
-      "status": "done",
+      "status": "verified",
       "dependsOn": [
         "F-001"
       ],
@@ -93,7 +93,8 @@
         "MainFormUiTests pass on windows-latest CI",
         "./scripts/verify.sh exits 0"
       ],
-      "passes": true
+      "passes": true,
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "F-007",
@@ -115,7 +116,7 @@
       "id": "F-008",
       "title": "Bind to the chosen adapter with an All adapters option",
       "priority": 1,
-      "status": "done",
+      "status": "verified",
       "dependsOn": [
         "F-001"
       ],
@@ -128,7 +129,8 @@
         "Repo AGENTS.md network text matches the code",
         "./scripts/verify.sh exits 0"
       ],
-      "passes": true
+      "passes": true,
+      "verifiedAt": "2026-12-27"
     },
     {
       "id": "F-009",
