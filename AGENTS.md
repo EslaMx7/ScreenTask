@@ -183,7 +183,7 @@ flowchart TD
    * Run `dotnet test` from repository root.
 5. **CI & Release Execution**:
    * Automated CI workflow (`.github/workflows/ci.yml`) targeting `windows-latest` on pushes and pull requests to `master`.
-   * Automated GitHub Release workflow (`.github/workflows/release.yml`) triggered on `v*` tags (`v3.0`), publishing `ScreenTask-<tag>-win-x64-standalone.exe`, `ScreenTask-<tag>-win-x64-portable.zip`, and `SHA256SUMS.txt`.
+   * Automated GitHub Release workflow (`.github/workflows/release.yml`) triggered on `v*` tags (`v3.0`), publishing `ScreenTask-<tag>-win-x64-standalone.exe`, `ScreenTask-<tag>-win-x64-portable.zip`, the same two files for `win-arm64`, and `SHA256SUMS.txt`.
 
 ## Security & Compliance
 
