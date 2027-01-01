@@ -99,6 +99,37 @@ jobs:
           Get-Content "SHA256SUMS.txt"
           Pop-Location
 
+      # If this fails, the release goes on with the x64 files only.
+      - name: Package Arm64 Binaries
+        continue-on-error: true
+        timeout-minutes: 15
+        shell: pwsh
+        run: |
+          $tag = if ($env:GITHUB_REF_NAME -like "v*") { $env:GITHUB_REF_NAME } else { "v3.0" }
+
+          dotnet publish ScreenTask/ScreenTask.csproj -c Release -r win-arm64 --self-contained true `
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false `
+            -o publish/standalone-arm64
+          if ($LASTEXITCODE -ne 0) { throw "The standalone Arm64 build failed" }
+
+          dotnet publish ScreenTask/ScreenTask.csproj -c Release -r win-arm64 --self-contained false `
+            -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false `
+            -o publish/fxdependent-arm64
+          if ($LASTEXITCODE -ne 0) { throw "The portable Arm64 build failed" }
+
+          Copy-Item "publish/standalone-arm64/ScreenTask.exe" "dist/ScreenTask-$tag-win-arm64-standalone.exe"
+          Compress-Archive -Path "publish/fxdependent-arm64/ScreenTask.exe", "README.md", "LICENSE" `
+            -DestinationPath "dist/ScreenTask-$tag-win-arm64-portable.zip" -Force
+
+          Push-Location dist
+          $lines = @("ScreenTask-$tag-win-arm64-standalone.exe", "ScreenTask-$tag-win-arm64-portable.zip") | ForEach-Object {
+            $hash = (Get-FileHash $_ -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $_"
+          }
+          [System.IO.File]::AppendAllLines((Join-Path $PWD "SHA256SUMS.txt"), [string[]]$lines)
+          Get-Content "SHA256SUMS.txt"
+          Pop-Location
+
       - name: Upload Release Artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -125,4 +156,6 @@ jobs:
           files: |
             dist/ScreenTask-*-win-x64-standalone.exe
             dist/ScreenTask-*-win-x64-portable.zip
+            dist/ScreenTask-*-win-arm64-standalone.exe
+            dist/ScreenTask-*-win-arm64-portable.zip
             dist/SHA256SUMS.txt
